@@ -91,6 +91,14 @@ export function Navbar({ className = "" }: NavbarProps) {
             )}
           </Button>
 
+          {/* User Auth Session Button */}
+          <a
+            href={import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174"}
+            className="inline-flex items-center justify-center font-mono font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 rounded-none border bg-orange-600 hover:bg-orange-500 text-white border-orange-500 shadow-sm h-8 px-3 text-xs"
+          >
+            Dashboard Console
+          </a>
+
           {/* GitHub Button (Desktop) */}
           <a
             href={NAVBAR_CONTENT.githubUrl}
