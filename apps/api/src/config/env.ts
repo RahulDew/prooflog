@@ -6,6 +6,7 @@ export type Bindings = {
 export type Variables = {
   organisationId: string;
   scopes: string[];
+  apiKeyId?: string;
 };
 
 export type AppEnv = {

@@ -97,6 +97,7 @@ export function requireAuth(requiredScope: string) {
     // Set properties downstream
     context.set("organisationId", keyRecord.organisationId);
     context.set("scopes", scopes);
+    context.set("apiKeyId", keyRecord.id);
 
     await next();
   });
