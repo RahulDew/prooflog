@@ -19,6 +19,7 @@ export class LedgerService {
   async appendLog(
     organisationId: string,
     body: any,
+    apiKeyId?: string,
   ): Promise<{ sequence: number; hash: string }> {
     // 1. Double check idempotency key in DB
     if (body.idempotencyKey) {
@@ -87,6 +88,7 @@ export class LedgerService {
           hash,
           previousHash,
           idempotencyKey: body.idempotencyKey ?? null,
+          apiKeyId: apiKeyId ?? null,
           chainVersion,
           hashAlgorithm,
           createdAt: new Date(createdAt),

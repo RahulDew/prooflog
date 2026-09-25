@@ -62,10 +62,14 @@ describe('AuditConsumer', () => {
         sequence: 12,
         hash: 'computed_hash_val_abc',
       });
-      expect(ledgerService.appendLog).toHaveBeenCalledWith('org_123', {
-        action: 'user.login',
-        actor: { id: 'usr_1' },
-      });
+      expect(ledgerService.appendLog).toHaveBeenCalledWith(
+        'org_123',
+        {
+          action: 'user.login',
+          actor: { id: 'usr_1' },
+        },
+        undefined,
+      );
       expect(ledgerService.appendLog).toHaveBeenCalledTimes(1);
     });
 
