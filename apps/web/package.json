@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
     "deploy": "pnpm --filter @prooflog/api exec wrangler pages deploy ../web/dist --project-name=prooflog",
     "lint": "oxlint",
     "preview": "vite preview"
