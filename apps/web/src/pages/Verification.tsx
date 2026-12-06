@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Shield, ArrowRight, CheckCircle, Clock, Search } from "lucide-react";
+import { Shield, ArrowRight, CheckCircle, AlertTriangle, Clock, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { CodeBlock } from "../components/CodeBlock";
 import { VERIFICATION_CONTENT } from "../constants/verification.constants";
+import { API_BASE_URL } from "../constants/config.constants";
 import { Button } from "../components/ui/Button";
 import { SEO } from "../components/SEO";
 
@@ -14,11 +15,37 @@ export interface VerificationProps {
 interface ExplorerLogEntry {
   sequence: number;
   action: string;
-  actor: string;
-  target?: string;
+  actor: string | Record<string, unknown>;
+  target?: string | Record<string, unknown> | null;
   hash: string;
   previousHash: string;
   createdAt: string;
+}
+
+interface VerificationReport {
+  valid: boolean;
+  totalEntries: number;
+  tamperedAt?: number;
+  reason?: string;
+  expectedHash?: string;
+  actualHash?: string;
+  failedTimestamp?: string;
+}
+
+function formatParticipant(value: string | Record<string, unknown>): string {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  if (typeof value.email === "string") {
+    return value.email;
+  }
+
+  if (typeof value.id === "string") {
+    return value.id;
+  }
+
+  return JSON.stringify(value);
 }
 
 const SAMPLE_ORGS: Record<string, ExplorerLogEntry[]> = {
@@ -86,7 +113,11 @@ export default function Verification() {
   const [selectedOrg, setSelectedOrg] = useState("org_acme_corp");
   const [customLogs, setCustomLogs] = useState<ExplorerLogEntry[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [verificationStatus, setVerificationStatus] = useState<boolean | null>(true);
+  const [verificationReport, setVerificationReport] = useState<VerificationReport | null>({
+    valid: true,
+    totalEntries: SAMPLE_ORGS.org_acme_corp.length,
+  });
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Derive active logs: if custom org key exists in sample, use sample; if custom org searched, use custom logs (or empty array)
   const isSamplePreset = selectedOrg in SAMPLE_ORGS;
@@ -96,41 +127,59 @@ export default function Verification() {
 
   async function runVerification(orgId: string) {
     const trimmed = orgId.trim();
+    setErrorMessage(null);
 
     if (!trimmed) {
       setCustomLogs([]);
-      setVerificationStatus(null);
+      setVerificationReport(null);
       return;
     }
 
     if (trimmed in SAMPLE_ORGS) {
       setCustomLogs(null);
-      setVerificationStatus(true);
+      setVerificationReport({
+        valid: true,
+        totalEntries: SAMPLE_ORGS[trimmed].length,
+      });
       return;
     }
 
     setIsLoading(true);
-    setVerificationStatus(null);
+    setVerificationReport(null);
 
     try {
-      // Perform real API gateway fetch for custom organization ID
-      const res = await fetch(
-        `https://api.prooflog.dev/v1/entries?organisationId=${encodeURIComponent(trimmed)}`,
-        { headers: { "X-Org-Id": trimmed } },
-      );
+      const headers = { "X-Org-Id": trimmed };
+      const encodedOrg = encodeURIComponent(trimmed);
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data?.data)) {
-          setCustomLogs(json.data.data);
-          setVerificationStatus(true);
-        } else {
-          setCustomLogs([]);
-        }
+      const [verifyRes, entriesRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/v1/verify?organisationId=${encodedOrg}`, { headers }),
+        fetch(`${API_BASE_URL}/v1/entries?organisationId=${encodedOrg}&limit=50&order=desc`, { headers }),
+      ]);
+
+      if (!verifyRes.ok || !entriesRes.ok) {
+        const failedRes = !verifyRes.ok ? verifyRes : entriesRes;
+        const errBody = await failedRes.json().catch(() => null);
+        setErrorMessage(errBody?.error || `Verification request failed (HTTP ${failedRes.status})`);
+        setCustomLogs([]);
+        return;
+      }
+
+      const [verifyJson, entriesJson] = await Promise.all([
+        verifyRes.json(),
+        entriesRes.json(),
+      ]);
+
+      if (verifyJson.success && verifyJson.data) {
+        setVerificationReport(verifyJson.data);
+      }
+
+      if (entriesJson.success && Array.isArray(entriesJson.data?.data)) {
+        setCustomLogs(entriesJson.data.data);
       } else {
         setCustomLogs([]);
       }
-    } catch (_err) {
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Failed to reach verification API");
       setCustomLogs([]);
     } finally {
       setIsLoading(false);
@@ -140,7 +189,11 @@ export default function Verification() {
   function handleSelectPreset(presetKey: string) {
     setSelectedOrg(presetKey);
     setCustomLogs(null);
-    setVerificationStatus(true);
+    setErrorMessage(null);
+    setVerificationReport({
+      valid: true,
+      totalEntries: SAMPLE_ORGS[presetKey].length,
+    });
   }
   return (
     <div className="pt-24 min-h-screen relative pb-28 transition-colors bg-[#ffffff] text-zinc-900 dark:bg-[#050505] dark:text-zinc-100">
@@ -451,18 +504,58 @@ export default function Verification() {
             </div>
           </div>
 
+          {/* Error State */}
+          {!isLoading && errorMessage && (
+            <div className="mb-6 p-4 rounded border bg-red-500/10 border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           {/* Verification Status Banner */}
-          {verificationStatus && activeLogs.length > 0 && (
-            <div className="mb-6 p-4 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-mono flex items-center justify-between">
+          {!isLoading && verificationReport && verificationReport.valid && activeLogs.length > 0 && (
+            <div className="mb-6 p-4 rounded border bg-emerald-500/10 border-emerald-500/30 text-emerald-400 text-xs font-mono flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-emerald-500 flex-shrink-0" />
                 <span>
-                  <strong>CHAIN VERIFIED INTACT</strong> — All {activeLogs.length} event blocks cryptographically verified with zero sequence breaks or tampering.
+                  <strong>CHAIN VERIFIED INTACT</strong> — All {verificationReport.totalEntries} event blocks cryptographically verified with zero sequence breaks or tampering.
                 </span>
               </div>
-              <span className="text-[10px] uppercase font-bold bg-emerald-500/20 px-2 py-0.5 rounded">
-                SHA-256 MATCH
+              <span className="text-[10px] uppercase font-bold bg-emerald-500/20 px-2 py-0.5 rounded flex-shrink-0">
+                SHA MATCH
               </span>
+            </div>
+          )}
+
+          {/* Tampering Detected Banner */}
+          {!isLoading && verificationReport && !verificationReport.valid && (
+            <div className="mb-6 p-4 rounded border bg-red-500/10 border-red-500/40 text-red-300 text-xs font-mono space-y-2">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2 text-red-400 font-bold">
+                  <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
+                  <span>
+                    TAMPERING DETECTED AT SEQUENCE #{verificationReport.tamperedAt ?? "unknown"}
+                  </span>
+                </div>
+                <span className="text-[10px] uppercase font-bold bg-red-500/20 text-red-400 px-2 py-0.5 rounded">
+                  CHAIN BROKEN
+                </span>
+              </div>
+              {verificationReport.reason && (
+                <p className="text-[11px] text-red-300/90">{verificationReport.reason}</p>
+              )}
+              {(verificationReport.expectedHash || verificationReport.actualHash) && (
+                <div className="pt-2 border-t border-red-500/20 grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
+                  <div>
+                    <span className="text-emerald-400 font-bold">Expected Hash:</span>{" "}
+                    <span className="break-all text-zinc-300">{verificationReport.expectedHash}</span>
+                  </div>
+                  <div>
+                    <span className="text-red-400 font-bold">Stored Hash:</span>{" "}
+                    <span className="break-all text-zinc-300">{verificationReport.actualHash}</span>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -475,7 +568,7 @@ export default function Verification() {
           )}
 
           {/* Empty State when no logs exist for typed org */}
-          {!isLoading && activeLogs.length === 0 && (
+          {!isLoading && !errorMessage && activeLogs.length === 0 && (
             <div className="p-8 border rounded border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-3 font-mono">
               <Shield className="w-8 h-8 text-zinc-400 mx-auto" />
               <div>
@@ -490,9 +583,7 @@ export default function Verification() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSelectedOrg("org_acme_corp");
-                    setCustomLogs(null);
-                    setVerificationStatus(true);
+                    handleSelectPreset("org_acme_corp");
                   }}
                   className="text-xs text-orange-500 hover:underline font-bold"
                 >
@@ -509,11 +600,21 @@ export default function Verification() {
                 Cryptographic Event Log Chain ({activeLogs.length} Blocks)
               </h4>
 
-              {activeLogs.map((log) => (
-                <div
-                  key={log.hash}
-                  className="p-4 border rounded border-zinc-200 dark:border-zinc-800/80 bg-zinc-50 dark:bg-zinc-950/60 space-y-2 hover:border-orange-500/40 transition-colors"
-                >
+              {activeLogs.map((log) => {
+                const isTampered =
+                  verificationReport &&
+                  !verificationReport.valid &&
+                  verificationReport.tamperedAt === log.sequence;
+
+                return (
+                  <div
+                    key={log.hash}
+                    className={`p-4 border rounded space-y-2 transition-colors ${
+                      isTampered
+                        ? "border-red-500/60 bg-red-950/20"
+                        : "border-zinc-200 dark:border-zinc-800/80 bg-zinc-50 dark:bg-zinc-950/60 hover:border-orange-500/40"
+                    }`}
+                  >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/30 text-orange-500 font-bold text-[10px] rounded">
@@ -529,9 +630,9 @@ export default function Verification() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-4 text-[11px] text-muted-adaptive">
-                    <span>Actor: <strong className="text-zinc-700 dark:text-zinc-300">{log.actor}</strong></span>
+                    <span>Actor: <strong className="text-zinc-700 dark:text-zinc-300">{formatParticipant(log.actor)}</strong></span>
                     {log.target && (
-                      <span>Target: <strong className="text-zinc-700 dark:text-zinc-300">{log.target}</strong></span>
+                      <span>Target: <strong className="text-zinc-700 dark:text-zinc-300">{formatParticipant(log.target)}</strong></span>
                     )}
                   </div>
 
@@ -545,8 +646,9 @@ export default function Verification() {
                       <span className="text-zinc-400 break-all">{log.previousHash}</span>
                     </div>
                   </div>
-                </div>
-              ))}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

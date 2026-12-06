@@ -114,7 +114,7 @@ await client.ingest('org_1234', {
     title: "Zero-Trust Chain Verification",
     description:
       "Performs a complete zero-trust mathematical verification over historical tenant blocks. Recomputes every block hash sequentially from Genesis to present.",
-    codeBlock: `const verification = await client.verifyChain('org_1234');
+    codeBlock: `const verification = await client.verify('org_1234');
 
 if (verification.valid) {
   console.log(\`Chain intact! Total blocks verified: \${verification.totalEntries}\`);
@@ -125,7 +125,7 @@ if (verification.valid) {
     codeLanguage: "typescript",
     callout: {
       type: "important",
-      text: "Run client.verifyChain() periodically in background cron jobs to verify database compliance and generate automated audit attestations.",
+      text: "Run client.verify() periodically in background cron jobs to verify database compliance and generate automated audit attestations.",
     },
   },
   {
@@ -204,7 +204,7 @@ await client.ingest('org_1234', {
     }),
   ],
 })
-export className AppModule {}`,
+export class AppModule {}`,
     codeLanguage: "typescript",
   },
   {
@@ -212,7 +212,7 @@ export className AppModule {}`,
     category: "API & Framework Reference",
     title: "REST API Endpoints Reference",
     description:
-      "Interact directly with the Fastify API server over HTTP REST endpoints:",
+      "Interact directly with the Hono API server over HTTP REST endpoints:",
     table: {
       headers: ["Method", "Endpoint", "Auth Header", "Description"],
       rows: [
