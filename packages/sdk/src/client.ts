@@ -70,14 +70,22 @@ export class ProofLog {
 
       if (!response.ok) {
         const errorText = await response.text();
-        const errorMessage = errorText || response.statusText;
+        let errorMessage = errorText || response.statusText;
+        try {
+          const parsed = JSON.parse(errorText) as { error?: string; message?: string };
+          errorMessage = parsed.error || parsed.message || errorMessage;
+        } catch {
+          // Response body was plain text; keep raw errorText
+        }
 
         switch (response.status) {
           case 401:
+          case 403:
             throw new AuthenticationError(
               `Authentication failed: ${errorMessage}`,
             );
           case 400:
+          case 422:
             throw new ValidationError(
               `Invalid request payload: ${errorMessage}`,
             );

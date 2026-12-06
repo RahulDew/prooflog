@@ -184,5 +184,120 @@ describe("ProofLog SDK", () => {
       expect(mockFetch).toHaveBeenCalledTimes(2);
       expect(result.status).toBe("enqueued");
     });
+
+    it("should throw ValidationError on 422 response without retrying", async () => {
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 422,
+        text: async () => JSON.stringify({ success: false, error: "Invalid action format" }),
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      const log = new ProofLog({
+        apiKey: "test-key",
+        retry: { maxRetries: 2, delay: 1 },
+      });
+
+      await expect(
+        log.ingest("org_1", { action: "bad", actor: { id: "user_1" } }),
+      ).rejects.toThrow(ValidationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("should throw AuthenticationError on 403 scope error without retrying", async () => {
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 403,
+        text: async () => JSON.stringify({ success: false, error: "Forbidden" }),
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      const log = new ProofLog({
+        apiKey: "test-key",
+        retry: { maxRetries: 2, delay: 1 },
+      });
+
+      await expect(
+        log.ingest("org_1", { action: "user.login", actor: { id: "user_1" } }),
+      ).rejects.toThrow(AuthenticationError);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("should throw RateLimitError on 429 response", async () => {
+      const mockFetch = vi.fn().mockResolvedValue({
+        ok: false,
+        status: 429,
+        text: async () => "Too many requests",
+      });
+      vi.stubGlobal("fetch", mockFetch);
+
+      const log = new ProofLog({
+        apiKey: "test-key",
+        retry: { maxRetries: 0 },
+      });
+
+      await expect(
+        log.ingest("org_1", { action: "user.login", actor: { id: "user_1" } }),
+      ).rejects.toThrow(RateLimitError);
+    });
+
+    it("should verify chain, ingest batch, and get entries in hosted API mode", async () => {
+      const mockFetch = vi
+        .fn()
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: { valid: true, totalEntries: 5 },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: { status: "enqueued", totalReceived: 2, enqueuedCount: 2, duplicatesSkipped: 0 },
+          }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: { data: [], hasMore: false },
+          }),
+        });
+      vi.stubGlobal("fetch", mockFetch);
+
+      const log = new ProofLog({
+        apiKey: "test-key",
+        baseUrl: "https://api-test.prooflog.dev",
+      });
+
+      const verifyRes = await log.verify("org_1");
+      expect(verifyRes).toEqual({ valid: true, totalEntries: 5 });
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        1,
+        "https://api-test.prooflog.dev/v1/verify",
+        expect.objectContaining({ method: "GET" }),
+      );
+
+      const batchRes = await log.ingestBatch("org_1", [
+        { action: "user.login", actor: { id: "u1" } },
+        { action: "user.logout", actor: { id: "u1" } },
+      ]);
+      expect(batchRes.enqueuedCount).toBe(2);
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        2,
+        "https://api-test.prooflog.dev/v1/ingest/batch",
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      const entriesRes = await log.getEntries("org_1", { limit: 10, order: "desc" });
+      expect(entriesRes).toEqual({ data: [], hasMore: false });
+      expect(mockFetch).toHaveBeenNthCalledWith(
+        3,
+        "https://api-test.prooflog.dev/v1/entries?limit=10&order=desc",
+        expect.objectContaining({ method: "GET" }),
+      );
+    });
   });
 });
