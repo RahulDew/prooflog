@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import app from "../index";
 import { mockEnv, mockActiveKey, createIngestBody } from "./stubs";
 import { GENESIS_HASH } from "@prooflog/crypto";
+import { resetRateLimitStore } from "../middleware/rate-limit.middleware";
 
 // Mock the Neon serverless driver and drizzle connection to avoid real DB hits
 vi.mock("@neondatabase/serverless", () => ({
@@ -47,6 +48,7 @@ vi.mock("drizzle-orm/neon-http", () => ({
 describe("ProofLog API - Authentication Middleware & Routes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetRateLimitStore();
   });
 
   it("should reject request with 401 if Authorization header is missing", async () => {
@@ -217,6 +219,51 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
     expect(json.success).toBe(true);
     expect(json.data.received).toBe(true);
     expect(json.data.status).toBe("enqueued");
+  });
+
+  it("should accept API key with uppercase ACTIVE database default status", async () => {
+    mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, status: "ACTIVE" }]);
+
+    const res = await app.request(
+      "/v1/ingest",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer pl_live_goodkey",
+        },
+        body: JSON.stringify(createIngestBody()),
+      },
+      mockEnv,
+    );
+
+    expect(res.status).toBe(202);
+  });
+
+  it("should reject invalid ingest payload with 400 and structured error details", async () => {
+    mockLimit.mockResolvedValueOnce([mockActiveKey]);
+
+    const res = await app.request(
+      "/v1/ingest",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer pl_live_goodkey",
+        },
+        body: JSON.stringify({
+          action: "INVALID_FORMAT",
+          actor: {},
+        }),
+      },
+      mockEnv,
+    );
+
+    expect(res.status).toBe(400);
+    const json = (await res.json()) as any;
+    expect(json.success).toBe(false);
+    expect(json.error).toBeTypeOf("string");
+    expect(Array.isArray(json.details)).toBe(true);
   });
 
   it("should accept verify and return 200 if authenticated with valid scope", async () => {
@@ -411,6 +458,75 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(json.data.details.database).toBe("down");
       expect(json.error).toContain("connection failed");
     });
+
+    it("should return 200 on /ready when dependencies are healthy and 503 when DB fails", async () => {
+      mockExecute.mockResolvedValueOnce({ rows: [[1]] });
+
+      const okRes = await app.request("/ready", { method: "GET" }, healthMockEnv);
+      expect(okRes.status).toBe(200);
+      const okJson = (await okRes.json()) as any;
+      expect(okJson.success).toBe(true);
+      expect(okJson.data.ready).toBe(true);
+
+      mockExecute.mockRejectedValueOnce(new Error("DB timeout"));
+
+      const failRes = await app.request("/ready", { method: "GET" }, healthMockEnv);
+      expect(failRes.status).toBe(503);
+      const failJson = (await failRes.json()) as any;
+      expect(failJson.success).toBe(false);
+      expect(failJson.data.ready).toBe(false);
+    });
+  });
+
+  describe("ProofLog API - Request ID, Error Masking & Entries", () => {
+    it("should attach X-Request-Id header and mask internal error details on 500", async () => {
+      mockLimit.mockRejectedValueOnce(new Error("Sensitive Postgres secret error"));
+
+      const res = await app.request(
+        "/v1/ingest",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer pl_live_goodkey",
+          },
+          body: JSON.stringify(createIngestBody()),
+        },
+        mockEnv,
+      );
+
+      expect(res.status).toBe(500);
+      expect(res.headers.get("X-Request-Id")).toBeTruthy();
+      const json = (await res.json()) as any;
+      expect(json.success).toBe(false);
+      expect(json.error).toBe("Internal server error");
+      expect(json.requestId).toBe(res.headers.get("X-Request-Id"));
+      expect(json.debug).toBeUndefined();
+    });
+
+    it("should fetch entries with pagination and hasMore flag", async () => {
+      mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, scopes: ["logs:read"] }]);
+      mockLimit.mockResolvedValueOnce([
+        { sequence: 3, action: "user.login", actor: { id: "u1" }, target: null, metadata: null, hash: "h3", previousHash: "h2", createdAt: new Date("2026-07-05T12:02:00.000Z") },
+        { sequence: 2, action: "user.login", actor: { id: "u1" }, target: null, metadata: null, hash: "h2", previousHash: "h1", createdAt: new Date("2026-07-05T12:01:00.000Z") },
+        { sequence: 1, action: "user.login", actor: { id: "u1" }, target: null, metadata: null, hash: "h1", previousHash: GENESIS_HASH, createdAt: new Date("2026-07-05T12:00:00.000Z") },
+      ]);
+
+      const res = await app.request(
+        "/v1/entries?limit=2&order=desc",
+        {
+          method: "GET",
+          headers: { Authorization: "Bearer pl_live_readkey" },
+        },
+        mockEnv,
+      );
+
+      expect(res.status).toBe(200);
+      const json = (await res.json()) as any;
+      expect(json.success).toBe(true);
+      expect(json.data.data).toHaveLength(2);
+      expect(json.data.hasMore).toBe(true);
+    });
   });
 
   describe("ProofLog API - Rate Limiting Middleware", () => {
@@ -419,6 +535,57 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(res.headers.get("X-RateLimit-Limit")).toBe("100");
       expect(res.headers.get("X-RateLimit-Remaining")).toBeDefined();
       expect(res.headers.get("X-RateLimit-Reset")).toBeDefined();
+    });
+
+    it("should isolate rate limits per organisation and return 429 when limit exceeded", async () => {
+      for (let i = 0; i < 100; i++) {
+        mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, organisationId: "org_ratelimit_a" }]);
+        const okRes = await app.request(
+          "/v1/ingest",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer pl_live_goodkey",
+            },
+            body: JSON.stringify(createIngestBody()),
+          },
+          mockEnv,
+        );
+        expect(okRes.status).toBe(202);
+      }
+
+      // 101st request for org_ratelimit_a should be 429
+      mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, organisationId: "org_ratelimit_a" }]);
+      const limitedRes = await app.request(
+        "/v1/ingest",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer pl_live_goodkey",
+          },
+          body: JSON.stringify(createIngestBody()),
+        },
+        mockEnv,
+      );
+      expect(limitedRes.status).toBe(429);
+
+      // Different org should still be allowed
+      mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, organisationId: "org_ratelimit_b" }]);
+      const otherOrgRes = await app.request(
+        "/v1/ingest",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer pl_live_otherkey",
+          },
+          body: JSON.stringify(createIngestBody()),
+        },
+        mockEnv,
+      );
+      expect(otherOrgRes.status).toBe(202);
     });
   });
 

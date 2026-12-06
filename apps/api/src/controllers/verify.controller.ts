@@ -37,8 +37,8 @@ export async function verifyHandler(context: Context<AppEnv>) {
   const result = await verifyOrgChain(db, organisationId);
 
   // If tampering detected and webhook URL configured, trigger alert
-  if (!result.valid && (context.env as any).WEBHOOK_URL) {
-    void dispatchTamperWebhook((context.env as any).WEBHOOK_URL, {
+  if (!result.valid && context.env.WEBHOOK_URL) {
+    void dispatchTamperWebhook(context.env.WEBHOOK_URL, {
       organisationId,
       tamperedAtSequence: result.tamperedAt,
       expectedHash: result.expectedHash,

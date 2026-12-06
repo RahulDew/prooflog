@@ -3,7 +3,7 @@ import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
 import { sql } from "drizzle-orm";
 
-export async function healthHandler(context: Context<AppEnv>) {
+async function probeDependencies(context: Context<AppEnv>) {
   let dbStatus = "up";
   let redisStatus = "up";
   let errorMsg: string | undefined = undefined;
@@ -12,9 +12,10 @@ export async function healthHandler(context: Context<AppEnv>) {
   try {
     const db = getDb(context.env.DATABASE_URL);
     await db.execute(sql`SELECT 1`);
-  } catch (err: any) {
+  } catch (err: unknown) {
     dbStatus = "down";
-    errorMsg = `Database connection failed: ${err.message}`;
+    const msg = err instanceof Error ? err.message : String(err);
+    errorMsg = `Database connection failed: ${msg}`;
   }
 
   // 2. Probe Redis configuration availability
@@ -24,7 +25,16 @@ export async function healthHandler(context: Context<AppEnv>) {
     errorMsg = errorMsg ? `${errorMsg}; ${msg}` : msg;
   }
 
-  const isHealthy = dbStatus === "up" && redisStatus === "up";
+  return {
+    isHealthy: dbStatus === "up" && redisStatus === "up",
+    dbStatus,
+    redisStatus,
+    errorMsg,
+  };
+}
+
+export async function healthHandler(context: Context<AppEnv>) {
+  const { isHealthy, dbStatus, redisStatus, errorMsg } = await probeDependencies(context);
 
   return context.json(
     {
@@ -41,6 +51,26 @@ export async function healthHandler(context: Context<AppEnv>) {
       },
       ...(errorMsg ? { error: errorMsg } : {}),
     },
-    isHealthy ? 200 : 503
+    isHealthy ? 200 : 503,
+  );
+}
+
+export async function readyHandler(context: Context<AppEnv>) {
+  const { isHealthy, dbStatus, redisStatus, errorMsg } = await probeDependencies(context);
+
+  return context.json(
+    {
+      success: isHealthy,
+      data: {
+        ready: isHealthy,
+        timestamp: new Date().toISOString(),
+        details: {
+          database: dbStatus,
+          redis: redisStatus,
+        },
+      },
+      ...(errorMsg ? { error: errorMsg } : {}),
+    },
+    isHealthy ? 200 : 503,
   );
 }

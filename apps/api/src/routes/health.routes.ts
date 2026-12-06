@@ -1,11 +1,13 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../config/env";
-import { healthHandler } from "../controllers/health.controller";
+import { healthHandler, readyHandler } from "../controllers/health.controller";
+import { rateLimit } from "../middleware/rate-limit.middleware";
 
 const health = new Hono<AppEnv>();
+const publicRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 100 });
 
 // Root page — human friendly HTML
-health.get("/", (context) => {
+health.get("/", publicRateLimit, (context) => {
   return context.html(`
     <!DOCTYPE html>
     <html lang="en">
@@ -36,6 +38,9 @@ health.get("/", (context) => {
 });
 
 // JSON health check — for monitoring/uptime tools
-health.get("/health", healthHandler);
+health.get("/health", publicRateLimit, healthHandler);
+
+// Readiness probe — checks DB and Redis readiness
+health.get("/ready", publicRateLimit, readyHandler);
 
 export default health;

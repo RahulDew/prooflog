@@ -11,12 +11,15 @@ import {
   batchIngestHandler,
 } from "../controllers/ingest.controller";
 import { requireAuth } from "../middleware/auth.middleware";
+import { rateLimit } from "../middleware/rate-limit.middleware";
 
 const ingest = new Hono<AppEnv>();
+const orgRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 100 });
 
 ingest.post(
   "/",
   requireAuth("logs:write"),
+  orgRateLimit,
   validate("json", IngestRequestSchema),
   ingestHandler,
 );
@@ -24,6 +27,7 @@ ingest.post(
 ingest.post(
   "/batch",
   requireAuth("logs:write"),
+  orgRateLimit,
   validate("json", BatchIngestRequestSchema),
   batchIngestHandler,
 );

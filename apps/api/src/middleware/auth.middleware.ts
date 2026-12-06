@@ -69,7 +69,7 @@ export function requireAuth(requiredScope: string) {
 
     const keyRecord = keyRecords[0];
 
-    if (keyRecord.status !== "active") {
+    if (keyRecord.status.toLowerCase() !== "active") {
       return context.json(
         { success: false, error: "API key has been revoked" },
         HttpStatus.UNAUTHORIZED,

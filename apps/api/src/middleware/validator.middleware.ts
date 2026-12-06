@@ -8,16 +8,19 @@ export const validate = (
 ) =>
   zValidator(target, schema, (result, context) => {
     if (!result.success) {
+      const details = result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      }));
+      const summary = details.map((d) => (d.field ? `${d.field}: ${d.message}` : d.message)).join("; ");
+
       return context.json(
         {
           success: false,
-          message: "Invalid request",
-          errors: result.error.issues.map((issue) => ({
-            field: issue.path.join("."),
-            message: issue.message,
-          })),
+          error: summary || "Invalid request payload",
+          details,
         },
-        HttpStatus.UNPROCESSABLE_ENTITY,
+        HttpStatus.BAD_REQUEST,
       );
     }
   });
