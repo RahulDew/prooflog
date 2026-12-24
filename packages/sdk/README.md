@@ -2,7 +2,7 @@
 
 Cryptographically tamper-proof audit logging for Node.js.
 
-Every audit log entry is SHA-256 hash-chained — if anyone modifies a historical record, 
+Every audit log entry is SHA-384 (or SHA-512) hash-chained — if anyone modifies a historical record, 
 the chain breaks and verification fails instantly.
 
 ## Install
@@ -65,7 +65,7 @@ At least one of `apiKey` or `databaseUrl` must be provided.
 | `metadata` | `object` | ❌ | Extra context e.g. IP, userAgent |
 | `idempotencyKey` | `string` | ❌ | Unique key to guarantee request idempotency under retries |
 | `chainVersion` | `number` | ❌ | Ledger chain structure version (defaults to `1`) |
-| `hashAlgorithm` | `'sha256' \| 'sha512' \| 'sha384'` | ❌ | Hashing algorithm for block linkage (defaults to `'sha256'`) |
+| `hashAlgorithm` | `'sha384' \| 'sha512'` | ❌ | CNSA 2.0-aligned hashing algorithm for block linkage (defaults to `'sha384'`) |
 
 Returns `{ sequence, hash }`.
 
@@ -99,7 +99,7 @@ Returns `{ data: AuditLogEntry[], hasMore: boolean }`.
 
 ## How it works
 
-Each log entry stores a SHA-256 hash computed from its own data plus the previous entry's hash — forming a chain. Modifying any historical entry breaks every subsequent hash, making tampering instantly detectable.
+Each log entry stores a SHA-384 (default) or SHA-512 hash computed from its own data plus the previous entry's hash — forming a chain. Modifying any historical entry breaks every subsequent hash, making tampering instantly detectable.
 
 ## License
 

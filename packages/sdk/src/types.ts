@@ -16,7 +16,7 @@ export interface IngestOptions {
   metadata?: Record<string, unknown>;
   idempotencyKey?: string;
   chainVersion?: number;
-  hashAlgorithm?: "sha256" | "sha512" | "sha384";
+  hashAlgorithm?: "sha384" | "sha512";
 }
 
 export interface IngestResult {
