@@ -88,16 +88,10 @@ await client.ingest('org_1234', {
       headers: ["Algorithm", "Digest Size", "Performance", "Use Case"],
       rows: [
         [
-          "SHA-256",
-          "256 bits (32 bytes)",
-          "Fast (Default)",
-          "Standard audit logging",
-        ],
-        [
           "SHA-384",
           "384 bits (48 bytes)",
-          "High Security",
-          "HIPAA & SOC-2 compliance",
+          "High Security (Default)",
+          "CNSA 2.0, HIPAA & SOC-2 compliance",
         ],
         [
           "SHA-512",
@@ -147,7 +141,7 @@ await client.ingest('org_1234', {
     category: "API & Framework Reference",
     title: "client.ingest(orgId, payload)",
     description:
-      "Appends an immutable audit block to the tenant ledger queue. Computes SHA-256 signatures incorporating the previous block's hash signature.",
+      "Appends an immutable audit block to the tenant ledger queue. Computes SHA-384/512 signatures incorporating the previous block's hash signature.",
     codeBlock: `await client.ingest('org_1234', {
   action: 'billing.invoice_paid',
   actor: { id: 'usr_88' },

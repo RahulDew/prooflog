@@ -29,7 +29,7 @@ export function SecurityWarranties() {
                 strokeWidth={2}
                 className="text-emerald-500 shrink-0"
               />
-              <span>SHA-256/384/512 Hashing</span>
+              <span>SHA-384/512 Hashing</span>
             </li>
             <li className="flex items-center gap-2">
               <Check

@@ -27,15 +27,15 @@ export function HeroHashChainVisualizer() {
     {
       id: 1041,
       action: "billing.invoice_paid",
-      prevHash: "sha256_000...00",
-      hash: "sha256_e8f23...a9b",
+      prevHash: "sha384_000...00",
+      hash: "sha384_e8f23...a9b",
       status: "VERIFIED",
     },
     {
       id: 1042,
       action: "auth.session_created",
-      prevHash: "sha256_e8f23...a9b",
-      hash: "sha256_d7e12...b8c",
+      prevHash: "sha384_e8f23...a9b",
+      hash: "sha384_d7e12...b8c",
       status: "LINKED",
     },
   ]);
@@ -51,7 +51,7 @@ export function HeroHashChainVisualizer() {
     const randomAction =
       SAMPLE_ACTIONS[Math.floor(Math.random() * SAMPLE_ACTIONS.length)];
     const randomHex = Math.random().toString(36).substring(2, 7);
-    const newHash = `sha256_${randomHex}...${Math.floor(Math.random() * 899 + 100)}`;
+    const newHash = `sha384_${randomHex}...${Math.floor(Math.random() * 899 + 100)}`;
 
     const newBlock: BlockItem = {
       id: nextId,
@@ -92,7 +92,7 @@ export function HeroHashChainVisualizer() {
                 isDark ? "text-zinc-400" : "text-zinc-600"
               }`}
             >
-              Hash Chain Flow (SHA-256)
+              Hash Chain Flow (SHA-384)
             </span>
           </div>
           <button
@@ -189,7 +189,7 @@ export function HeroHashChainVisualizer() {
               isDark ? "bg-[#0a0a0c]" : "bg-white"
             }`}
           >
-            SHA-256 COMPUTE & LINK
+            SHA-384 COMPUTE & LINK
           </div>
         </div>
 

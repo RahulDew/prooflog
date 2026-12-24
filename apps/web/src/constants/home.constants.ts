@@ -43,7 +43,7 @@ export const LIFECYCLE_CONTENT = {
     {
       q: "Q2",
       title: "Hash Calculation",
-      desc: "Computes deterministic SHA-256 signatures incorporating previous block links.",
+      desc: "Computes deterministic SHA-384 signatures incorporating previous block links.",
       icon: Cpu,
     },
     {
@@ -67,7 +67,7 @@ export const CODE_INTEGRATION_CONTENT = {
   description:
     "Instantiate the Node.js SDK and record critical user actions, billing invoices, or security policy updates with zero setup overhead.",
   features: [
-    "Automatic SHA-256 canonical digest computation",
+    "Automatic SHA-384 canonical digest computation",
     "Built-in Redis BullMQ async background queueing",
     "Strict TS sequence tracking with idempotency guardrails",
   ],
@@ -90,7 +90,7 @@ export const INITIAL_LIVE_LOGS: LiveLog[] = [
     sequence: 1042,
     action: "auth.session_created",
     idempotencyKey: "req_99a81",
-    hash: "sha256_e8f23...a9b",
+    hash: "sha384_e8f23...a9b",
     status: "Verified",
     timestamp: "Just now",
   },
@@ -98,7 +98,7 @@ export const INITIAL_LIVE_LOGS: LiveLog[] = [
     sequence: 1041,
     action: "billing.invoice_paid",
     idempotencyKey: "req_88f12",
-    hash: "sha256_d7e12...b8c",
+    hash: "sha384_d7e12...b8c",
     status: "Verified",
     timestamp: "2s ago",
   },
@@ -106,7 +106,7 @@ export const INITIAL_LIVE_LOGS: LiveLog[] = [
     sequence: 1040,
     action: "user.password_reset",
     idempotencyKey: "req_77c34",
-    hash: "sha256_c6d01...c7d",
+    hash: "sha384_c6d01...c7d",
     status: "Verified",
     timestamp: "5s ago",
   },
@@ -114,7 +114,7 @@ export const INITIAL_LIVE_LOGS: LiveLog[] = [
     sequence: 1039,
     action: "org.member_invited",
     idempotencyKey: "req_66b56",
-    hash: "sha256_b5c90...d6e",
+    hash: "sha384_b5c90...d6e",
     status: "Verified",
     timestamp: "12s ago",
   },

@@ -355,7 +355,7 @@ await client.ingest("${orgIdForSnippet}", {
               </button>
             </div>
             <p className="text-[11px] text-zinc-700 dark:text-zinc-300">
-              For security, ProofLog only stores the SHA-256 hash of this key.
+              For security, ProofLog only stores the SHA-384 hash of this key.
               You will not be able to view it again.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">

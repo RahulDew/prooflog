@@ -7,7 +7,7 @@ export const ABOUT_CONTENT = {
   subtitle: "ProofLog was created to eliminate silent database tampering and solve the zero-trust audit trail problem for engineering teams worldwide.",
   missionTag: "Our Mission",
   missionTitle: "Trust Through Computation, Not Promises",
-  missionText: "Traditional audit logs rely on database permissions and cloud provider claims. ProofLog introduces mathematical certainty through SHA-256 cryptographic hash chaining—linking every audit event directly to its predecessor, so any retroactive modification breaks the chain instantly.",
+  missionText: "Traditional audit logs rely on database permissions and cloud provider claims. ProofLog introduces mathematical certainty through SHA-384 cryptographic hash chaining—linking every audit event directly to its predecessor, so any retroactive modification breaks the chain instantly.",
   
   pillars: [
     {
@@ -36,7 +36,7 @@ export const ABOUT_CONTENT = {
     {
       title: "Tamper Evident Ledger",
       detail: "Any unauthorized UPDATE or DELETE query on PostgreSQL invalidates subsequent cryptographic hash digests.",
-      badge: "SHA-256 / SHA-384"
+      badge: "SHA-384 / SHA-512"
     },
     {
       title: "Idempotent Queueing",
