@@ -254,8 +254,8 @@ components:
           default: 1
         hashAlgorithm:
           type: string
-          enum: [sha256, sha384, sha512]
-          default: sha256
+          enum: [sha384, sha512]
+          default: sha384
 
     VerifyResponse:
       type: object

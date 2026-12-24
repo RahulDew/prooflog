@@ -398,7 +398,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
         previousHash: GENESIS_HASH,
         createdAt: new Date("2026-07-05T12:00:00.000Z"),
         chainVersion: 1,
-        hashAlgorithm: "sha256",
+        hashAlgorithm: "sha384",
       },
     ]);
 
@@ -419,9 +419,31 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
     expect(json.data.valid).toBe(false);
     expect(json.data.tamperedAt).toBe(1);
     expect(json.data.expectedHash).toBeTypeOf("string");
-    expect(json.data.expectedHash.length).toBe(64);
+    expect(json.data.expectedHash.length).toBe(96);
     expect(json.data.actualHash).toBe("tampered_stored_hash_value");
     expect(json.data.failedTimestamp).toBe("2026-07-05T12:00:00.000Z");
+  });
+
+  it("should reject deprecated sha256 hashAlgorithm on ingest with 400", async () => {
+    mockLimit.mockResolvedValueOnce([mockActiveKey]);
+
+    const res = await app.request(
+      "/v1/ingest",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer pl_live_goodkey",
+        },
+        body: JSON.stringify({
+          ...createIngestBody(),
+          hashAlgorithm: "sha256",
+        }),
+      },
+      mockEnv,
+    );
+
+    expect(res.status).toBe(400);
   });
 
   describe("ProofLog API - Health Check Probes", () => {

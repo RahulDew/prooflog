@@ -64,7 +64,7 @@ export async function listApiKeysHandler(context: Context<AppEnv>) {
 
 /**
  * Creates a new scoped API key for the authenticated organisation.
- * The plaintext `key` is returned once and only its SHA-256 hash is persisted.
+ * The plaintext `key` is returned once and only its SHA-384 hash is persisted.
  */
 export async function createApiKeyHandler(context: CreateKeyContext) {
   const organisationId = context.var.organisationId;
