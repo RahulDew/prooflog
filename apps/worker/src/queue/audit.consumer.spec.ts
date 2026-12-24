@@ -62,11 +62,45 @@ describe('AuditConsumer', () => {
         sequence: 12,
         hash: 'computed_hash_val_abc',
       });
-      expect(ledgerService.appendLog).toHaveBeenCalledWith('org_123', {
-        action: 'user.login',
-        actor: { id: 'usr_1' },
-      });
+      expect(ledgerService.appendLog).toHaveBeenCalledWith(
+        'org_123',
+        {
+          action: 'user.login',
+          actor: { id: 'usr_1' },
+        },
+        undefined,
+      );
       expect(ledgerService.appendLog).toHaveBeenCalledTimes(1);
+    });
+
+    it('should forward apiKeyId from job data to LedgerService', async () => {
+      const jobWithKey = {
+        id: 'job_456',
+        data: {
+          organisationId: 'org_123',
+          apiKeyId: 'key_abc',
+          body: {
+            action: 'billing.invoice_paid',
+            actor: { id: 'usr_2' },
+          },
+        },
+      } as unknown as Job;
+
+      mockLedgerService.appendLog.mockResolvedValueOnce({
+        sequence: 13,
+        hash: 'computed_hash_val_xyz',
+      });
+
+      await consumer.process(jobWithKey);
+
+      expect(ledgerService.appendLog).toHaveBeenCalledWith(
+        'org_123',
+        {
+          action: 'billing.invoice_paid',
+          actor: { id: 'usr_2' },
+        },
+        'key_abc',
+      );
     });
 
     it('should bubble up processing errors thrown by LedgerService', async () => {
