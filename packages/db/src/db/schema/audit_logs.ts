@@ -28,7 +28,7 @@ export const auditLogs = pgTable(
     idempotencyKey: text("idempotency_key"),
     apiKeyId: text("api_key_id"),
     chainVersion: integer("chain_version").notNull().default(1),
-    hashAlgorithm: text("hash_algorithm").notNull().default("sha256"),
+    hashAlgorithm: text("hash_algorithm").notNull().default("sha384"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [
