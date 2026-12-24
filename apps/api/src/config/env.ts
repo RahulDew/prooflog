@@ -13,6 +13,7 @@ export type Variables = {
   organisationId: string;
   scopes: string[];
   requestId: string;
+  apiKeyId?: string;
   clerkUserId?: string;
   clerkOrgId?: string;
   clerkOrgRole?: string;

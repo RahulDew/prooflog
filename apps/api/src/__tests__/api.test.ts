@@ -10,10 +10,11 @@ vi.mock("@neondatabase/serverless", () => ({
 }));
 
 // Mock the BullMQ Queue class so we don't try to connect to a live Redis during tests
+const mockQueueAdd = vi.fn().mockResolvedValue({ id: "mock_job_id" });
 vi.mock("bullmq", () => {
   return {
     Queue: class {
-      add = vi.fn().mockResolvedValue({ id: "mock_job_id" });
+      add = mockQueueAdd;
     },
   };
 });
@@ -219,6 +220,14 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
     expect(json.success).toBe(true);
     expect(json.data.received).toBe(true);
     expect(json.data.status).toBe("enqueued");
+    expect(mockQueueAdd).toHaveBeenCalledWith(
+      "ingest",
+      expect.objectContaining({
+        organisationId: mockActiveKey.organisationId,
+        apiKeyId: mockActiveKey.id,
+      }),
+      expect.any(Object),
+    );
   });
 
   it("should accept API key with uppercase ACTIVE database default status", async () => {
