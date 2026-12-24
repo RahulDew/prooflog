@@ -6,6 +6,8 @@ import { Footer } from "./components/Footer";
 import { ThemeProvider } from "./context/ThemeContext";
 import { SmoothCursor } from "./components/SmoothCursor";
 import { SmoothScroll } from "./components/SmoothScroll";
+import { ClerkAuthProvider } from "./components/auth/ClerkAuthProvider";
+import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 // Lazy load pages for maximum performance (Code Splitting)
 const Home = lazy(() => import("./pages/Home"));
@@ -13,6 +15,9 @@ const Docs = lazy(() => import("./pages/Docs"));
 const Verification = lazy(() => import("./pages/Verification"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const About = lazy(() => import("./pages/About"));
+const SignIn = lazy(() => import("./pages/SignIn"));
+const SignUp = lazy(() => import("./pages/SignUp"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
 // A lightweight fallback while pages load
 const PageLoader = () => (
@@ -28,19 +33,31 @@ function App() {
         <SmoothScroll>
           <SmoothCursor />
           <BrowserRouter>
-            <div className="min-h-screen font-sans selection:bg-orange-500 selection:text-white overflow-x-clip">
-              <Navbar />
-              <Suspense fallback={<PageLoader />}>
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/docs/*" element={<Docs />} />
-                  <Route path="/verification" element={<Verification />} />
-                  <Route path="/changelog" element={<Changelog />} />
-                  <Route path="/about" element={<About />} />
-                </Routes>
-              </Suspense>
-              <Footer />
-            </div>
+            <ClerkAuthProvider>
+              <div className="min-h-screen font-sans selection:bg-orange-500 selection:text-white overflow-x-clip">
+                <Navbar />
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/docs/*" element={<Docs />} />
+                    <Route path="/verification" element={<Verification />} />
+                    <Route path="/changelog" element={<Changelog />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/sign-in/*" element={<SignIn />} />
+                    <Route path="/sign-up/*" element={<SignUp />} />
+                    <Route
+                      path="/dashboard"
+                      element={
+                        <ProtectedRoute>
+                          <Dashboard />
+                        </ProtectedRoute>
+                      }
+                    />
+                  </Routes>
+                </Suspense>
+                <Footer />
+              </div>
+            </ClerkAuthProvider>
           </BrowserRouter>
         </SmoothScroll>
       </ThemeProvider>
