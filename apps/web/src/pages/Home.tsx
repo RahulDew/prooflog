@@ -3,7 +3,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { useTheme } from "../context/ThemeContext";
-import { INITIAL_LIVE_LOGS, type LiveLog } from "../constants/home.constants";
+import { INITIAL_LIVE_LOGS } from "../constants/home.constants";
+import type { LiveLog } from "../constants/home.constants";
 
 import { SEO } from "../components/SEO";
 import { HeroHeader } from "../components/home/HeroHeader";
@@ -37,7 +38,7 @@ export default function Home() {
   const [logs, setLogs] = useState<LiveLog[]>(INITIAL_LIVE_LOGS);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Simulate streaming live audit logs
+  // Simulate sequential live audit logs for preview
   useEffect(() => {
     const interval = setInterval(() => {
       const actions = [
@@ -50,20 +51,21 @@ export default function Home() {
         "webhook.endpoint_added",
       ];
       const randomAction = actions[Math.floor(Math.random() * actions.length)];
-      const randomSeq = Math.floor(1000 + Math.random() * 9000);
       const randomHash = `sha384_${Math.random().toString(36).substring(2, 8)}...${Math.random().toString(36).substring(2, 5)}`;
       const randomReq = `req_${Math.random().toString(36).substring(2, 7)}`;
 
-      const newLog: LiveLog = {
-        sequence: randomSeq,
-        action: randomAction,
-        idempotencyKey: randomReq,
-        hash: randomHash,
-        status: "Verified",
-        timestamp: "Just now",
-      };
-
-      setLogs((prev) => [newLog, ...prev.slice(0, 4)]);
+      setLogs((prev) => {
+        const nextSequence = (prev[0]?.sequence ?? 1042) + 1;
+        const newLog: LiveLog = {
+          sequence: nextSequence,
+          action: randomAction,
+          idempotencyKey: randomReq,
+          hash: randomHash,
+          status: "Verified",
+          timestamp: "Just now",
+        };
+        return [newLog, ...prev.slice(0, 4)];
+      });
     }, 3500);
 
     return () => clearInterval(interval);
@@ -88,25 +90,8 @@ export default function Home() {
           },
         );
       });
-
-      // Staggered grid cards
-      gsap.fromTo(
-        ".gsap-lifecycle-card",
-        { opacity: 0, y: 25 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.5,
-          stagger: 0.1,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".gsap-lifecycle-grid",
-            start: "top 80%",
-          },
-        },
-      );
     },
-    { scope: containerRef, dependencies: [isDark] },
+    { scope: containerRef },
   );
 
   return (

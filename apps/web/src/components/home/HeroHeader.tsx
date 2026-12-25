@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Terminal, Check, Copy } from "lucide-react";
+import { ArrowRight, Terminal, Check, Copy, ExternalLink } from "lucide-react";
 import type { Variants } from "framer-motion";
 import { motion } from "framer-motion";
 import { HeroHashChainVisualizer } from "./HeroHashChainVisualizer";
 import { HERO_CONTENT } from "../../constants/home.constants";
+import { DASHBOARD_URL } from "../../constants/config.constants";
 import { Button } from "../ui/Button";
 
 const containerVariants: Variants = {
@@ -114,6 +115,26 @@ export function HeroHeader() {
               {HERO_CONTENT.installCommand}
             </Button>
           </motion.div>
+        </motion.div>
+
+        <motion.div
+          variants={itemVariants}
+          className="flex flex-wrap items-center gap-5 text-xs font-mono text-muted-adaptive pt-1"
+        >
+          <Link
+            to={HERO_CONTENT.verifierCtaLink}
+            className="inline-flex items-center gap-1.5 hover:text-orange-500 transition-colors font-bold"
+          >
+            <span>{HERO_CONTENT.verifierCtaText}</span>
+            <ArrowRight size={12} strokeWidth={2} />
+          </Link>
+          <a
+            href={DASHBOARD_URL}
+            className="inline-flex items-center gap-1.5 hover:text-orange-500 transition-colors font-bold"
+          >
+            <span>{HERO_CONTENT.consoleCtaText}</span>
+            <ExternalLink size={12} strokeWidth={2} />
+          </a>
         </motion.div>
       </motion.div>
 
