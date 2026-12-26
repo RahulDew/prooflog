@@ -13,7 +13,7 @@ export const apiKeys = pgTable("api_keys", {
   name: text("name"),
   scopes: jsonb("scopes").$type<string[]>().notNull().default([]),
   status: text("status").notNull().default(ApiKeyStatus.ACTIVE), // Defaulting to uppercase "ACTIVE"
-  createdByClerkUserId: text("created_by_clerk_user_id"),
+  createdByUserId: text("created_by_user_id"),
   revokedAt: timestamp("revoked_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
