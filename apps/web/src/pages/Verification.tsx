@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Shield, ArrowRight, CheckCircle, AlertTriangle, Clock, Search } from "lucide-react";
 import { motion } from "framer-motion";
 import { CodeBlock } from "../components/CodeBlock";
@@ -110,13 +110,21 @@ const verificationJsonLd = {
 };
 
 export default function Verification() {
-  const [selectedOrg, setSelectedOrg] = useState("org_acme_corp");
+  const [searchParams] = useSearchParams();
+  const orgQueryParam = searchParams.get("org")?.trim() || "";
+  const [selectedOrg, setSelectedOrg] = useState(
+    orgQueryParam || "org_acme_corp",
+  );
   const [customLogs, setCustomLogs] = useState<ExplorerLogEntry[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [verificationReport, setVerificationReport] = useState<VerificationReport | null>({
-    valid: true,
-    totalEntries: SAMPLE_ORGS.org_acme_corp.length,
-  });
+  const [verificationReport, setVerificationReport] = useState<VerificationReport | null>(
+    orgQueryParam
+      ? null
+      : {
+          valid: true,
+          totalEntries: SAMPLE_ORGS.org_acme_corp.length,
+        },
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Derive active logs: if custom org key exists in sample, use sample; if custom org searched, use custom logs (or empty array)
@@ -185,6 +193,13 @@ export default function Verification() {
       setIsLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (orgQueryParam && !(orgQueryParam in SAMPLE_ORGS)) {
+      setSelectedOrg(orgQueryParam);
+      void runVerification(orgQueryParam);
+    }
+  }, [orgQueryParam]);
 
   function handleSelectPreset(presetKey: string) {
     setSelectedOrg(presetKey);

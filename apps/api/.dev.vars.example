@@ -1,2 +1,11 @@
 # Database connection string for local Cloudflare Workers environment
-DATABASE_URL=your-postgress-connection-string
+DATABASE_URL=your-postgres-connection-string
+REDIS_URL=redis://localhost:6379
+
+# Clerk authentication (set CLERK_JWT_KEY for networkless verification on Workers)
+CLERK_SECRET_KEY=sk_test_your_clerk_secret_key
+CLERK_JWT_KEY="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"
+CLERK_WEBHOOK_SECRET=whsec_your_clerk_webhook_secret
+
+# Comma-separated allowed CORS origins (optional; defaults to open CORS when unset)
+ALLOWED_ORIGINS=http://localhost:5173,https://prooflog.pages.dev,https://prooflog.dev

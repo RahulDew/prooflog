@@ -1,6 +1,6 @@
 /**
  * Reusable test stubs and fixtures for Hono API integration tests.
- * 
+ *
  * Provides mock data shapes and request builders to avoid duplication
  * across different test suites.
  */
@@ -18,6 +18,36 @@ export const mockActiveKey = {
   expiresAt: null,
   createdAt: new Date("2026-07-05T00:00:00.000Z"),
   updatedAt: new Date("2026-07-05T00:00:00.000Z"),
+};
+
+export const clerkEnv = {
+  DATABASE_URL: "postgresql://mock-db-url",
+  REDIS_URL: "redis://localhost:6379",
+  CLERK_SECRET_KEY: "sk_test_mock_secret",
+  CLERK_WEBHOOK_SECRET: "whsec_dGVzdHNlY3JldGtleWZvcndlYmhvb2t2ZXJpZmljYXRpb24=",
+};
+
+export const mockOrg = {
+  id: "11111111-1111-4111-8111-111111111111",
+  clerkOrgId: "org_clerk_123",
+  name: "Acme Corp",
+  slug: "acme-corp",
+  plan: "free",
+  dbMode: "HOSTED",
+  createdAt: new Date("2026-12-01T00:00:00.000Z"),
+};
+
+export const mockApiKeyRow = {
+  id: "22222222-2222-4222-8222-222222222222",
+  name: "Production Key",
+  prefix: "pl_live_abcdef...",
+  scopes: ["logs:write", "logs:verify"],
+  status: "ACTIVE",
+  createdByUserId: "user_clerk_123",
+  revokedAt: null,
+  expiresAt: null,
+  createdAt: new Date("2026-12-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-12-01T00:00:00.000Z"),
 };
 
 /**

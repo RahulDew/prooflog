@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import { NAVBAR_CONTENT } from "../constants/navbar.constants";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/Button";
+import { NavbarAuthControls } from "./auth/NavbarAuthControls";
 
 export interface NavbarProps {
   className?: string;
@@ -119,6 +120,9 @@ export function Navbar({ className = "" }: NavbarProps) {
             {NAVBAR_CONTENT.githubText}
           </a>
 
+          {/* Clerk Authentication Controls (Desktop) */}
+          <NavbarAuthControls />
+
           {/* Mobile Menu Toggle Button */}
           <Button
             variant="icon"
@@ -205,6 +209,8 @@ export function Navbar({ className = "" }: NavbarProps) {
               GitHub Repository
             </a>
           </div>
+
+          <NavbarAuthControls mobile onNavigate={() => setIsOpen(false)} />
         </div>
       )}
     </nav>

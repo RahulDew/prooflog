@@ -13,6 +13,8 @@ export const dbModeEnum = pgEnum("db_mode", [DbMode.HOSTED, DbMode.BYODB]);
 
 export const organisations = pgTable("organisations", {
   id: uuid("id").primaryKey().defaultRandom(),
+  clerkOrgId: text("clerk_org_id").unique(),
+  slug: text("slug"),
   name: text("name").notNull(),
   plan: text("plan").notNull().default("free"),
   dbMode: dbModeEnum("db_mode").notNull().default(DbMode.HOSTED),

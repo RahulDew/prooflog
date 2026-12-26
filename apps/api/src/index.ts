@@ -6,11 +6,32 @@ import health from "./routes/health.routes";
 import ingest from "./routes/ingest.routes";
 import verify from "./routes/verify.routes";
 import entries from "./routes/entries.routes";
+import me from "./routes/me.routes";
+import apiKeys from "./routes/api-keys.routes";
+import webhooks from "./routes/webhooks.routes";
 
 const app = new Hono<AppEnv>();
 
 // Register CORS to allow frontend dashboard integrations
-app.use("*", cors());
+app.use(
+  "*",
+  cors({
+    origin: (origin, context) => {
+      const allowed = context.env?.ALLOWED_ORIGINS;
+      if (!allowed) {
+        return origin || "*";
+      }
+
+      const list = allowed
+        .split(",")
+        .map((item: string) => item.trim())
+        .filter(Boolean);
+      return list.includes(origin) ? origin : "";
+    },
+    allowHeaders: ["Content-Type", "Authorization", "X-Org-Id", "X-Request-Id"],
+    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+  }),
+);
 
 // Assign a correlation request ID to every request
 app.use("*", async (context, next) => {
@@ -27,5 +48,8 @@ app.route("/", health);
 app.route("/v1/ingest", ingest);
 app.route("/v1/verify", verify);
 app.route("/v1/entries", entries);
+app.route("/v1/me", me);
+app.route("/v1/api-keys", apiKeys);
+app.route("/v1/webhooks", webhooks);
 
 export default app;

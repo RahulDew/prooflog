@@ -4,15 +4,7 @@ import { apiKeys } from "@prooflog/db";
 import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
 import { HttpStatus } from "../config/http-status";
-
-/**
- * Computes a SHA-256 hex digest of the raw API key for matching against the hashed db record.
- * Uses edge-compatible Web Crypto API.
- */
-async function hashApiKey(key: string): Promise<string> {
-  const hashBuffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
-  return Array.from(new Uint8Array(hashBuffer), (b) => b.toString(16).padStart(2, "0")).join("");
-}
+import { hashApiKey } from "../services/clerk.service";
 
 /**
  * Reusable authentication middleware to protect Hono routes with scoped API keys.
