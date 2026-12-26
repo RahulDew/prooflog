@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
 import { CTA_FOOTER_CONTENT } from "../../constants/home.constants";
 import { Button } from "../ui/Button";
 
@@ -13,7 +13,7 @@ export function HeroCtaBanner() {
         <p className="text-base max-w-xl mx-auto mb-8 text-muted-adaptive">
           {CTA_FOOTER_CONTENT.description}
         </p>
-        <div className="flex justify-center">
+        <div className="flex flex-wrap justify-center gap-4">
           <Button
             as={Link}
             to={CTA_FOOTER_CONTENT.primaryCtaLink}
@@ -21,6 +21,16 @@ export function HeroCtaBanner() {
             rightIcon={<ArrowRight size={16} strokeWidth={2} />}
           >
             {CTA_FOOTER_CONTENT.primaryCtaText}
+          </Button>
+          <Button
+            as="a"
+            href={CTA_FOOTER_CONTENT.secondaryCtaLink}
+            target="_blank"
+            rel="noreferrer"
+            variant="secondary"
+            rightIcon={<ExternalLink size={15} strokeWidth={2} />}
+          >
+            {CTA_FOOTER_CONTENT.secondaryCtaText}
           </Button>
         </div>
       </div>

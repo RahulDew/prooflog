@@ -1,9 +1,8 @@
+import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle } from "lucide-react";
-import {
-  LIVE_FEED_CONTENT,
-  type LiveLog,
-} from "../../constants/home.constants";
+import { ArrowRight, CheckCircle } from "lucide-react";
+import { LIVE_FEED_CONTENT } from "../../constants/home.constants";
+import type { LiveLog } from "../../constants/home.constants";
 
 export interface LiveIngestionStreamProps {
   logs: LiveLog[];
@@ -12,12 +11,27 @@ export interface LiveIngestionStreamProps {
 export function LiveIngestionStream({ logs }: LiveIngestionStreamProps) {
   return (
     <section className="py-20 gsap-reveal">
-      <div className="mb-8">
-        <span className="section-tag-blue">{LIVE_FEED_CONTENT.tag}</span>
-        <h2 className="text-3xl font-extrabold">{LIVE_FEED_CONTENT.title}</h2>
-        <p className="text-sm mt-1 max-w-xl text-muted-adaptive">
-          {LIVE_FEED_CONTENT.description}
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <span className="section-tag-blue">{LIVE_FEED_CONTENT.tag}</span>
+            <span className="px-2 py-0.5 rounded-[4px] border border-amber-500/30 bg-amber-500/10 text-amber-500 text-[10px] font-mono font-bold uppercase tracking-wider">
+              {LIVE_FEED_CONTENT.badge}
+            </span>
+          </div>
+          <h2 className="text-3xl font-extrabold">{LIVE_FEED_CONTENT.title}</h2>
+          <p className="text-sm mt-1 max-w-xl text-muted-adaptive">
+            {LIVE_FEED_CONTENT.description}
+          </p>
+        </div>
+
+        <Link
+          to={LIVE_FEED_CONTENT.verifyLinkHref}
+          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-orange-500 hover:underline shrink-0"
+        >
+          <span>{LIVE_FEED_CONTENT.verifyLinkText}</span>
+          <ArrowRight size={13} strokeWidth={2} />
+        </Link>
       </div>
 
       <div className="card-surface p-0 overflow-hidden min-h-[280px]">

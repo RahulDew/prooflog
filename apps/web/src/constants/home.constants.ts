@@ -18,13 +18,16 @@ export interface LiveLog {
 }
 
 export const HERO_CONTENT = {
-  badge: "ProofLog Engine v0.1.2 Released",
+  badge: "SHA-384 Default · CNSA 2.0 · Clerk Console",
   headlineFirst: "Immutable Audit Logs.",
   headlineSecond: "Zero Trust Required.",
   description:
-    "ProofLog is an open-source audit logging system using cryptographic hash chaining to guarantee log integrity. Each log entry is linked to its preceding event payload.",
+    "ProofLog is an open-source audit logging system using SHA-384/512 cryptographic hash chaining to guarantee log integrity. Each event links mathematically to its predecessor.",
   primaryCtaText: "Read Documentation",
   primaryCtaLink: "/docs",
+  verifierCtaText: "Try Live Verifier",
+  verifierCtaLink: "/verification",
+  consoleCtaText: "Open Console",
   installCommand: "npm install @prooflog/node",
 };
 
@@ -35,27 +38,31 @@ export const LIFECYCLE_CONTENT = {
     "Every event block is validated against the previous cryptographic hash payload to ensure sequential integrity.",
   cards: [
     {
-      q: "Q1",
+      step: "01",
       title: "Event Ingestion",
       desc: "API receives structured payloads with metadata and idempotency parameters.",
+      href: "/docs#sdk-ingest",
       icon: Zap,
     },
     {
-      q: "Q2",
+      step: "02",
       title: "Hash Calculation",
-      desc: "Computes deterministic SHA-384 signatures incorporating previous block links.",
+      desc: "Computes deterministic SHA-384/512 signatures incorporating previous block links.",
+      href: "/docs#hashing-algorithms",
       icon: Cpu,
     },
     {
-      q: "Q3",
+      step: "03",
       title: "Block Append",
-      desc: "Appends immutable records to Neon Postgres with strict sequence isolation.",
+      desc: "Appends immutable records to Neon Postgres with strict sequence and idempotency isolation.",
+      href: "/docs#idempotency",
       icon: Database,
     },
     {
-      q: "Q4",
+      step: "04",
       title: "Chain Verification",
       desc: "Mathematically verifies zero historical tampering across tenant ledgers.",
+      href: "/verification",
       icon: Shield,
     },
   ],
@@ -67,9 +74,9 @@ export const CODE_INTEGRATION_CONTENT = {
   description:
     "Instantiate the Node.js SDK and record critical user actions, billing invoices, or security policy updates with zero setup overhead.",
   features: [
-    "Automatic SHA-384 canonical digest computation",
+    "Automatic SHA-384 canonical digest computation (SHA-512 optional)",
     "Built-in Redis BullMQ async background queueing",
-    "Strict TS sequence tracking with idempotency guardrails",
+    "Strict sequence tracking with idempotency and api_key_id guardrails",
   ],
   codeSnippet: `import { ProofLog } from '@prooflog/node';
 
@@ -77,11 +84,13 @@ const prooflog = new ProofLog({
   apiKey: process.env.PROOFLOG_API_KEY
 });
 
-// Ingest immutable audit event
+// Ingest immutable audit event (SHA-384 default, SHA-512 optional)
 await prooflog.ingest('org_1234', {
   action: 'billing.invoice_paid',
   actor: { id: 'usr_882', email: 'alex@company.com' },
-  metadata: { amount: 4900, currency: 'USD' }
+  metadata: { amount: 4900, currency: 'USD' },
+  idempotencyKey: requestId,
+  hashAlgorithm: 'sha384'
 });`,
 };
 
@@ -123,8 +132,11 @@ export const INITIAL_LIVE_LOGS: LiveLog[] = [
 export const LIVE_FEED_CONTENT = {
   tag: "Live Ledger",
   title: "Real-Time Event Audit Stream",
+  badge: "SIMULATED PREVIEW",
   description:
-    "Incoming events are sequentially hashed and cryptographically linked to the previous block signature in real-time.",
+    "Incoming events are sequentially hashed and cryptographically linked to the previous block signature in real time.",
+  verifyLinkText: "Verify a real chain",
+  verifyLinkHref: "/verification",
   headers: [
     "SEQ #",
     "ACTION EVENT",
@@ -138,7 +150,7 @@ export const METRICS_CONTENT = {
   tag: "Performance",
   title: "Built for Ultra-Low Latency & High Scale",
   description:
-    "Zero-blocking client SDK execution coupled with high-efficiency BullMQ queue worker workers.",
+    "Zero-blocking client SDK execution coupled with high-efficiency BullMQ queue workers.",
   metrics: [
     {
       label: "P99 INGESTION LATENCY",
@@ -171,18 +183,28 @@ export const REFERENCE_CONTENT = {
   ],
 };
 
-export const QUOTE_CONTENT = {
-  quote:
-    "“With ProofLog, we passed our SOC2 Type II compliance audit in record time. Having a cryptographically provable audit ledger meant zero pushback from enterprise security reviewers.”",
-  author: "Elena Rostova",
-  role: "VP of Security Engineering",
-  company: "HyperScale Infrastructure",
+export const SECURITY_STATEMENT_CONTENT = {
+  tag: "CNSA 2.0 Aligned",
+  headline:
+    "Built to prove tampering—not ask you to trust database permissions.",
+  description:
+    "SHA-256 has been removed across the stack in favor of SHA-384 (default) and SHA-512. Every ingested event carries its originating api_key_id for non-repudiation, protected by unique sequence and idempotency constraints.",
+  policyLinkText: "Read Cryptography Policy",
+  policyLinkUrl:
+    "https://github.com/RahulDew/prooflog/blob/main/docs/cryptography-policy.md",
+  validationTitle: "Primary Validation Method",
+  guarantees: [
+    "SHA-384 default / SHA-512 selectable (SHA-256 removed)",
+    "Sequential cryptographic chain linking",
+    "Idempotency deduplication & api_key_id non-repudiation",
+    "Self-hostable or Cloudflare Workers + Neon edge",
+  ],
 };
 
 export const CTA_FOOTER_CONTENT = {
   title: "Ready to Secure Your Audit Trail?",
   description:
-    "Get started with ProofLog in under 5 minutes. Free and open-source forever under the MIT license.",
+    "Get started with ProofLog in under 5 minutes. Open-source and self-hostable.",
   primaryCtaText: "Get Started Now",
   primaryCtaLink: "/docs",
   secondaryCtaText: "Star on GitHub",
