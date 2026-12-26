@@ -25,7 +25,7 @@ export function NavbarAuthControls({
             : "hidden sm:flex items-center text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] bg-orange-600 hover:bg-orange-500 text-white font-bold transition-colors"
         }
       >
-        Console
+        Dashboard
       </a>
     );
   }
@@ -66,7 +66,7 @@ export function NavbarAuthControls({
             onClick={onNavigate}
             className="flex items-center justify-center text-xs font-mono uppercase tracking-wider w-full py-2.5 rounded-[4px] bg-orange-600 hover:bg-orange-500 text-white font-bold"
           >
-            Console
+            Dashboard
           </a>
         </Show>
       </div>
@@ -94,7 +94,7 @@ export function NavbarAuthControls({
           href={DASHBOARD_URL}
           className="text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] border border-orange-500/40 bg-orange-500/10 text-orange-500 hover:bg-orange-500/20 font-bold transition-colors"
         >
-          Console
+          Dashboard
         </a>
         <OrganizationSwitcher
           hidePersonal={false}
