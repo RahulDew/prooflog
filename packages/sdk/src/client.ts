@@ -209,7 +209,7 @@ export class ProofLog {
           const sequence = lastEntry.length ? lastEntry[0].sequence + 1 : 1;
           const createdAt = new Date().toISOString();
           const chainVersion = options.chainVersion ?? 1;
-          const hashAlgorithm = options.hashAlgorithm ?? "sha256";
+          const hashAlgorithm = options.hashAlgorithm ?? "sha384";
 
           const hash = computeHash(
             {

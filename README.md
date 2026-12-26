@@ -23,13 +23,13 @@ Managed with `pnpm` workspaces:
 | --------------------------------------- | ----------------------------------------------------------- | --------- |
 | [`@prooflog/node`](./packages/sdk)      | Client SDK for log ingestion and cryptographic verification | `0.1.2`   |
 | [`@prooflog/react`](./packages/react)   | Component library for secure audit timeline displays        | `0.1.0`   |
-| [`@prooflog/crypto`](./packages/crypto) | SHA-256/384/512 cryptographic hashing operations            | `0.0.1`   |
+| [`@prooflog/crypto`](./packages/crypto) | SHA-384/512 cryptographic hashing operations                | `0.0.1`   |
 | [`@prooflog/db`](./packages/db)         | Drizzle ORM schema mappings for PostgreSQL                  | `0.0.1`   |
 | [`@prooflog/web`](./apps/web)           | Documentation landing page and verification dashboard       | `private` |
 
 ## ⚙️ Key Primitives
 
-1. **Cryptographic Integrity**: Links event blocks sequentially using customizable hashing configurations (SHA-256, SHA-384, or SHA-512).
+1. **Cryptographic Integrity**: Links event blocks sequentially using CNSA 2.0-aligned hashing configurations (SHA-384 default, or SHA-512).
 2. **Safe Retry Delivery**: Utilizes unique idempotency keys to recover from concurrent network retries without creating duplicate log writes.
 3. **Serverless Infrastructure**: Built using Hono Workers on Cloudflare edge context and optimized Neon Serverless drivers over HTTP connections.
 
@@ -117,7 +117,7 @@ This spins up:
 - **PostgreSQL 16**: Database storage for audit log chains (`postgres://postgres:postgrespassword@localhost:5432/prooflog`).
 - **Redis 7**: Idempotency cache and BullMQ job broker.
 - **ProofLog API Gateway**: Ingestion & verification REST endpoints on port `3000`.
-- **ProofLog Worker**: NestJS background worker for SHA-256 hash chaining.
+- **ProofLog Worker**: NestJS background worker for SHA-384/512 hash chaining.
 
 ---
 

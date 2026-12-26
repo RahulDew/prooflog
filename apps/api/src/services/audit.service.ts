@@ -41,7 +41,7 @@ export async function ingestEvent(
       const sequence = lastSequence + 1;
       const createdAt = new Date().toISOString();
       const chainVersion = body.chainVersion ?? 1;
-      const hashAlgorithm = body.hashAlgorithm ?? "sha256";
+      const hashAlgorithm = body.hashAlgorithm ?? "sha384";
  
       // Link the new block to the preceding cryptographic hash.
       const hash = buildHash({

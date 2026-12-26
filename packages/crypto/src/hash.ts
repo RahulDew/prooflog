@@ -1,49 +1,69 @@
-import { sha256, sha384, sha512 } from "@noble/hashes/sha2.js";
+import { sha384, sha512 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import stringify from "fast-json-stable-stringify";
-import type { AuditEvent, ChainEntry, VerificationResult } from "./types";
+import type {
+  AuditEvent,
+  ChainEntry,
+  HashAlgorithm,
+  VerificationResult,
+} from "./types";
 
 /**
  * ProofLog Cryptographic Core Utility
  *
- * This module is responsible for computing and verifying SHA-256/384/512 hash chains
- * to ensure audit log integrity.
+ * This module is responsible for computing and verifying CNSA 2.0-aligned
+ * SHA-384 and SHA-512 hash chains to ensure audit log integrity.
  *
- * Every audit log entry is linked to its preceding entry by including the
- * previous entry's hash in its payload. If any historical record is modified,
- * deleted, or reordered, the cryptographic chain is broken.
+ * SHA-256 has been removed; SHA-384 is the default algorithm and SHA-512
+ * is selectable per event.
  */
 
-// The hardcoded starting link for any organization's audit trail.
-export const GENESIS_HASH = "0".repeat(64);
+export const SUPPORTED_HASH_ALGORITHMS = ["sha384", "sha512"] as const;
+export const DEFAULT_HASH_ALGORITHM: HashAlgorithm = "sha384";
+
+// The starting link for any organization's audit trail (SHA-384 = 96 hex chars).
+export const GENESIS_HASH = "0".repeat(96);
 
 // Reused across hashing invocations to avoid performance overhead in loops.
 const encoder = new TextEncoder();
 
 /**
+ * Resolves a hash algorithm string to a CNSA 2.0-approved SHA-2 hash function.
+ * Throws on unsupported or deprecated algorithms (including sha256).
+ */
+function resolveHashFunction(algorithm?: string): {
+  algo: HashAlgorithm;
+  hashFn: (message: Uint8Array) => Uint8Array;
+} {
+  const normalized = (algorithm ?? DEFAULT_HASH_ALGORITHM).toLowerCase();
+
+  if (normalized === "sha384") {
+    return { algo: "sha384", hashFn: sha384 };
+  }
+
+  if (normalized === "sha512") {
+    return { algo: "sha512", hashFn: sha512 };
+  }
+
+  throw new Error(
+    `Unsupported hash algorithm "${normalized}". Only "sha384" and "sha512" are permitted.`,
+  );
+}
+
+/**
  * Computes a deterministic hash for a given audit event.
  *
- * We use stable JSON stringification to ensure that different runtime
- * environments or object key orderings produce the exact same byte
- * sequence, ensuring consistent hashes.
+ * Uses stable JSON stringification so different runtime environments or
+ * object key orderings produce the exact same byte sequence.
  *
  * @param event The audit log event containing data to hash
  * @param previousHash The hash of the previous log entry (or GENESIS_HASH if first)
- * @returns The hexadecimal hash string
+ * @returns The hexadecimal hash string (96 chars for SHA-384, 128 for SHA-512)
  */
 export function computeHash(event: AuditEvent, previousHash: string): string {
-  const algo = event.hashAlgorithm ? event.hashAlgorithm.toLowerCase() : "sha256";
-  let hashFn: (message: Uint8Array) => Uint8Array;
-  if (algo === "sha512") {
-    hashFn = sha512;
-  } else if (algo === "sha384") {
-    hashFn = sha384;
-  } else {
-    hashFn = sha256;
-  }
-
+  const { algo, hashFn } = resolveHashFunction(event.hashAlgorithm);
   const version = event.chainVersion ?? 1;
-  const payloadObj: Record<string, any> = {
+  const payloadObj: Record<string, unknown> = {
     organisationId: event.organisationId,
     sequence: event.sequence,
     action: event.action,
@@ -54,7 +74,7 @@ export function computeHash(event: AuditEvent, previousHash: string): string {
     previousHash,
   };
 
-  // For version 2 and above, we bind configuration parameters to the payload
+  // For version 2 and above, bind configuration parameters to the payload
   if (version >= 2) {
     payloadObj.chainVersion = version;
     payloadObj.hashAlgorithm = algo;
@@ -67,12 +87,9 @@ export function computeHash(event: AuditEvent, previousHash: string): string {
 /**
  * Mathematically verifies an entire chain of audit log entries.
  *
- * It sorts the logs by their sequence number, then checks:
+ * It sorts the logs by sequence number, then checks:
  * 1. That each log's `previousHash` matches the actual hash of the previous log.
  * 2. That each log's current hash matches a recomputed hash of its contents.
- *
- * If any check fails, the chain is broken, pointing to the exact sequence where
- * tampering occurred.
  *
  * @param entries The array of chained audit logs to verify
  * @returns A VerificationResult object stating validity, entry count, and error details if broken

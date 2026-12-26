@@ -2,8 +2,8 @@ export const VERIFICATION_CONTENT = {
   badge: "Live Verification Engine",
   title: "Cryptographic Chain Verification",
   description:
-    "Inspect live tenant audit trails and verify SHA-256/384/512 hash-chain integrity in real time via the ProofLog Verification API or Node.js SDK.",
-  pipelineTag: "Cryptographic Verification Pipeline (SHA-256)",
+    "Inspect live tenant audit trails and verify SHA-384/512 hash-chain integrity in real time via the ProofLog Verification API or Node.js SDK.",
+  pipelineTag: "Cryptographic Verification Pipeline (SHA-384)",
   pipelineBadge: "VERIFICATION ENGINE ACTIVE",
   featureCards: [
     {

@@ -105,7 +105,7 @@ const verificationJsonLd = {
   "@type": "WebPage",
   name: "Zero-Trust Hash Chain Verification",
   description:
-    "Mathematical and cryptographic proof verification engine for SHA-256 audit log chains.",
+    "Mathematical and cryptographic proof verification engine for SHA-384 audit log chains.",
   url: "https://prooflog.dev/verification",
 };
 
@@ -214,7 +214,7 @@ export default function Verification() {
     <div className="pt-24 min-h-screen relative pb-28 transition-colors bg-[#ffffff] text-zinc-900 dark:bg-[#050505] dark:text-zinc-100">
       <SEO
         title="Zero-Trust Chain Verification — ProofLog Engine"
-        description="Verify cryptographic SHA-256 hash chains, log immutability, and tamper-evident guarantees mathematically in real time."
+        description="Verify cryptographic SHA-384 hash chains, log immutability, and tamper-evident guarantees mathematically in real time."
         canonicalPath="/verification"
         jsonLd={verificationJsonLd}
       />
@@ -337,7 +337,7 @@ export default function Verification() {
                     fontFamily="monospace"
                     fontWeight="bold"
                   >
-                    SHA-256
+                    SHA-384
                   </text>
                 </g>
 
@@ -653,7 +653,7 @@ export default function Verification() {
 
                   <div className="pt-2 border-t border-zinc-200 dark:border-zinc-900 grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px] text-zinc-500">
                     <div>
-                      <span className="text-orange-500 font-bold">SHA-256 Hash:</span>{" "}
+                      <span className="text-orange-500 font-bold">SHA-384 Hash:</span>{" "}
                       <span className="text-zinc-400 break-all">{log.hash}</span>
                     </div>
                     <div>

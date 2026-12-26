@@ -14,11 +14,11 @@ export interface VerifiedClerkSession {
 }
 
 /**
- * Computes a SHA-256 hex digest using the Web Crypto API (Cloudflare Workers compatible).
+ * Computes a SHA-384 hex digest using the Web Crypto API (Cloudflare Workers compatible).
  */
 export async function hashApiKey(rawKey: string): Promise<string> {
   const hashBuffer = await crypto.subtle.digest(
-    "SHA-256",
+    "SHA-384",
     new TextEncoder().encode(rawKey),
   );
   return Array.from(new Uint8Array(hashBuffer), (b) =>
@@ -27,7 +27,7 @@ export async function hashApiKey(rawKey: string): Promise<string> {
 }
 
 /**
- * Generates a cryptographically secure API key and its SHA-256 hash.
+ * Generates a cryptographically secure API key and its SHA-384 hash.
  * Plaintext `rawKey` must only be returned once at creation time.
  */
 export async function generateApiKey(prefix = "pl_live_") {

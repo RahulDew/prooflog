@@ -1,3 +1,5 @@
+export type HashAlgorithm = "sha384" | "sha512";
+
 export interface AuditEvent {
   organisationId: string;
   sequence: number;

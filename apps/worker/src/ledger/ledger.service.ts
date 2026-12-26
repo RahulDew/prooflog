@@ -59,7 +59,7 @@ export class LedgerService {
         const sequence = lastEntry.length ? lastEntry[0].sequence + 1 : 1;
         const createdAt = new Date().toISOString();
         const chainVersion = body.chainVersion ?? 1;
-        const hashAlgorithm = body.hashAlgorithm ?? 'sha256';
+        const hashAlgorithm = body.hashAlgorithm ?? 'sha384';
 
         // Cryptographically hash the block
         const hash = computeHash(

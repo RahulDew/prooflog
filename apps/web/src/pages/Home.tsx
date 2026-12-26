@@ -24,7 +24,7 @@ const homeJsonLd = {
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Cloud, Linux, macOS, Windows",
   description:
-    "Zero-trust, open-source audit logging engine with SHA-256 cryptographic hash chaining for high-scale applications.",
+    "Zero-trust, open-source audit logging engine with SHA-384 cryptographic hash chaining for high-scale applications.",
   url: "https://prooflog.dev",
   author: {
     "@type": "Organization",
@@ -51,7 +51,7 @@ export default function Home() {
       ];
       const randomAction = actions[Math.floor(Math.random() * actions.length)];
       const randomSeq = Math.floor(1000 + Math.random() * 9000);
-      const randomHash = `sha256_${Math.random().toString(36).substring(2, 8)}...${Math.random().toString(36).substring(2, 5)}`;
+      const randomHash = `sha384_${Math.random().toString(36).substring(2, 8)}...${Math.random().toString(36).substring(2, 5)}`;
       const randomReq = `req_${Math.random().toString(36).substring(2, 7)}`;
 
       const newLog: LiveLog = {
@@ -118,7 +118,7 @@ export default function Home() {
     >
       <SEO
         title="ProofLog — Immutable Zero-Trust Audit Logging"
-        description="ProofLog is a zero-trust, open-source audit logging engine designed for high-concurrency cloud applications with SHA-256 cryptographic hash chaining."
+        description="ProofLog is a zero-trust, open-source audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining."
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />

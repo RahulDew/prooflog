@@ -35,7 +35,7 @@ export interface AuditEventPayload {
   hash: string;
   previousHash: string;
   chainVersion: number;
-  hashAlgorithm: "sha256" | "sha384" | "sha512";
+  hashAlgorithm: "sha384" | "sha512";
   apiKeyId: string;
   idempotencyKey?: string;
   createdAt: string;
@@ -185,7 +185,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       hash: item.hash,
       previousHash: item.previousHash,
       chainVersion: 1,
-      hashAlgorithm: "sha256",
+      hashAlgorithm: "sha384",
       apiKeyId: item.apiKeyId ?? "legacy",
       createdAt: item.createdAt,
       status: "VALID",

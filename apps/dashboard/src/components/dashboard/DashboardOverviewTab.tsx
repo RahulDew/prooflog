@@ -118,7 +118,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             </button>
           </div>
           <div className="mt-1 text-[11px] text-zinc-500 font-mono">
-            Sequence: #1,420,890 (SHA-256)
+            Sequence: #1,420,890 (SHA-384)
           </div>
         </div>
 
@@ -280,7 +280,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
               </span>
             </div>
             <p className="text-xs text-zinc-400 mt-1 max-w-xl">
-              All 1,420,890 sequential SHA-256 blocks have been mathematically proven
+              All 1,420,890 sequential SHA-384 blocks have been mathematically proven
               unbroken. Zero historical deletions or database payload alterations detected.
             </p>
           </div>
