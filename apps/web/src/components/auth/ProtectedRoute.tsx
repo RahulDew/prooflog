@@ -25,11 +25,6 @@ function AuthenticatedGate({ children }: { children: ReactNode }) {
 }
 
 export function ProtectedRoute({ children }: { children: ReactNode }) {
-  const isConfigured = useClerkConfigured();
-
-  if (!isConfigured) {
-    return <ClerkSetupNotice pageName="the Dashboard" />;
-  }
-
-  return <AuthenticatedGate>{children}</AuthenticatedGate>;
+  const ok = useClerkConfigured();
+  return ok ? <AuthenticatedGate>{children}</AuthenticatedGate> : <ClerkSetupNotice pageName="the Dashboard" />;
 }

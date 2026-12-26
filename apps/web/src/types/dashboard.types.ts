@@ -22,7 +22,7 @@ export interface ApiKeyRecord {
   prefix: string;
   scopes: string[];
   status: string;
-  createdByClerkUserId?: string | null;
+  createdByUserId?: string | null;
   revokedAt?: string | null;
   expiresAt?: string | null;
   createdAt: string;

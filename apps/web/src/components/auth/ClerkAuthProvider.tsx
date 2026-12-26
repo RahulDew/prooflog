@@ -6,8 +6,8 @@ import { useTheme } from "../../context/ThemeContext";
 import { ClerkConfigContext } from "./clerkConfig";
 
 /**
- * Wraps the app with ClerkProvider when VITE_CLERK_PUBLISHABLE_KEY is present.
- * Gracefully degrades when unconfigured so public marketing/docs routes keep working.
+ * Wraps the app in Clerk when the publishable key is set,
+ * otherwise lets public pages load normally.
  */
 export function ClerkAuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -30,8 +30,8 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         routerReplace={(to) => navigate(to, { replace: true })}
         signInUrl="/sign-in"
         signUpUrl="/sign-up"
-        signInFallbackRedirectUrl="/dashboard"
-        signUpFallbackRedirectUrl="/dashboard"
+        signInFallbackRedirectUrl="/"
+        signUpFallbackRedirectUrl="/"
         appearance={{
           variables: {
             colorPrimary: "#f97316",
