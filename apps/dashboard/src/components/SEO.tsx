@@ -6,8 +6,8 @@ export interface SEOProps {
 }
 
 export function SEO({
-  title = "ProofLog Console & Organization Dashboard",
-  description = "Zero-trust cryptographic audit log ledger console and API key manager.",
+  title = "ProofLog Dashboard",
+  description = "Zero-trust cryptographic audit log ledger dashboard and API key manager.",
 }: SEOProps) {
   return (
     <Helmet>

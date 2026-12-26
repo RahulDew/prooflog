@@ -28,7 +28,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const isConfigured = useClerkConfigured();
 
   if (!isConfigured) {
-    return <ClerkSetupNotice pageName="the ProofLog Console" />;
+    return <ClerkSetupNotice pageName="the ProofLog Dashboard" />;
   }
 
   return <AuthenticatedGate>{children}</AuthenticatedGate>;

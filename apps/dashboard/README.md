@@ -1,6 +1,6 @@
 # `@prooflog/dashboard`
 
-Standalone Authenticated Dashboard Console and Organization Admin Portal for ProofLog Zero-Trust Cryptographic Audit Ledger.
+Standalone Authenticated Dashboard and Organization Admin Portal for ProofLog Zero-Trust Cryptographic Audit Ledger.
 
 ## 🚀 Running Locally
 

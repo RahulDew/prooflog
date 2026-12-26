@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
 import { CLERK_PUBLISHABLE_KEY } from "../../constants/config.constants";
+import { CLERK_THEME_COLORS } from "../../constants/theme.constants";
 import { useTheme } from "../../context/ThemeContext";
 import { ClerkConfigContext } from "./clerkConfig";
 
@@ -18,6 +19,8 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
+  const palette = isDark ? CLERK_THEME_COLORS.dark : CLERK_THEME_COLORS.light;
+
   return (
     <ClerkConfigContext.Provider value={{ isConfigured: true }}>
       <ClerkProvider
@@ -30,12 +33,12 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         signUpFallbackRedirectUrl="/"
         appearance={{
           variables: {
-            colorPrimary: "#f97316",
-            colorBackground: isDark ? "#0a0a0c" : "#ffffff",
-            colorForeground: isDark ? "#f4f4f5" : "#18181b",
-            colorMutedForeground: isDark ? "#a1a1aa" : "#52525b",
-            colorInput: isDark ? "#050505" : "#ffffff",
-            colorInputForeground: isDark ? "#f4f4f5" : "#18181b",
+            colorPrimary: CLERK_THEME_COLORS.primary,
+            colorBackground: palette.background,
+            colorForeground: palette.foreground,
+            colorMutedForeground: palette.mutedForeground,
+            colorInput: palette.input,
+            colorInputForeground: palette.inputForeground,
             borderRadius: "4px",
             fontFamily: "inherit",
           },

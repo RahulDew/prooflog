@@ -249,7 +249,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       } catch (err) {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Failed to load console data",
+            err instanceof Error ? err.message : "Failed to load dashboard data",
           );
         }
       } finally {

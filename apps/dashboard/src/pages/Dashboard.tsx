@@ -56,7 +56,7 @@ export default function Dashboard() {
       )}
     >
       <SEO
-        title="Organization Console | ProofLog Zero-Trust Ledger"
+        title="Dashboard | ProofLog Zero-Trust Ledger"
         description="Manage your cryptographic audit log ledger, API keys, sequence explorer, and tamper verification."
       />
 
