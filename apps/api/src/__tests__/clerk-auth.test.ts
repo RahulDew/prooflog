@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { Webhook } from "svix";
 import app from "../index";
 import { resetRateLimitStore } from "../middleware/rate-limit.middleware";
+import { clerkEnv, mockOrg, mockApiKeyRow } from "./stubs";
 
 const mockVerifyToken = vi.fn();
 
@@ -60,36 +61,6 @@ vi.mock("drizzle-orm/neon-http", () => ({
   })),
 }));
 
-const clerkEnv = {
-  DATABASE_URL: "postgresql://mock-db-url",
-  REDIS_URL: "redis://localhost:6379",
-  CLERK_SECRET_KEY: "sk_test_mock_secret",
-  CLERK_WEBHOOK_SECRET: "whsec_dGVzdHNlY3JldGtleWZvcndlYmhvb2t2ZXJpZmljYXRpb24=",
-};
-
-const mockOrg = {
-  id: "11111111-1111-4111-8111-111111111111",
-  clerkOrgId: "org_clerk_123",
-  name: "Acme Corp",
-  slug: "acme-corp",
-  plan: "free",
-  dbMode: "HOSTED",
-  createdAt: new Date("2026-12-01T00:00:00.000Z"),
-};
-
-const mockApiKeyRow = {
-  id: "22222222-2222-4222-8222-222222222222",
-  name: "Production Key",
-  prefix: "pl_live_abcdef...",
-  scopes: ["logs:write", "logs:verify"],
-  status: "ACTIVE",
-  createdByClerkUserId: "user_clerk_123",
-  revokedAt: null,
-  expiresAt: null,
-  createdAt: new Date("2026-12-01T00:00:00.000Z"),
-  updatedAt: new Date("2026-12-01T00:00:00.000Z"),
-};
-
 describe("ProofLog API - Clerk Auth & API Key Management", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -137,7 +108,12 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
       o: { id: "org_clerk_123", rol: "org:admin", slg: "acme-corp" },
     });
 
-    // ensureOrganisation: not found initially, inserted, then re-selected, then /v1/me selects it
+    /*
+     * Simulates the three sequential organisation queries for a first-time user:
+     * 1. ensureOrganisation() initial lookup returns [] (org does not exist yet).
+     * 2. After insert with onConflictDoNothing(), re-select returns the created org.
+     * 3. GET /v1/me fetches the organisation details to build the response payload.
+     */
     mockLimit
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([mockOrg])

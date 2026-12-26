@@ -5,6 +5,7 @@ export type Bindings = {
   CLERK_SECRET_KEY?: string;
   CLERK_JWT_KEY?: string;
   CLERK_WEBHOOK_SECRET?: string;
+  /** Comma-separated origins (Workers env bindings are string-only; set separately per env). */
   ALLOWED_ORIGINS?: string;
 };
 

@@ -44,7 +44,7 @@ export async function listApiKeysHandler(context: Context<AppEnv>) {
       prefix: apiKeys.prefix,
       scopes: apiKeys.scopes,
       status: apiKeys.status,
-      createdByClerkUserId: apiKeys.createdByClerkUserId,
+      createdByUserId: apiKeys.createdByUserId,
       revokedAt: apiKeys.revokedAt,
       expiresAt: apiKeys.expiresAt,
       createdAt: apiKeys.createdAt,
@@ -89,7 +89,7 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
       hashedKey,
       scopes: body.scopes,
       status: ApiKeyStatus.ACTIVE,
-      createdByClerkUserId: clerkUserId,
+      createdByUserId: clerkUserId,
       expiresAt: body.expiresAt ? new Date(body.expiresAt) : null,
     })
     .returning({
@@ -98,7 +98,7 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
       prefix: apiKeys.prefix,
       scopes: apiKeys.scopes,
       status: apiKeys.status,
-      createdByClerkUserId: apiKeys.createdByClerkUserId,
+      createdByUserId: apiKeys.createdByUserId,
       expiresAt: apiKeys.expiresAt,
       createdAt: apiKeys.createdAt,
       updatedAt: apiKeys.updatedAt,
