@@ -44,6 +44,7 @@ export async function getEntriesHandler(context: Context<AppEnv>) {
       metadata: auditLogs.metadata,
       hash: auditLogs.hash,
       previousHash: auditLogs.previousHash,
+      apiKeyId: auditLogs.apiKeyId,
       createdAt: auditLogs.createdAt,
     })
     .from(auditLogs)

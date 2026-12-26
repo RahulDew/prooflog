@@ -35,6 +35,7 @@ function getQueue(redisUrl: string) {
 export async function ingestHandler(context: IngestContext) {
   const db = getDb(context.env.DATABASE_URL);
   const organisationId = context.var.organisationId;
+  const apiKeyId = context.var.apiKeyId;
 
   if (!organisationId) {
     return context.json(
@@ -83,7 +84,7 @@ export async function ingestHandler(context: IngestContext) {
     // Set the jobId to the idempotencyKey if provided to use BullMQ's built-in deduplication
     await queue.add(
       "ingest",
-      { organisationId, body },
+      { organisationId, apiKeyId, body },
       {
         jobId: body.idempotencyKey ?? undefined,
         removeOnComplete: true,
@@ -117,6 +118,7 @@ export async function ingestHandler(context: IngestContext) {
 export async function batchIngestHandler(context: BatchIngestContext) {
   const db = getDb(context.env.DATABASE_URL);
   const organisationId = context.var.organisationId;
+  const apiKeyId = context.var.apiKeyId;
 
   if (!organisationId) {
     return context.json(
@@ -154,7 +156,7 @@ export async function batchIngestHandler(context: BatchIngestContext) {
 
     queueJobs.push({
       name: "ingest",
-      data: { organisationId, body },
+      data: { organisationId, apiKeyId, body },
       opts: {
         jobId: body.idempotencyKey ?? undefined,
         removeOnComplete: true,

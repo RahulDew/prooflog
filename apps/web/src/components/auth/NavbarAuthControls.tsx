@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { OrganizationSwitcher, Show, UserButton } from "@clerk/react";
+import { DASHBOARD_URL } from "../../constants/config.constants";
 import { useClerkConfigured } from "./clerkConfig";
 
 interface NavbarAuthControlsProps {
@@ -15,8 +16,8 @@ export function NavbarAuthControls({
 
   if (!isConfigured) {
     return (
-      <Link
-        to="/sign-in"
+      <a
+        href={DASHBOARD_URL}
         onClick={onNavigate}
         className={
           mobile
@@ -24,8 +25,8 @@ export function NavbarAuthControls({
             : "hidden sm:flex items-center text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] bg-orange-600 hover:bg-orange-500 text-white font-bold transition-colors"
         }
       >
-        Sign In
-      </Link>
+        Dashboard
+      </a>
     );
   }
 
@@ -60,13 +61,13 @@ export function NavbarAuthControls({
             />
             <UserButton />
           </div>
-          <Link
-            to="/dashboard"
+          <a
+            href={DASHBOARD_URL}
             onClick={onNavigate}
             className="flex items-center justify-center text-xs font-mono uppercase tracking-wider w-full py-2.5 rounded-[4px] bg-orange-600 hover:bg-orange-500 text-white font-bold"
           >
             Dashboard
-          </Link>
+          </a>
         </Show>
       </div>
     );
@@ -89,12 +90,12 @@ export function NavbarAuthControls({
         </Link>
       </Show>
       <Show when="signed-in">
-        <Link
-          to="/dashboard"
+        <a
+          href={DASHBOARD_URL}
           className="text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] border border-orange-500/40 bg-orange-500/10 text-orange-500 hover:bg-orange-500/20 font-bold transition-colors"
         >
           Dashboard
-        </Link>
+        </a>
         <OrganizationSwitcher
           hidePersonal={false}
           afterCreateOrganizationUrl="/dashboard"

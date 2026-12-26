@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light Mode Design System Tokens */
+    --background: #ffffff;
+    --foreground: #09090b;
+
+    --card: #ffffff;
+    --card-foreground: #09090b;
+
+    --primary: #2563eb; /* Electric Blue in Light Mode */
+    --primary-foreground: #ffffff;
+
+    --secondary: #f4f4f5;
+    --secondary-foreground: #18181b;
+
+    --accent: #f97316; /* Cyber Orange Accent */
+    --accent-foreground: #ffffff;
+
+    --muted: #f4f4f5;
+    --muted-foreground: #71717a;
+
+    --border: #e4e4e7;
+    --input: #e4e4e7;
+  }
+
+  .dark {
+    /* Dark Mode Design System Tokens */
+    --background: #050505;
+    --foreground: #fafafa;
+
+    --card: #0a0a0c;
+    --card-foreground: #fafafa;
+
+    --primary: #f97316; /* Cyber Orange in Dark Mode */
+    --primary-foreground: #ffffff;
+
+    --secondary: #18181b;
+    --secondary-foreground: #fafafa;
+
+    --accent: #3b82f6; /* Electric Blue Accent */
+    --accent-foreground: #ffffff;
+
+    --muted: #18181b;
+    --muted-foreground: #a1a1aa;
+
+    --border: #27272a;
+    --input: #27272a;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: color, background-color, border-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transition-duration: 200ms !important;
+  }
+}
