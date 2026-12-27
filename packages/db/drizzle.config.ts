@@ -10,6 +10,7 @@ const schemaFilesList = [
   "./src/db/schema/api_keys.ts",
   "./src/db/schema/audit_logs.ts",
   "./src/db/schema/organisations.ts",
+  "./src/db/schema/users.ts",
 ];
 
 export default defineConfig({
