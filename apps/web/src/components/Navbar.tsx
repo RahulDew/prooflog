@@ -5,6 +5,7 @@ import { useTheme } from "../context/ThemeContext";
 import { NAVBAR_CONTENT } from "../constants/navbar.constants";
 import { cn } from "../lib/utils";
 import { Button } from "./ui/Button";
+import { DASHBOARD_URL } from "../constants/config.constants";
 import { NavbarAuthControls } from "./auth/NavbarAuthControls";
 
 export interface NavbarProps {
@@ -23,6 +24,7 @@ export function Navbar({ className = "" }: NavbarProps) {
 
   const navLinks = NAVBAR_CONTENT.navLinks;
 
+  const home = location.pathname === "/";
   return (
     <nav
       className={cn(
@@ -33,7 +35,12 @@ export function Navbar({ className = "" }: NavbarProps) {
         className,
       )}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div
+        className={cn(
+          "mx-auto px-5 h-16 flex items-center justify-between",
+          home ? "max-w-[1192px]" : "max-w-7xl",
+        )}
+      >
         {/* Brand Logo & Name */}
         <Link to="/" className="flex items-center gap-3 group">
           <img
@@ -48,95 +55,140 @@ export function Navbar({ className = "" }: NavbarProps) {
           </span>
         </Link>
 
-        {/* Center Nav Links (Desktop) */}
-        <div className="hidden md:flex items-center gap-1">
-          {navLinks.map((link) => {
-            const isActive =
-              location.pathname === link.path ||
-              (link.path !== "/" && location.pathname.startsWith(link.path));
+        {home ? (
+          <>
+            <div className="hidden md:flex gap-7 text-sm">
+              {navLinks
+                .filter((link) =>
+                  ["/docs", "/verification", "/changelog"].includes(link.path),
+                )
+                .map((link) => (
+                  <Link
+                    className="hover:text-blue-600"
+                    key={link.path}
+                    to={link.path}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              <a
+                className="hover:text-blue-600"
+                href={NAVBAR_CONTENT.githubUrl}
+              >
+                GitHub
+              </a>
+            </div>
+            <div className="flex items-center gap-3">
+              <a
+                href={DASHBOARD_URL}
+                className="rounded-md bg-gray-950 text-white px-5 py-2 text-sm dark:bg-white dark:text-black hover:opacity-80"
+              >
+                Dashboard
+              </a>
+              <button
+                className="md:hidden"
+                aria-label="Toggle navigation menu"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen(!isOpen)}
+              >
+                {isOpen ? <X /> : <Menu />}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Center Nav Links (Desktop) */}
+            <div className="hidden md:flex items-center gap-1">
+              {navLinks.map((link) => {
+                const isActive =
+                  location.pathname === link.path ||
+                  (link.path !== "/" &&
+                    location.pathname.startsWith(link.path));
 
-            return (
-              <Link
-                key={link.path}
-                to={link.path}
+                return (
+                  <Link
+                    key={link.path}
+                    to={link.path}
+                    className={cn(
+                      "text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] transition-colors",
+                      isActive
+                        ? isDark
+                          ? "text-white bg-zinc-800 border border-zinc-700 font-bold"
+                          : "text-blue-600 bg-blue-50 border border-blue-200 font-bold"
+                        : isDark
+                          ? "text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent"
+                          : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent",
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Right CTA Actions */}
+            <div className="flex items-center gap-3 shrink-0">
+              {/* Theme Switcher Button */}
+              <Button
+                variant="icon"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className="w-9 h-9 flex items-center justify-center shrink-0"
+              >
+                {isDark ? (
+                  <Sun size={20} strokeWidth={2} className="text-orange-500" />
+                ) : (
+                  <Moon size={20} strokeWidth={2} className="text-blue-600" />
+                )}
+              </Button>
+
+              {/* GitHub Button (Desktop) */}
+              <a
+                href={NAVBAR_CONTENT.githubUrl}
+                target="_blank"
+                rel="noreferrer"
                 className={cn(
-                  "text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] transition-colors",
-                  isActive
-                    ? isDark
-                      ? "text-white bg-zinc-800 border border-zinc-700 font-bold"
-                      : "text-blue-600 bg-blue-50 border border-blue-200 font-bold"
-                    : isDark
-                      ? "text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent"
-                      : "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 border border-transparent",
+                  "hidden sm:flex items-center gap-2 text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] border transition-colors",
+                  isDark
+                    ? "border-zinc-800 bg-zinc-900 hover:border-zinc-700 text-zinc-300"
+                    : "border-zinc-300 bg-zinc-100 hover:border-zinc-400 text-zinc-800",
                 )}
               >
-                {link.name}
-              </Link>
-            );
-          })}
-        </div>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  strokeLinejoin="miter"
+                >
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+                {NAVBAR_CONTENT.githubText}
+              </a>
 
-        {/* Right CTA Actions */}
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Theme Switcher Button */}
-          <Button
-            variant="icon"
-            onClick={toggleTheme}
-            aria-label="Toggle Theme"
-            className="w-9 h-9 flex items-center justify-center shrink-0"
-          >
-            {isDark ? (
-              <Sun size={20} strokeWidth={2} className="text-orange-500" />
-            ) : (
-              <Moon size={20} strokeWidth={2} className="text-blue-600" />
-            )}
-          </Button>
+              {/* Clerk Authentication Controls (Desktop) */}
+              <NavbarAuthControls />
 
-          {/* GitHub Button (Desktop) */}
-          <a
-            href={NAVBAR_CONTENT.githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(
-              "hidden sm:flex items-center gap-2 text-xs font-mono uppercase tracking-wider px-3 py-2 rounded-[4px] border transition-colors",
-              isDark
-                ? "border-zinc-800 bg-zinc-900 hover:border-zinc-700 text-zinc-300"
-                : "border-zinc-300 bg-zinc-100 hover:border-zinc-400 text-zinc-800",
-            )}
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="square"
-              strokeLinejoin="miter"
-            >
-              <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-              <path d="M9 18c-4.51 2-5-2-7-2" />
-            </svg>
-            {NAVBAR_CONTENT.githubText}
-          </a>
-
-          {/* Clerk Authentication Controls (Desktop) */}
-          <NavbarAuthControls />
-
-          {/* Mobile Menu Toggle Button */}
-          <Button
-            variant="icon"
-            onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle navigation menu"
-            className="md:hidden w-9 h-9 p-0"
-          >
-            {isOpen ? (
-              <X size={16} strokeWidth={2} className="text-orange-500" />
-            ) : (
-              <Menu size={16} strokeWidth={2} />
-            )}
-          </Button>
-        </div>
+              {/* Mobile Menu Toggle Button */}
+              <Button
+                variant="icon"
+                onClick={() => setIsOpen(!isOpen)}
+                aria-label="Toggle navigation menu"
+                className="md:hidden w-9 h-9 p-0"
+              >
+                {isOpen ? (
+                  <X size={16} strokeWidth={2} className="text-orange-500" />
+                ) : (
+                  <Menu size={16} strokeWidth={2} />
+                )}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Mobile Drawer Dropdown Menu */}
