@@ -4,8 +4,6 @@ import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { ThemeProvider } from "./context/ThemeContext";
-import { SmoothCursor } from "./components/SmoothCursor";
-import { SmoothScroll } from "./components/SmoothScroll";
 import { ClerkAuthProvider } from "./components/auth/ClerkAuthProvider";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
@@ -30,8 +28,6 @@ function App() {
   return (
     <HelmetProvider>
       <ThemeProvider>
-        <SmoothScroll>
-          <SmoothCursor />
           <BrowserRouter>
             <ClerkAuthProvider>
               <div className="min-h-screen font-sans selection:bg-orange-500 selection:text-white overflow-x-clip">
@@ -59,7 +55,6 @@ function App() {
               </div>
             </ClerkAuthProvider>
           </BrowserRouter>
-        </SmoothScroll>
       </ThemeProvider>
     </HelmetProvider>
   );
