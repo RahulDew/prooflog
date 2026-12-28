@@ -1,4 +1,7 @@
 .journey {
+  position: relative;
+  isolation: isolate;
+  --grid-line: #4e6e9a21;
   --ink: #111724;
   --muted: #525c6a;
   --blue: #2059da;
@@ -12,12 +15,42 @@
   padding: 104px 1.6% 56px;
 }
 .dark .journey {
+  --grid-line: #a6bfff29;
   --ink: #fafafa;
   --muted: #bdc5d4;
   --blue: #81adff;
   --line: #323441;
   --panel: #141620;
   --accent: #ff924a;
+}
+/* Keep the grid and colored light behind the demo and away from the headline. */
+.journey::before,
+.journey::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.journey::before {
+  background:
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
+  mask-image: radial-gradient(
+    ellipse 57% 26% at 50% 62%,
+    black 10%,
+    #000a 55%,
+    transparent
+  );
+  opacity: 0.72;
+}
+.journey::after {
+  background:
+    radial-gradient(ellipse 31% 25% at 37% 59%, #2366ff17, transparent),
+    radial-gradient(ellipse 27% 24% at 67% 64%, #ff77151a, transparent);
+  opacity: 0.8;
 }
 .journey-tag,
 .journey-labels {
@@ -203,6 +236,9 @@
 }
 .journey-art {
   position: relative;
+  background:
+    radial-gradient(ellipse 31% 7% at 36% 86%, #30427026, transparent),
+    radial-gradient(ellipse 18% 5% at 79% 80%, #85401321, transparent);
 }
 .journey-art svg {
   width: 100%;
