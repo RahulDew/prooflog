@@ -84,7 +84,7 @@ function Journey({ event }: { event: string }) {
   );
 }
 
-export function HeroHeader() {
+export function HeroSection() {
   const [index, setIndex] = useState(0);
   const [playback, setPlayback] = useState<"idle" | "running" | "paused">(
     "idle",

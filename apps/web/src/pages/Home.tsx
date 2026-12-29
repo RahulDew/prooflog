@@ -1,7 +1,7 @@
 import { useTheme } from "../context/ThemeContext";
 import "../components/home/sections.css";
 import { SEO } from "../components/SEO";
-import { HeroHeader } from "../components/home/HeroHeader";
+import { HeroSection } from "../components/home/HeroSection";
 import { AuditLifecycle } from "../components/home/AuditLifecycle";
 import { QuickStartIntegration } from "../components/home/QuickStartIntegration";
 import { LiveIngestionStream } from "../components/home/LiveIngestionStream";
@@ -38,7 +38,7 @@ export default function Home() {
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />
-      <HeroHeader />
+      <HeroSection />
       <div className="landing-sections">
         <AuditLifecycle />
         <QuickStartIntegration />
