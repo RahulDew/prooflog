@@ -149,21 +149,6 @@
   transition: box-shadow 0.3s ease;
 }
 
-/* Global override to hide native OS cursor across all interactive elements & hover states */
-@media (any-hover: hover) and (any-pointer: fine) {
-  *,
-  *::before,
-  *::after,
-  a,
-  button,
-  input,
-  select,
-  textarea,
-  [role="button"] {
-    cursor: none !important;
-  }
-}
-
 /* MagicUI View Transitions API Theme Toggler Scoped Rules */
 ::view-transition-old(root),
 ::view-transition-new(root) {
