@@ -1,8 +1,16 @@
 @import "./styles/components.css";
+@import "./styles/navbar.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
 @layer base {
   :root {

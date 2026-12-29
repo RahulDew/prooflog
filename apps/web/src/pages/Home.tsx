@@ -7,7 +7,7 @@ import { INITIAL_LIVE_LOGS } from "../constants/home.constants";
 import type { LiveLog } from "../constants/home.constants";
 
 import { SEO } from "../components/SEO";
-import { HeroHeader } from "../components/home/HeroHeader";
+import { HeroSection } from "../components/home/HeroSection";
 import { AuditLifecycle } from "../components/home/AuditLifecycle";
 import { QuickStartIntegration } from "../components/home/QuickStartIntegration";
 import { LiveIngestionStream } from "../components/home/LiveIngestionStream";
@@ -107,33 +107,8 @@ export default function Home() {
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />
-      {/* Vintage Retro Grid Pattern with Radial Vignette */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Vignette Masked Grid */}
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: isDark
-              ? "linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px)"
-              : "linear-gradient(rgba(0, 0, 0, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-            WebkitMaskImage:
-              "radial-gradient(circle at 50% 35%, black 30%, rgba(0, 0, 0, 0.4) 65%, transparent 90%)",
-            maskImage:
-              "radial-gradient(circle at 50% 35%, black 30%, rgba(0, 0, 0, 0.4) 65%, transparent 90%)",
-          }}
-        />
-        {/* Vintage CRT Warm Sepia Center Ambient Glow */}
-        <div
-          className={`absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] pointer-events-none rounded-full blur-[140px] opacity-20 ${
-            isDark ? "bg-orange-600/30" : "bg-amber-400/20"
-          }`}
-        />
-      </div>
-
-      {/* Main Page Content */}
-      <div className="relative z-10 pt-24 pb-20 max-w-7xl mx-auto px-6">
-        <HeroHeader />
+      <HeroSection />
+      <div className="pb-20 max-w-7xl mx-auto px-6">
         <AuditLifecycle />
         <QuickStartIntegration />
         <LiveIngestionStream logs={logs} />

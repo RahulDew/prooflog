@@ -17,20 +17,6 @@ export interface LiveLog {
   timestamp: string;
 }
 
-export const HERO_CONTENT = {
-  badge: "SHA-384 Default · CNSA 2.0 · Clerk Console",
-  headlineFirst: "Immutable Audit Logs.",
-  headlineSecond: "Zero Trust Required.",
-  description:
-    "ProofLog is an open-source audit logging system using SHA-384/512 cryptographic hash chaining to guarantee log integrity. Each event links mathematically to its predecessor.",
-  primaryCtaText: "Read Documentation",
-  primaryCtaLink: "/docs",
-  verifierCtaText: "Try Live Verifier",
-  verifierCtaLink: "/verification",
-  consoleCtaText: "Open Console",
-  installCommand: "npm install @prooflog/node",
-};
-
 export const LIFECYCLE_CONTENT = {
   tag: "Lifecycle",
   title: "The Secured Cryptographic Lifecycle",
