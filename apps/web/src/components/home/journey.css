@@ -69,9 +69,9 @@
   margin: 0 8px 1px 0;
 }
 .journey h1 {
-  font-size: min(5.2vw, 78px);
-  line-height: 1.07;
-  letter-spacing: -0.059em;
+  font-size: min(5vw, 72px);
+  line-height: 1.12;
+  letter-spacing: -0.038em;
   font-weight: 700;
   margin: 12px auto 16px;
 }
@@ -357,10 +357,7 @@
     padding: 98px 4% 34px;
   }
   .journey h1 {
-    font-size: clamp(27px, 8.5vw, 53px);
-  }
-  .journey h1 span {
-    display: block;
+    font-size: clamp(32px, 10vw, 52px);
   }
   .journey-links {
     margin: 18px 0 24px;
@@ -456,5 +453,10 @@
   }
   .journey-stage:not([data-playback="idle"]) .latest {
     animation: none;
+  }
+}
+@media (max-width: 620px) {
+  .journey h1 span {
+    display: block;
   }
 }

@@ -95,7 +95,7 @@ export function HeroHeader() {
     <section className="journey" aria-labelledby="journey-head">
       <span className="journey-tag">Open-source audit logging</span>
       <h1 id="journey-head">
-        Know who did what. <span>Verify what happened.</span>
+        Audit logs <span>you can verify.</span>
       </h1>
       <p>
         Send events from your backend to ProofLog.
