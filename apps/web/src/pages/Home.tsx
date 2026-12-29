@@ -7,7 +7,7 @@ import { INITIAL_LIVE_LOGS } from "../constants/home.constants";
 import type { LiveLog } from "../constants/home.constants";
 
 import { SEO } from "../components/SEO";
-import { HeroHeader } from "../components/home/HeroHeader";
+import { HeroSection } from "../components/home/HeroSection";
 import { AuditLifecycle } from "../components/home/AuditLifecycle";
 import { QuickStartIntegration } from "../components/home/QuickStartIntegration";
 import { LiveIngestionStream } from "../components/home/LiveIngestionStream";
@@ -107,7 +107,7 @@ export default function Home() {
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />
-      <HeroHeader />
+      <HeroSection />
       <div className="pb-20 max-w-7xl mx-auto px-6">
         <AuditLifecycle />
         <QuickStartIntegration />
