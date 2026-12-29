@@ -1,98 +1,89 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight, CheckCircle } from "lucide-react";
-import { LIVE_FEED_CONTENT } from "../../constants/home.constants";
-import type { LiveLog } from "../../constants/home.constants";
+import { ArrowRight, Check, Play, Pause } from "lucide-react";
 
-export interface LiveIngestionStreamProps {
-  logs: LiveLog[];
-}
+const samples = [
+  ["Alex", "user.role_changed", "Sarah Chen", "e8f23…a9b"],
+  ["Jordan", "project.created", "Acme website", "d7e12…b8c"],
+  ["Riley", "user.signed_in", "Acme workspace", "c6d01…c7d"],
+  ["Alex", "api_key.revoked", "CI pipeline", "b5c90…d6e"],
+  ["Sarah", "data.exported", "Audit logs", "fa671…ed1"],
+  ["Jordan", "member.invited", "Riley Park", "b2d81…e13"],
+];
 
-export function LiveIngestionStream({ logs }: LiveIngestionStreamProps) {
+export function LiveIngestionStream() {
+  const [running, setRunning] = useState(false);
+  const [offset, setOffset] = useState(0);
+  useEffect(() => {
+    if (!running) return;
+    const timer = window.setInterval(
+      () => setOffset((value) => value + 1),
+      3500,
+    );
+    return () => window.clearInterval(timer);
+  }, [running]);
   return (
-    <section className="py-20 gsap-reveal">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <section className="landing-wrap ledger-preview">
+      <div className="ledger-heading">
         <div>
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="section-tag-blue">{LIVE_FEED_CONTENT.tag}</span>
-            <span className="px-2 py-0.5 rounded-[4px] border border-amber-500/30 bg-amber-500/10 text-amber-500 text-[10px] font-mono font-bold uppercase tracking-wider">
-              {LIVE_FEED_CONTENT.badge}
-            </span>
-          </div>
-          <h2 className="text-3xl font-extrabold">{LIVE_FEED_CONTENT.title}</h2>
-          <p className="text-sm mt-1 max-w-xl text-muted-adaptive">
-            {LIVE_FEED_CONTENT.description}
-          </p>
+          <span className="journey-tag">Simulated data</span>
+          <h2>Inside the audit trail</h2>
         </div>
-
-        <Link
-          to={LIVE_FEED_CONTENT.verifyLinkHref}
-          className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-orange-500 hover:underline shrink-0"
+        <button
+          onClick={() => {
+            if (!running) setOffset((value) => value + 1);
+            setRunning(!running);
+          }}
         >
-          <span>{LIVE_FEED_CONTENT.verifyLinkText}</span>
-          <ArrowRight size={13} strokeWidth={2} />
-        </Link>
+          {running ? <Pause size={15} /> : <Play size={15} />}
+          {running ? "Pause feed" : "Play sample feed"}
+        </button>
       </div>
-
-      <div className="card-surface p-0 overflow-hidden min-h-[280px]">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono table-fixed">
-            <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-black/40 dark:text-zinc-400">
-                <th className="py-3.5 px-4 font-semibold w-24">
-                  {LIVE_FEED_CONTENT.headers[0]}
-                </th>
-                <th className="py-3.5 px-4 font-semibold w-48">
-                  {LIVE_FEED_CONTENT.headers[1]}
-                </th>
-                <th className="py-3.5 px-4 font-semibold w-36">
-                  {LIVE_FEED_CONTENT.headers[2]}
-                </th>
-                <th className="py-3.5 px-4 font-semibold w-48">
-                  {LIVE_FEED_CONTENT.headers[3]}
-                </th>
-                <th className="py-3.5 px-4 font-semibold w-28">
-                  {LIVE_FEED_CONTENT.headers[4]}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <AnimatePresence initial={false} mode="popLayout">
-                {logs.map((log) => (
-                  <motion.tr
-                    key={log.sequence}
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="border-b border-zinc-100 hover:bg-zinc-50 dark:border-zinc-800/60 dark:hover:bg-white/[0.02] h-12 transition-colors"
-                  >
-                    <td className="py-3.5 px-4 font-bold text-orange-500">
-                      #{log.sequence}
-                    </td>
-                    <td className="py-3.5 px-4 font-medium truncate">
-                      {log.action}
-                    </td>
-                    <td className="py-3.5 px-4 truncate text-muted-adaptive">
-                      {log.idempotencyKey}
-                    </td>
-                    <td className="py-3.5 px-4 truncate text-muted-adaptive">
-                      {log.hash}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span className="badge-emerald">
-                        <CheckCircle size={16} strokeWidth={2} />
-                        {log.status}
-                      </span>
-                    </td>
-                  </motion.tr>
-                ))}
-              </AnimatePresence>
-            </tbody>
-          </table>
-        </div>
+      <div className="sample-table">
+        <table aria-label="Simulated audit events">
+          <thead>
+            <tr>
+              {["Entry", "Actor", "Action", "Target", "Hash", "Status"].map(
+                (label) => (
+                  <th key={label}>{label}</th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {[0, 1, 2, 3, 4].map((i) => {
+              const [actor, action, target, hash] =
+                samples[
+                  (i - (offset % samples.length) + samples.length) %
+                    samples.length
+                ];
+              const seq = 1042 + offset - i;
+              return (
+                <tr key={seq}>
+                  <td>#{seq}</td>
+                  <td>{actor}</td>
+                  <td>
+                    <code>{action}</code>
+                  </td>
+                  <td>{target}</td>
+                  <td>
+                    <code>{hash}</code>
+                  </td>
+                  <td>
+                    <span>
+                      <Check size={15} />
+                      Verified
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
+      <Link className="landing-link" to="/verification">
+        Open the verifier <ArrowRight size={16} />
+      </Link>
     </section>
   );
 }

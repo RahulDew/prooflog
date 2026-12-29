@@ -1,47 +1,47 @@
-import { ArrowUpRight, Check } from "lucide-react";
-import { SECURITY_STATEMENT_CONTENT } from "../../constants/home.constants";
+import { ArrowUpRight, Plus } from "lucide-react";
+
+const questions = [
+  [
+    "How does ProofLog detect edits?",
+    "Each entry includes a hash derived from its contents and the previous hash. Verification recalculates those values and reports mismatches. Keep a trusted copy of the latest hash if you also need to detect a rewritten or truncated history.",
+  ],
+  [
+    "Which hash algorithms can I use?",
+    "ProofLog uses SHA-384 by default. You can also select SHA-512 when recording an event.",
+  ],
+  [
+    "What happens if a request is retried?",
+    "Give each action a unique idempotency key and reuse it when retrying that action. ProofLog can then return the existing entry without recording it twice.",
+  ],
+  [
+    "Can I host ProofLog myself?",
+    "Yes. ProofLog is open source. You can run the API and database in your own infrastructure and keep your audit records under your control.",
+  ],
+];
 
 export function SecurityWarranties() {
   return (
-    <section className="py-20 gsap-reveal">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <div className="lg:col-span-7 text-left space-y-4">
-          <span className="section-tag-orange">
-            {SECURITY_STATEMENT_CONTENT.tag}
-          </span>
-          <h3 className="text-2xl sm:text-3xl font-extrabold leading-snug tracking-tight">
-            {SECURITY_STATEMENT_CONTENT.headline}
-          </h3>
-          <p className="text-sm leading-relaxed text-muted-adaptive max-w-xl">
-            {SECURITY_STATEMENT_CONTENT.description}
-          </p>
-          <a
-            href={SECURITY_STATEMENT_CONTENT.policyLinkUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-bold text-orange-500 hover:underline"
-          >
-            <span>{SECURITY_STATEMENT_CONTENT.policyLinkText}</span>
-            <ArrowUpRight size={13} strokeWidth={2} />
-          </a>
-        </div>
-        <div className="lg:col-span-5 card-surface text-left">
-          <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-orange-500 mb-3">
-            {SECURITY_STATEMENT_CONTENT.validationTitle}
-          </h4>
-          <ul className="space-y-2.5 text-xs font-mono text-muted-adaptive">
-            {SECURITY_STATEMENT_CONTENT.guarantees.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <Check
-                  size={16}
-                  strokeWidth={2}
-                  className="text-emerald-500 shrink-0 mt-0.5"
-                />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="landing-wrap landing-split security">
+      <div>
+        <span className="journey-tag">Security</span>
+        <h2>Trust and verification</h2>
+        <a
+          className="landing-link"
+          href="https://github.com/RahulDew/prooflog/blob/main/docs/cryptography-policy.md"
+        >
+          Read the cryptography policy <ArrowUpRight size={16} />
+        </a>
+      </div>
+      <div>
+        {questions.map(([question, answer]) => (
+          <details key={question}>
+            <summary>
+              {question}
+              <Plus size={18} aria-hidden="true" />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

@@ -1,48 +1,32 @@
-import { Check } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
 import { CodeBlock } from "../CodeBlock";
-import { CODE_INTEGRATION_CONTENT } from "../../constants/home.constants";
+import { PackageManagerInstall } from "../PackageManagerInstall";
+import { roleChangeExample } from "../../constants/home.constants";
 
 export function QuickStartIntegration() {
   return (
-    <section className="py-20 gsap-reveal">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-5 text-left space-y-6">
-          <span className="section-tag-blue">
-            {CODE_INTEGRATION_CONTENT.tag}
-          </span>
-          <h2 className="text-3xl font-extrabold">
-            {CODE_INTEGRATION_CONTENT.title}
-          </h2>
-          <p className="text-sm leading-relaxed text-muted-adaptive">
-            {CODE_INTEGRATION_CONTENT.description}
+    <section className="sdk-band">
+      <div className="landing-wrap landing-split">
+        <div>
+          <span className="journey-tag">Node.js SDK</span>
+          <h2>Record your first event</h2>
+          <p>
+            Install the SDK on your server. Set your API key in the environment
+            and replace the example organization ID with your own.
           </p>
-          <div className="space-y-3">
-            {CODE_INTEGRATION_CONTENT.features.map((item, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 text-sm font-medium"
-              >
-                <div className="w-4 h-4 bg-emerald-500/10 border border-emerald-500/40 grid place-items-center shrink-0 rounded-[2px]">
-                  <Check
-                    size={12}
-                    strokeWidth={2}
-                    className="text-emerald-400"
-                  />
-                </div>
-                <span>{item}</span>
-              </div>
-            ))}
-          </div>
+          <PackageManagerInstall />
+          <Link className="landing-link" to="/docs#sdk-ingest">
+            Read the integration guide <ArrowRight size={16} />
+          </Link>
         </div>
-
-        {/* Code Editor Window */}
-        <div className="lg:col-span-7">
-          <CodeBlock
-            title="prooflog-server.ts"
-            language="typescript"
-            code={CODE_INTEGRATION_CONTENT.codeSnippet}
-          />
-        </div>
+        <CodeBlock
+          className="landing-editor"
+          title="role-change.ts"
+          language="typescript"
+          isDark
+          code={roleChangeExample}
+        />
       </div>
     </section>
   );
