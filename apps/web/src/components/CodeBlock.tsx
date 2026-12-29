@@ -102,7 +102,7 @@ export function CodeBlock({
     <div
       className={`rounded-[4px] border overflow-hidden transition-colors ${
         isDark
-          ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+          ? "bg-[#1d2634] border-zinc-800 text-zinc-100"
           : "bg-zinc-50 border-zinc-300 text-zinc-900 shadow-sm"
       } ${className}`}
     >

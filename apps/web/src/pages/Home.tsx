@@ -15,7 +15,7 @@ const homeJsonLd = {
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Cloud, Linux, macOS, Windows",
   description:
-    "Zero-trust, open-source audit logging engine with SHA-384 cryptographic hash chaining for high-scale applications.",
+    "Zero-trust audit logging engine with SHA-384 cryptographic hash chaining for high-scale applications.",
   url: "https://prooflog.dev",
   author: {
     "@type": "Organization",
@@ -29,12 +29,12 @@ export default function Home() {
     <div
       id="page-top"
       className={`min-h-screen transition-colors duration-300 font-sans selection:bg-orange-500 selection:text-white overflow-x-clip ${
-        isDark ? "bg-[#050505] text-zinc-100" : "bg-[#ffffff] text-zinc-900"
+        isDark ? "bg-[#141b26] text-zinc-100" : "bg-[#ffffff] text-zinc-900"
       }`}
     >
       <SEO
         title="ProofLog — Immutable Zero-Trust Audit Logging"
-        description="ProofLog is a zero-trust, open-source audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining."
+        description="ProofLog is a zero-trust audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining."
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />

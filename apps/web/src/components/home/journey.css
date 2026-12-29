@@ -20,7 +20,7 @@
   --muted: #bdc5d4;
   --blue: #81adff;
   --line: #323441;
-  --panel: #141620;
+  --panel: #202b3b;
   --accent: #ff924a;
 }
 /* Keep the grid and colored light behind the demo and away from the headline. */
@@ -264,14 +264,12 @@
   padding: 2px 7px;
 }
 .pulse {
-  display: none;
   stroke-linecap: round;
   stroke-dasharray: 1 480;
   filter: drop-shadow(0 0 4px currentColor);
   color: #1358ed;
 }
-.journey-stage:not([data-playback="idle"]) .pulse {
-  display: block;
+.journey-stage .pulse {
   animation: travel 5s linear var(--delay, 0s) infinite;
   opacity: 0;
 }
@@ -288,12 +286,8 @@
 .pulse.trail {
   --delay: 2.3s;
 }
-.journey-stage:not([data-playback="idle"]) .latest {
+.journey-stage .latest {
   animation: receipt 5s infinite;
-}
-.journey-stage[data-playback="paused"] .pulse,
-.journey-stage[data-playback="paused"] .latest {
-  animation-play-state: paused;
 }
 @keyframes travel {
   0% {
@@ -328,7 +322,7 @@
   font-size: 11px;
 }
 .journey-controls {
-  justify-content: space-between;
+  justify-content: center;
   border-top: 1px solid var(--line);
   max-width: 940px;
   margin: 34px auto 0;
@@ -346,9 +340,6 @@
 .journey-controls button[aria-pressed="true"] {
   color: var(--accent);
   border-color: currentColor;
-}
-.journey-controls > button {
-  min-width: 94px;
 }
 @media (max-width: 930px) {
   .journey {
@@ -442,16 +433,12 @@
     font-size: clamp(12px, 3.5vw, 15px);
     padding: 0 6px;
   }
-  .journey-controls > button {
-    min-width: 64px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .journey-controls > button,
-  .journey-stage:not([data-playback="idle"]) .pulse {
+  .journey-stage .pulse {
     display: none;
   }
-  .journey-stage:not([data-playback="idle"]) .latest {
+  .journey-stage .latest {
     animation: none;
   }
 }

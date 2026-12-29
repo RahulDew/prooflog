@@ -1,3 +1,4 @@
+@import "./styles/pages.css";
 @import "./styles/components.css";
 @import "./styles/navbar.css";
 
@@ -15,7 +16,10 @@
 @layer base {
   :root {
     /* Light Mode Design System Tokens */
-    --background: #ffffff;
+    --background:#fafbfd;
+    --body-text:#48566b;
+    --grid-color:#667ea00a;
+    --wash:#3b82f609;
     --foreground: #09090b;
 
     --card: #ffffff;
@@ -54,10 +58,13 @@
 
   .dark {
     /* Dark Mode Design System Tokens */
-    --background: #050505;
-    --foreground: #fafafa;
+    --background:#141b26;
+    --body-text:#becadb;
+    --grid-color:#b6c9ed09;
+    --wash:#5980c112;
+    --foreground: #e9eef7;
 
-    --card: #0a0a0c;
+    --card: #1d2634;
     --card-foreground: #fafafa;
 
     --primary: #f97316; /* Cyber Orange in Dark Mode */
@@ -72,7 +79,7 @@
     --muted: #18181b;
     --muted-foreground: #a1a1aa;
 
-    --border: #27272a;
+    --border: #354154;
     --input: #27272a;
 
     --success: #10b981;

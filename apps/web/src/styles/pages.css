@@ -1,0 +1,264 @@
+@layer components {
+  .paper-page,
+  .app-paper {
+    @apply min-h-screen text-slate-900 dark:text-slate-100;
+    background-color: var(--background);
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+      radial-gradient(ellipse at 70% 0%, var(--wash), transparent 65%);
+    background-size:
+      40px 40px,
+      40px 40px,
+      100% 100%;
+    background-position: center top;
+    background-attachment: fixed;
+  }
+  .paper-page {
+    padding: clamp(108px, 10vw, 148px) 5% 96px;
+  }
+  .page-intro > span {
+    @apply text-sm font-medium text-blue-700 dark:text-blue-300;
+  }
+  .page-intro h1 {
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    margin-top: 12px;
+  }
+  .paper-page p,
+  .release-entry li,
+  .audit-receipt dt {
+    color: var(--body-text);
+    line-height: 1.65;
+    font-size: 17px;
+  }
+  .page-intro p {
+    font-size: clamp(17px, 1.5vw, 21px);
+    max-width: 60ch;
+    margin-top: 18px;
+  }
+  .reading-column,
+  .release-column,
+  .verify-column,
+  .docs-layout {
+    max-width: 930px;
+    margin: auto;
+  }
+  .reading-column {
+    max-width: 720px;
+  }
+  .reading-column h2,
+  .release-entry h2,
+  .docs-layout main h2 {
+    font-size: clamp(24px, 2.4vw, 32px);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+  }
+  .reading-column > p {
+    margin-bottom: 32px;
+    font-size: 18px;
+  }
+  .reading-column a,
+  .page-link {
+    @apply text-blue-700 dark:text-blue-300 hover:underline font-medium;
+  }
+  .audit-receipt,
+  .verify-panel {
+    margin: 38px 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px -22px #23314b38;
+    overflow-wrap: anywhere;
+  }
+  .audit-receipt figcaption {
+    font-weight: 600;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .audit-receipt dl {
+    padding: 16px 24px;
+  }
+  .audit-receipt dl > div {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    padding: 5px 0;
+  }
+  .audit-receipt dd {
+    font: 14px monospace;
+  }
+  .release-tabs {
+    display: flex;
+    gap: clamp(12px, 3vw, 32px);
+    border-bottom: 1px solid var(--border);
+    margin-top: 28px;
+  }
+  .release-tabs button {
+    padding: 12px 0;
+    border-bottom: 2px solid transparent;
+    color: var(--body-text);
+    font-size: 15px;
+  }
+  .release-tabs button::first-letter {
+    text-transform: uppercase;
+  }
+  .release-tabs button[aria-pressed="true"] {
+    @apply border-blue-600 text-blue-700 dark:border-blue-300 dark:text-blue-300;
+  }
+  .release-entry {
+    display: grid;
+    grid-template-columns: 23% 1fr;
+    gap: 18px;
+    border-bottom: 1px solid var(--border);
+    padding: 48px 0;
+  }
+  .release-entry time {
+    color: var(--body-text);
+  }
+  .release-entry code {
+    display: block;
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .release-entry ul {
+    margin: 20px 0 0;
+    padding-left: 20px;
+    list-style: disc;
+  }
+  .release-entry li {
+    margin: 6px 0;
+  }
+  .release-entry li::marker {
+    color: #df580d;
+  }
+  .page-link {
+    display: inline-block;
+    margin-top: 30px;
+  }
+  .verify-panel {
+    padding: clamp(16px, 3vw, 32px);
+  }
+  .verify-result {
+    @apply mb-6 flex items-center gap-3 rounded-lg bg-emerald-50 p-4 font-medium text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-200;
+  }
+  .verify-result svg {
+    flex: none;
+  }
+  .verify-guide {
+    margin-top: 58px;
+  }
+  .docs-page {
+    padding-top: 110px;
+  }
+  .docs-layout {
+    max-width: 1140px;
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 6%;
+  }
+  .docs-layout aside {
+    position: sticky;
+    top: 106px;
+    align-self: start;
+    max-height: calc(100vh - 128px);
+    overflow: auto;
+  }
+  .docs-layout aside h2 {
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .docs-layout aside > div + div {
+    margin-top: 26px;
+  }
+  .docs-layout aside button {
+    display: block;
+    text-align: left;
+    padding: 7px 14px;
+    border-left: 2px solid var(--border);
+    font-size: 15px;
+    color: var(--body-text);
+  }
+  .docs-layout aside button[aria-current],
+  .docs-layout aside button:hover {
+    @apply border-blue-600 text-blue-700 dark:border-blue-300 dark:text-blue-300;
+  }
+  .docs-layout section + section {
+    padding-top: 36px;
+    margin-top: 44px;
+    border-top: 1px solid var(--border);
+  }
+  .docs-layout h1 {
+    font-size: clamp(34px, 4vw, 48px);
+  }
+  .doc-summary {
+    margin: 16px 0 22px;
+    max-width: 72ch;
+  }
+  .mobile-docs {
+    display: none;
+  }
+  .site-footer {
+    background: var(--card);
+    color: var(--body-text);
+    border-top: 1px solid var(--border);
+    font-size: 15px;
+  }
+  .site-footer h2,
+  .site-footer .font-bold {
+    color: var(--foreground);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .site-footer a:not(.inline-flex) {
+    display: block;
+    padding: 5px 0;
+  }
+  .site-footer a:hover,
+  .site-footer button:hover {
+    text-decoration: underline;
+  }
+  .footer-bottom {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t py-6 text-sm;
+    border-color: var(--border);
+  }
+  @media (max-width: 767px) {
+    .release-entry,
+    .docs-layout {
+      display: block;
+    }
+    .release-entry > div:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .docs-layout aside {
+      display: none;
+    }
+    .docs-page {
+      padding-top: 64px;
+    }
+    .mobile-docs {
+      display: block;
+      position: sticky;
+      top: 64px;
+      background: var(--background);
+      padding: 12px 0;
+      z-index: 5;
+      margin-bottom: 24px;
+    }
+    .mobile-docs select {
+      padding: 9px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+  }
+}

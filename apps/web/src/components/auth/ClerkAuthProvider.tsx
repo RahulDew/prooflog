@@ -35,17 +35,17 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         appearance={{
           variables: {
             colorPrimary: "#f97316",
-            colorBackground: isDark ? "#0a0a0c" : "#ffffff",
+            colorBackground: isDark ? "#1d2634" : "#ffffff",
             colorForeground: isDark ? "#f4f4f5" : "#18181b",
             colorMutedForeground: isDark ? "#a1a1aa" : "#52525b",
-            colorInput: isDark ? "#050505" : "#ffffff",
+            colorInput: isDark ? "#141b26" : "#ffffff",
             colorInputForeground: isDark ? "#f4f4f5" : "#18181b",
             borderRadius: "4px",
             fontFamily: "inherit",
           },
           elements: {
             card: isDark
-              ? "bg-[#0a0a0c] border border-zinc-800 shadow-none"
+              ? "bg-[#1d2634] border border-zinc-800 shadow-none"
               : "bg-white border border-zinc-300 shadow-sm",
           },
         }}

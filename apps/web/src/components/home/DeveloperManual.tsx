@@ -34,7 +34,7 @@ export function DeveloperManual() {
                   "w-full p-4 rounded-[4px] border font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-all cursor-pointer text-left",
                   isActive
                     ? "bg-orange-500/10 border-orange-500 text-orange-600 dark:text-orange-400 dark:bg-orange-500/10 dark:border-orange-500 shadow-sm"
-                    : "bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 dark:bg-[#0a0a0c] dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:border-zinc-700",
+                    : "bg-white border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:border-zinc-300 dark:bg-[#1d2634] dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:border-zinc-700",
                 )}
               >
                 <div className="flex items-center gap-3">
@@ -73,7 +73,7 @@ export function DeveloperManual() {
                     (`Authorization: Bearer pl_live_...`). Scopes isolate write,
                     read, and verification privileges across tenant accounts.
                   </p>
-                  <div className="p-4 rounded-[4px] font-mono text-xs border bg-zinc-50 text-orange-600 border-zinc-200 dark:bg-black/60 dark:text-orange-500 dark:border-zinc-800">
+                  <div className="p-4 rounded-[4px] font-mono text-xs border bg-zinc-50 text-orange-600 border-zinc-200 dark:bg-slate-900/50 dark:text-orange-500 dark:border-zinc-800">
                     Authorization: Bearer pl_live_99f23a88c12b
                   </div>
                 </div>
@@ -89,7 +89,7 @@ export function DeveloperManual() {
                     deterministically before computing the cryptographic SHA
                     hash chain.
                   </p>
-                  <div className="p-4 rounded-[4px] font-mono text-xs border bg-zinc-50 text-blue-600 border-zinc-200 dark:bg-black/60 dark:text-blue-400 dark:border-zinc-800">
+                  <div className="p-4 rounded-[4px] font-mono text-xs border bg-zinc-50 text-blue-600 border-zinc-200 dark:bg-slate-900/50 dark:text-blue-400 dark:border-zinc-800">
                     await client.ingest('org_123', &#123; action: 'user.login'
                     &#125;);
                   </div>
