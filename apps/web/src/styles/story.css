@@ -109,12 +109,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .audit-art .trace {
-    animation: trace-route 4s linear infinite;
+    animation: trace-route 2.6s linear infinite;
   }
 }
 @keyframes trace-route {
   to {
-    stroke-dashoffset: -496;
+    stroke-dashoffset: -112;
   }
 }
 .record {
