@@ -1,3 +1,4 @@
+import { SignedInOnly } from "./auth/SignedInOnly";
 import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
@@ -45,18 +46,28 @@ export function Navbar({ className }: { className?: string }) {
             {open ? <X /> : <Menu />}
           </button>
         </div>
-        <div id="site-links" className={cn("nav-links", !open && "max-md:hidden")}>
+        <div
+          id="site-links"
+          className={cn("nav-links", !open && "max-md:hidden")}
+        >
           {NAVBAR_CONTENT.navLinks
             .filter((link) => link.path !== "/")
-            .map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                onClick={() => setOpen(false)}
-              >
-                {link.name}
-              </NavLink>
-            ))}
+            .map((link) => {
+              const item = (
+                <NavLink
+                  key={link.path}
+                  to={link.path}
+                  onClick={() => setOpen(false)}
+                >
+                  {link.name}
+                </NavLink>
+              );
+              return link.path === "/verification" ? (
+                <SignedInOnly key={link.path}>{item}</SignedInOnly>
+              ) : (
+                item
+              );
+            })}
         </div>
       </div>
     </nav>

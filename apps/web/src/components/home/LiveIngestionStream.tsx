@@ -1,3 +1,4 @@
+import { SignedInOnly } from "../auth/SignedInOnly";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Play, Pause } from "lucide-react";
@@ -81,9 +82,17 @@ export function LiveIngestionStream() {
           </tbody>
         </table>
       </div>
-      <Link className="landing-link" to="/verification">
-        Open the verifier <ArrowRight size={16} />
-      </Link>
+      <SignedInOnly
+        fallback={
+          <Link className="landing-link" to="/docs#sdk-verify">
+            Verification guide
+          </Link>
+        }
+      >
+        <Link className="landing-link" to="/verification">
+          Open the verifier <ArrowRight size={16} />
+        </Link>
+      </SignedInOnly>
     </section>
   );
 }

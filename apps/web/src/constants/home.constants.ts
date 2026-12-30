@@ -36,7 +36,7 @@ export const LIFECYCLE_CONTENT = {
       step: "04",
       title: "Verify the trail",
       desc: "Run the verifier to check the links and find out where a record no longer matches its hash.",
-      href: "/verification",
+      href: "/docs#sdk-verify",
       icon: Shield,
     },
   ],

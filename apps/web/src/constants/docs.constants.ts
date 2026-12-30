@@ -206,7 +206,7 @@ export class AppModule {}`,
     category: "API & Framework Reference",
     title: "REST API Endpoints Reference",
     description:
-      "Interact directly with the Hono API server over HTTP REST endpoints:",
+      "Send a bearer token. Reads and verification accept a Clerk session for the active workspace or an API key with the required scope. Any supplied organization ID must match the authenticated workspace.",
     table: {
       headers: ["Method", "Endpoint", "Auth Header", "Description"],
       rows: [
@@ -219,14 +219,14 @@ export class AppModule {}`,
         [
           "GET",
           "/v1/verify",
-          "Bearer pl_live_...",
-          "Execute cryptographic chain verification check",
+          "Session or logs:verify key",
+          "Verify the workspace audit trail",
         ],
         [
           "GET",
           "/v1/entries",
-          "Bearer pl_live_...",
-          "Query historical tenant audit entries",
+          "Session or logs:read key",
+          "Read workspace audit entries",
         ],
       ],
     },

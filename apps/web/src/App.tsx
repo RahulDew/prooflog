@@ -36,7 +36,14 @@ function App() {
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/docs/*" element={<Docs />} />
-                    <Route path="/verification" element={<Verification />} />
+                    <Route
+                      path="/verification"
+                      element={
+                        <ProtectedRoute pageName="Verification">
+                          <Verification />
+                        </ProtectedRoute>
+                      }
+                    />
                     <Route path="/changelog" element={<Changelog />} />
                     <Route path="/about" element={<About />} />
                     <Route path="/sign-in/*" element={<SignIn />} />

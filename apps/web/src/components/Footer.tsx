@@ -1,3 +1,4 @@
+import { SignedInOnly } from "./auth/SignedInOnly";
 import { Link } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
@@ -25,11 +26,18 @@ export function Footer() {
           </div>
           <div>
             <h2>Product</h2>
-            {FOOTER_CONTENT.productLinks.map((link) => (
-              <Link key={link.path} to={link.path}>
-                {link.name}
-              </Link>
-            ))}
+            {FOOTER_CONTENT.productLinks.map((link) => {
+              const item = (
+                <Link key={link.path} to={link.path}>
+                  {link.name}
+                </Link>
+              );
+              return link.path === "/verification" ? (
+                <SignedInOnly key={link.path}>{item}</SignedInOnly>
+              ) : (
+                item
+              );
+            })}
           </div>
           <div>
             <h2>Developers</h2>

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useAuth } from "@clerk/react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Shield,
@@ -121,6 +122,13 @@ const verificationJsonLd = {
 };
 
 export default function Verification() {
+  const { userId, orgId } = useAuth();
+  // Discard results and in-flight view state when the active workspace changes.
+  return <WorkspaceVerifier key={JSON.stringify([userId, orgId])} />;
+}
+
+function WorkspaceVerifier() {
+  const { getToken } = useAuth();
   const [searchParams] = useSearchParams();
   const orgQueryParam = searchParams.get("org")?.trim() || "";
   const [selectedOrg, setSelectedOrg] = useState(
@@ -168,7 +176,12 @@ export default function Verification() {
     setVerificationReport(null);
 
     try {
-      const headers = { "X-Org-Id": trimmed };
+      const token = await getToken();
+      if (!token)
+        throw new Error(
+          "Your session expired. Sign in again to verify this trail.",
+        );
+      const headers = { Authorization: `Bearer ${token}` };
       const encodedOrg = encodeURIComponent(trimmed);
 
       const [verifyRes, entriesRes] = await Promise.all([
@@ -216,10 +229,14 @@ export default function Verification() {
     }
   }
 
+  const verifyLinkedOrg = useEffectEvent((id: string) => {
+    void runVerification(id);
+  });
+
   useEffect(() => {
     if (orgQueryParam) {
       setSelectedOrg(orgQueryParam);
-      void runVerification(orgQueryParam);
+      verifyLinkedOrg(orgQueryParam);
     }
   }, [orgQueryParam]);
 
@@ -245,8 +262,8 @@ export default function Verification() {
           <span>Verification</span>
           <h1>Check an audit trail</h1>
           <p>
-            Choose a sample to explore the format, or enter your organization ID
-            to check its recorded events.
+            Choose a sample to explore the format, or enter your active
+            workspace ID to check its recorded events.
           </p>
         </header>
         <section className="verify-panel">
