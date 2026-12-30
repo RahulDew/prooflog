@@ -12,8 +12,9 @@ export function QuickStartIntegration() {
           <span className="journey-tag">Node.js SDK</span>
           <h2>Log a role change from your backend</h2>
           <p>
-            Send the event after the role update succeeds. Include the old and
-            new roles so support can explain exactly what changed.
+            After the database update succeeds, send the actor ID, the account
+            ID and both role values. This preserves the change even if another
+            service updates the account later.
           </p>
           <PackageManagerInstall />
           <Link className="landing-link" to="/docs#sdk-ingest">

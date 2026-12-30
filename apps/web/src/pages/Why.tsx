@@ -5,57 +5,59 @@ import { AuditArt } from "../components/AuditArt";
 
 const cases = [
   [
-    "Access reviews",
-    "Who gave Sarah admin access?",
-    "The users table shows her current role. Last month’s request logs have already expired.",
-    "Record who granted access, the old and new roles, and the account that changed. A reviewer can trace the decision back to a specific event.",
+    "Production incidents",
+    "What changed before the error rate spiked?",
+    "A feature flag can change production behavior without a deploy. Your Git history won’t show a rollout that someone started in an admin console.",
+    "Record the flag, environment, previous value and new value. During an incident, compare the change with the first errors in your monitoring tools.",
   ],
   [
-    "Incident response",
-    "Why did our deploy fail?",
-    "A spike in failed requests tells you when the integration broke. It may take longer to find out what happened just before that.",
-    "Record the key ID and who revoked it. Compare that timestamp with the first failed request. Keep the key itself out of the log.",
+    "Background jobs",
+    "Did a retry issue a second refund?",
+    "Two log lines for the same job tell you it ran twice. You still need to know how many refunds the payment provider confirmed.",
+    "Record each confirmed refund with its provider ID, job ID and amount. Reuse the same audit event key when resending that confirmation. Your payment code still handles duplicate charges and refunds.",
   ],
   [
-    "Customer support",
-    "Did anyone export our data?",
-    "An HTTP success code tells you a request finished. It may say little about the records involved.",
-    "Record the workspace, actor and date range when the export completes. Support can answer the question without storing a copy of the export.",
+    "Security reviews",
+    "Which service changed a production role?",
+    "An account’s current permissions don’t tell you whether an administrator, a migration or a scheduled job granted them.",
+    "Include the user or service ID, the account it changed and the roles before and after the update. Your team can then trace the change back to its source.",
   ],
 ];
 export default function Why() {
   return (
     <main className="story story-page">
       <SEO
-        title="Why ProofLog — When application logs leave questions open"
+        title="Why ProofLog — Audit trails for application backends"
         canonicalPath="/why-prooflog"
-        description="See how an audit trail helps teams investigate access changes, key revocations and data exports."
+        description="Compare request logs and audit entries. See what to record for production changes, background jobs and access reviews."
       />
       <header className="story-intro">
         <span className="kicker">Why ProofLog</span>
-        <h1>Your customer wants an access history. Where do you look?</h1>
+        <h1>Why add an audit trail if you already have logs?</h1>
         <p>
-          A customer asks who gave an employee admin access last quarter. Your
-          database shows who has access today. Your server logs show requests.
-          An audit trail connects the person, the action and the change.
+          A request log can tell you that an update succeeded. During an
+          incident, you also need to know what changed and which user or service
+          made the change. ProofLog links the events your backend sends so you
+          can check that history for edits.
         </p>
       </header>
       <section className="comparison">
         <div>
           <h2>Request log</h2>
-          <code>14:37:09　 PATCH /users/42　 200</code>
-          <p>The server accepted an update to Sarah’s account.</p>
+          <code>14:37:09 · PATCH /flags/checkout · 200</code>
+          <p>The API accepted an update to the checkout feature flag.</p>
         </div>
         <div>
           <h2>Audit entry</h2>
-          <code>14:37:09　 Alex → Sarah Chen</code>
+          <code>14:37:09 · flag.rollout.changed</code>
           <p>
-            Alex changed Sarah’s role from Member to Admin in Acme Workspace.
+            The release service increased the checkout rollout from 5% to 100%
+            in production.
           </p>
         </div>
       </section>
       <section className="story-list">
-        <h2>What teams need during a review</h2>
+        <h2>Which events should your app record?</h2>
         {cases.map(([label, title, problem, answer]) => (
           <article key={label}>
             <div>
@@ -71,22 +73,20 @@ export default function Why() {
       </section>
       <section className="story-row">
         <div>
-          <h2>Could we build this ourselves?</h2>
+          <h2>When is your own audit table enough?</h2>
           <p>
-            Yes. Start with a separate audit table and restrict who can write to
-            it. If someone edits an old row, though, the table alone may give
-            you no way to tell what changed.
+            If you only need to look up recent changes, a table with restricted
+            writes may be enough. If you also need to detect edits, decide how
+            you’ll verify old rows and preserve the order of concurrent writes.
           </p>
           <p>
-            You also need to handle simultaneous writes and retries. Otherwise
-            one action can appear twice, or two actions can claim the same spot
-            in the history.
+            ProofLog assigns each event a sequence number and links it to the
+            previous entry with a hash. You choose what to record. Your team can
+            run verification to find the first broken link.
           </p>
-          <p>
-            ProofLog handles the sequence, links entries and checks the chain.
-            Your team still decides what to capture, how long to keep it and who
-            can read it.
-          </p>
+          <Link to="/how-it-works">
+            Follow an event through ProofLog <ArrowRight />
+          </Link>
         </div>
         <AuditArt scene="chain" />
       </section>

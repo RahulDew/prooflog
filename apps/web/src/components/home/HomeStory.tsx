@@ -45,9 +45,9 @@ export function HomeStory() {
           <span className="kicker">How it works</span>
           <h2>Can you trust the audit trail?</h2>
           <p>
-            An ordinary log line can be edited in place. ProofLog links each
-            event to the previous one with a hash. Run a check before an access
-            review to spot edits that break those links.
+            ProofLog links each event to the previous one with a hash. During an
+            investigation, run verification to find the first entry whose
+            contents or links no longer match.
           </p>
           <Link to="/how-it-works">
             See how verification works <ArrowRight />

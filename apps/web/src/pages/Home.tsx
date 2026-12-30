@@ -35,7 +35,7 @@ export default function Home() {
     >
       <SEO
         title="ProofLog — Verifiable audit logs for your application"
-        description="Find out who changed access, revoked a key or exported data. Check the history of each action with ProofLog."
+        description="Add verifiable audit logging to your application. Trace changes across APIs and background jobs, then check the history for edits."
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />

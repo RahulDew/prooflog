@@ -16,19 +16,19 @@ export default function About() {
         <span className="kicker">About ProofLog</span>
         <h1>Why we built ProofLog</h1>
         <p>
-          “Who changed this?” sounds like a simple question. Answering it can
-          take a support ticket, a database query and an engineer digging
-          through a week of logs.
+          A deployment, a scheduled job and an admin tool can all update the
+          same row. When you’re on call, the current value tells you very little
+          about how it got there.
         </p>
       </header>
       <section className="story-row">
         <div>
-          <h2>Give every change a history.</h2>
+          <h2>One audit trail across your services</h2>
           <p>
-            We built ProofLog so developers can record the actions that matter
-            to their customers. A role change, a refund or a data export gets a
-            place in the workspace history, with enough context for someone else
-            to understand it later.
+            We built ProofLog so engineering teams can add audit logging without
+            implementing ordering, hash chaining and verification in every
+            service. Send events from your API and workers to the same
+            workspace, then check the history they share.
           </p>
           <Link to="/why-prooflog">
             When an audit trail helps <ArrowRight />
@@ -42,12 +42,12 @@ export default function About() {
           <h3>Collect only what you need.</h3>
           <p>
             You choose which events to send. A stable account ID and the fields
-            that changed are often enough. Leave the rest of the customer’s
-            profile in your application.
+            that changed are often enough. Keep credentials and unrelated
+            personal data out of the audit trail.
           </p>
         </article>
         <article>
-          <h3>Make the checks inspectable.</h3>
+          <h3>Review the verification code.</h3>
           <div>
             <p>
               Anyone can read how ProofLog links entries and checks their

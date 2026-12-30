@@ -9,7 +9,7 @@ const stages = [
     "capture",
     "Your application",
     "Record the change",
-    "Alex gives Sarah admin access. Once the update succeeds, your backend sends a role-change event with both account IDs and the old and new roles. Leave out passwords, tokens and unrelated profile data.",
+    "In this example, Alex gives Sarah admin access. Your backend sends both account IDs and the old and new roles after it saves the change. Leave out passwords, tokens and unrelated profile data.",
   ],
   [
     "gate",
@@ -54,10 +54,11 @@ export default function How() {
       />
       <header className="story-intro">
         <span className="kicker">How it works</span>
-        <h1>How a role change becomes an audit entry</h1>
+        <h1>How ProofLog records and verifies events</h1>
         <p>
-          Alex makes Sarah an admin. Follow that change through the hosted API,
-          then see what happens if someone edits the record.
+          Your backend sends an event after a change succeeds. Follow a role
+          update from the API request to the database, then see how verification
+          detects an edit.
         </p>
         <div className="story-links">
           <Link to="#hosted">

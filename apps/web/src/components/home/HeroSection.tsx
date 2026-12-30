@@ -88,8 +88,9 @@ export function HeroSection() {
         Give your app a <span>verifiable audit trail.</span>
       </h1>
       <p>
-        ProofLog turns backend events into a searchable history of who did
-        what and when. Check for edits during an incident or before an audit.
+        ProofLog turns events from your API and background jobs into a
+        searchable history. Trace each change to a user or service and check the
+        record for edits.
       </p>
       <div className="journey-links">
         <button type="button" onClick={() => navigate("/docs#quickstart")}>
