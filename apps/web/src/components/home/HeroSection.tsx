@@ -7,8 +7,6 @@ import "./journey.css";
 const examples = [
   {
     name: "Change role",
-    question: "Who gave Sarah",
-    subject: "admin access?",
     title: "Team members",
     rows: [
       ["SC", "Sarah Chen", "Admin"],
@@ -21,8 +19,6 @@ const examples = [
   },
   {
     name: "Revoke key",
-    question: "Who revoked",
-    subject: "our CI key?",
     title: "API keys",
     rows: [
       ["CI", "CI pipeline", "Revoked"],
@@ -35,8 +31,6 @@ const examples = [
   },
   {
     name: "Export data",
-    question: "Who exported",
-    subject: "customer data?",
     title: "Data exports",
     rows: [
       ["CU", "Customers", "Exported"],
@@ -89,13 +83,13 @@ export function HeroSection() {
   const example = examples[index];
   return (
     <section className="journey" aria-labelledby="journey-head">
-      <span className="journey-tag">Verifiable audit logs for your app</span>
+      <span className="journey-tag">Node.js SDK · REST API</span>
       <h1 id="journey-head">
-        {example.question} <span>{example.subject}</span>
+        Give your app a <span>verifiable audit trail.</span>
       </h1>
       <p>
-        Send events from your backend to ProofLog. Your team can see who did
-        what, when it happened and whether the record has changed since.
+        ProofLog turns backend events into a searchable history of who did
+        what and when. Check for edits during an incident or before an audit.
       </p>
       <div className="journey-links">
         <button type="button" onClick={() => navigate("/docs#quickstart")}>
