@@ -44,7 +44,7 @@ export function Navbar({ className }: { className?: string }) {
         }
       }}
     >
-      <div className="mx-auto flex h-16 max-w-[1192px] items-center justify-between px-5">
+      <div className="mx-auto flex h-16 max-w-[1192px] items-center justify-between px-3 sm:px-5">
         <Link
           to="/"
           onClick={() => setOpen(false)}
@@ -53,7 +53,7 @@ export function Navbar({ className }: { className?: string }) {
           <img src="/svg/logo.svg" alt="" width={32} height={32} />
           {NAVBAR_CONTENT.logoText}
         </Link>
-        <div className="flex items-center gap-3 lg:order-last">
+        <div className="flex items-center gap-1 sm:gap-3 lg:order-last">
           <NavbarAuthControls />
           <button
             type="button"
