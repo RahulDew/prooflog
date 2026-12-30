@@ -10,6 +10,18 @@
 }
 
 @layer base {
+  /* Paint the canvas exposed by elastic scrolling outside the app. */
+  html,
+  body {
+    background-color: var(--background);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    html {
+      overscroll-behavior-y: none;
+    }
+  }
+
   :root {
     /* Light Mode Design System Tokens */
     --background: #fcfcfd;
