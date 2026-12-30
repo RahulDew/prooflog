@@ -57,7 +57,7 @@ function Journey({ event }: { event: string }) {
           id="db-route"
           d="M310 124 C358 119 358 59 290 59"
         />
-        <image href="/svg/audit-hardware.svg" width="600" height="280" />
+        <use href="/svg/audit-hardware.svg#hardware" />
         <path
           pathLength="100"
           id="log-route"
