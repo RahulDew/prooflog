@@ -40,7 +40,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
             colorMutedForeground: isDark ? "#a1a1aa" : "#52525b",
             colorInput: isDark ? "#161719" : "#ffffff",
             colorInputForeground: isDark ? "#f4f4f5" : "#18181b",
-            borderRadius: "4px",
+            borderRadius: "8px",
             fontFamily: "inherit",
           },
           elements: {
