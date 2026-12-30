@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev": "vite",
+    "build:connected": "tsc -b && node scripts/build-public.mjs --connected",
     "build:public": "tsc -b && node scripts/build-public.mjs",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",

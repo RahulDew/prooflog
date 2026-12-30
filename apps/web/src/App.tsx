@@ -1,4 +1,4 @@
-import { PUBLIC_ONLY } from "./constants/config.constants";
+import { CONNECTED, DASHBOARD_URL, PUBLIC_ONLY } from "./constants/config.constants";
 import { lazy, Suspense, useLayoutEffect } from "react";
 import { BrowserRouter, Link, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
@@ -38,6 +38,13 @@ function RoutePosition() {
   return null;
 }
 
+function AccountRedirect({ path }: { path: string }) {
+  useLayoutEffect(() => {
+    if (CONNECTED) window.location.replace(DASHBOARD_URL + path);
+  }, [path]);
+  return CONNECTED ? <PageLoader /> : <Navigate to="/docs#quickstart" replace />;
+}
+
 function App() {
   return (
     <HelmetProvider>
@@ -59,9 +66,9 @@ function App() {
                     {PUBLIC_ONLY ? (
                       <>
                         <Route path="/verification" element={<Navigate to="/docs#sdk-verify" replace />} />
-                        <Route path="/sign-in/*" element={<Navigate to="/docs#quickstart" replace />} />
-                        <Route path="/sign-up/*" element={<Navigate to="/docs#quickstart" replace />} />
-                        <Route path="/dashboard/*" element={<Navigate to="/docs#quickstart" replace />} />
+                        <Route path="/sign-in/*" element={<AccountRedirect path="/login" />} />
+                        <Route path="/sign-up/*" element={<AccountRedirect path="/sign-up" />} />
+                        <Route path="/dashboard/*" element={<AccountRedirect path="/" />} />
                       </>
                     ) : (
                       <>

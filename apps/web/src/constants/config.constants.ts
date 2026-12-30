@@ -5,7 +5,9 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_URL || "https://prooflog-api.rahul-9c0.workers.dev";
 
 export const DASHBOARD_URL =
-  PUBLIC_ONLY ? "/docs#quickstart" : import.meta.env.VITE_DASHBOARD_URL || "http://localhost:5174";
+  import.meta.env.VITE_DASHBOARD_URL || (PUBLIC_ONLY ? "" : "http://localhost:5174");
+
+export const CONNECTED = PUBLIC_ONLY && Boolean(DASHBOARD_URL);
 
 export const CLERK_PUBLISHABLE_KEY =
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY || "";

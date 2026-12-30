@@ -28,3 +28,18 @@ pnpm --filter @prooflog/api exec wrangler pages deploy ../web/dist --project-nam
 ```
 
 Repeat the checks on the live URL. Use Pages deployments to roll back to the previous successful production deployment if needed.
+
+## Connect the two Pages sites for development testing
+
+Use the same Clerk development instance for both apps. In Clerk's Domains settings, add `prooflog.pages.dev` as a satellite of the dashboard if required. The primary app handles login on `https://prooflog-dashboard.pages.dev/login`. Clerk may briefly redirect first-time visitors to check their session.
+
+Set `VITE_WEB_URL=https://prooflog.pages.dev` and the development publishable key in `apps/dashboard/.env.production`. The connected build reads only the publishable key from the dashboard config. Keep secret keys out of Vite. Deploy the dashboard first so it accepts redirects back to the site.
+
+```sh
+pnpm --filter @prooflog/dashboard build &&
+pnpm --filter @prooflog/api exec wrangler pages deploy ../dashboard/dist --project-name=prooflog-dashboard --branch=main &&
+pnpm --filter @prooflog/web run build:connected &&
+pnpm --filter @prooflog/web run deploy
+```
+
+Check Sign in in a private window. After signing in, revisit the landing page and confirm Dashboard opens the workspace. Sign out and revisit to check Sign in returns. Use `build:public` for the standalone site without authentication.

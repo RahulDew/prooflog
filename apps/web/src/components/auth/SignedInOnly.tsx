@@ -1,3 +1,4 @@
+import { PUBLIC_ONLY } from "../../constants/config.constants";
 import { Show } from "@clerk/react";
 import type { ReactNode } from "react";
 import { useClerkConfigured } from "./clerkConfig";
@@ -10,7 +11,7 @@ export function SignedInOnly({
   fallback?: ReactNode;
 }) {
   const configured = useClerkConfigured();
-  if (!configured) return fallback;
+  if (PUBLIC_ONLY || !configured) return fallback;
   return (
     <Show when="signed-in" fallback={fallback}>
       {children}

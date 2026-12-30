@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
-import { CLERK_PUBLISHABLE_KEY } from "../../constants/config.constants";
+import { CLERK_PUBLISHABLE_KEY, CONNECTED, DASHBOARD_URL, SITE_URL } from "../../constants/config.constants";
 import { useTheme } from "../../context/ThemeContext";
 import { ClerkConfigContext } from "./clerkConfig";
 
@@ -28,8 +28,15 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         publishableKey={CLERK_PUBLISHABLE_KEY}
         routerPush={(to) => navigate(to)}
         routerReplace={(to) => navigate(to, { replace: true })}
-        signInUrl="/sign-in"
-        signUpUrl="/sign-up"
+        {...(CONNECTED
+          ? {
+              isSatellite: true as const,
+              domain: new URL(SITE_URL).host,
+              satelliteAutoSync: true,
+              signInUrl: DASHBOARD_URL + "/login",
+              signUpUrl: DASHBOARD_URL + "/sign-up",
+            }
+          : { signInUrl: "/sign-in", signUpUrl: "/sign-up" })}
         signInFallbackRedirectUrl="/"
         signUpFallbackRedirectUrl="/"
         localization={{

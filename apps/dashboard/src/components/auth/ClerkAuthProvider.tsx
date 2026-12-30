@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
-import { CLERK_PUBLISHABLE_KEY } from "../../constants/config.constants";
+import { CLERK_PUBLISHABLE_KEY, WEB_URL } from "../../constants/config.constants";
 import { CLERK_THEME_COLORS } from "../../constants/theme.constants";
 import { useTheme } from "../../context/ThemeContext";
 import { ClerkConfigContext } from "./clerkConfig";
@@ -36,6 +36,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         publishableKey={CLERK_PUBLISHABLE_KEY}
         routerPush={(to) => navigate(to)}
         routerReplace={(to) => navigate(to, { replace: true })}
+        allowedRedirectOrigins={[new URL(WEB_URL).origin]}
         signInUrl="/login"
         signUpUrl="/sign-up"
         signInFallbackRedirectUrl="/"
