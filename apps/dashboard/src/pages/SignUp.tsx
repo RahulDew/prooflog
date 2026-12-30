@@ -12,7 +12,7 @@ export default function SignUp() {
   }
 
   return (
-    <div className="min-h-screen py-16 px-4 flex flex-col items-center justify-center bg-[#fbfbfb] dark:bg-[#050505]">
+    <div className="min-h-screen py-16 px-4 flex flex-col items-center justify-center dashboard-surface">
       <SEO
         title="Sign Up | ProofLog Dashboard"
         description="Create your ProofLog account to manage organizations, API keys, and tamper-evident audit logs."

@@ -119,7 +119,7 @@ export function DashboardApiKeysTab() {
         className={cn(
           "p-5 border rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -157,7 +157,7 @@ export function DashboardApiKeysTab() {
         className={cn(
           "border rounded-none overflow-hidden",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800"
+            ? "bg-card border-slate-700"
             : "bg-white border-zinc-200 shadow-sm",
         )}
       >
@@ -168,7 +168,7 @@ export function DashboardApiKeysTab() {
                 className={cn(
                   "border-b uppercase tracking-wider text-[11px] font-bold",
                   isDark
-                    ? "bg-zinc-950/80 border-zinc-800 text-zinc-400"
+                    ? "bg-slate-900/80 border-slate-700 text-zinc-400"
                     : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
                 )}
               >
@@ -291,7 +291,7 @@ export function DashboardApiKeysTab() {
             className={cn(
               "relative w-full max-w-lg p-6 border shadow-2xl z-10 rounded-none transition-all",
               isDark
-                ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+                ? "bg-card border-slate-700 text-zinc-100"
                 : "bg-white border-zinc-200 text-zinc-900",
             )}
           >
@@ -326,7 +326,7 @@ export function DashboardApiKeysTab() {
                     className={cn(
                       "w-full h-9 px-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500",
                       isDark
-                        ? "bg-zinc-950 border-zinc-800 text-white"
+                        ? "bg-slate-900 border-slate-700 text-white"
                         : "bg-zinc-50 border-zinc-300 text-zinc-900",
                     )}
                   />
@@ -346,7 +346,7 @@ export function DashboardApiKeysTab() {
                           "py-2 text-xs font-mono font-bold uppercase border rounded-none transition-colors",
                           newKeyEnv === env
                             ? "bg-orange-500/10 border-orange-500 text-orange-400"
-                            : "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white",
+                            : "bg-zinc-900 border-slate-700 text-zinc-400 hover:text-white",
                         )}
                       >
                         {env === "PRODUCTION" ? "pl_live_ (Production)" : "pl_test_ (Test/CI)"}
@@ -427,7 +427,7 @@ export function DashboardApiKeysTab() {
                       type="text"
                       readOnly
                       value={revealedSecret}
-                      className="w-full h-10 px-3 text-xs font-mono bg-zinc-950 border border-zinc-800 text-orange-400 font-bold select-all rounded-none"
+                      className="w-full h-10 px-3 text-xs font-mono bg-slate-900 border border-slate-700 text-orange-400 font-bold select-all rounded-none"
                     />
                     <Button
                       type="button"

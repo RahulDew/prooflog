@@ -5,7 +5,9 @@
 @layer base {
   :root {
     /* Light Mode Design System Tokens */
-    --background: #ffffff;
+    --background: #fafbfd;
+    --grid-color: #667ea00a;
+    --wash: #3b82f609;
     --foreground: #09090b;
 
     --card: #ffffff;
@@ -15,7 +17,7 @@
     --primary-foreground: #ffffff;
 
     --secondary: #f4f4f5;
-    --secondary-foreground: #18181b;
+    --secondary-foreground: #252f40;
 
     --accent: #f97316; /* Cyber Orange Accent */
     --accent-foreground: #ffffff;
@@ -29,26 +31,28 @@
 
   .dark {
     /* Dark Mode Design System Tokens */
-    --background: #050505;
-    --foreground: #fafafa;
+    --background: #141b26;
+    --grid-color: #b6c9ed09;
+    --wash: #5980c112;
+    --foreground: #e9eef7;
 
-    --card: #0a0a0c;
-    --card-foreground: #fafafa;
+    --card: #1d2634;
+    --card-foreground: #e9eef7;
 
     --primary: #f97316; /* Cyber Orange in Dark Mode */
     --primary-foreground: #ffffff;
 
-    --secondary: #18181b;
-    --secondary-foreground: #fafafa;
+    --secondary: #252f40;
+    --secondary-foreground: #e9eef7;
 
     --accent: #3b82f6; /* Electric Blue Accent */
     --accent-foreground: #ffffff;
 
-    --muted: #18181b;
+    --muted: #252f40;
     --muted-foreground: #a1a1aa;
 
-    --border: #27272a;
-    --input: #27272a;
+    --border: #354154;
+    --input: #354154;
   }
 
   *,
@@ -57,5 +61,18 @@
     transition-property: color, background-color, border-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
     transition-duration: 200ms !important;
+  }
+}
+
+@layer components {
+  .dashboard-surface {
+    background-color: var(--background);
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+      radial-gradient(ellipse at 70% 0%, var(--wash), transparent 65%);
+    background-size: 40px 40px, 40px 40px, 100% 100%;
+    background-position: center top;
+    background-attachment: fixed;
   }
 }

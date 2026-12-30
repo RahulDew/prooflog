@@ -52,7 +52,7 @@ export default function Dashboard() {
     <div
       className={cn(
         "min-h-screen pt-6 pb-16 transition-colors",
-        isDark ? "bg-[#050505] text-zinc-100" : "bg-[#fbfbfb] text-zinc-900",
+        "dashboard-surface text-zinc-900 dark:text-slate-100",
       )}
     >
       <SEO
@@ -66,7 +66,7 @@ export default function Dashboard() {
           className={cn(
             "p-5 border rounded-none flex flex-col md:flex-row md:items-center justify-between gap-4",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800"
+              ? "bg-card border-slate-700"
               : "bg-white border-zinc-200 shadow-sm",
           )}
         >
@@ -98,7 +98,7 @@ export default function Dashboard() {
               className={cn(
                 "h-9 px-3 text-xs font-mono rounded-none border flex items-center gap-1.5 transition-colors",
                 isDark
-                  ? "bg-zinc-900 border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                  ? "bg-zinc-900 border-slate-700 text-zinc-300 hover:border-zinc-700"
                   : "bg-zinc-100 border-zinc-300 text-zinc-700 hover:border-zinc-400",
               )}
             >
@@ -113,7 +113,7 @@ export default function Dashboard() {
               className={cn(
                 "h-9 w-9 rounded-none border flex items-center justify-center transition-colors",
                 isDark
-                  ? "bg-zinc-900 border-zinc-800 text-orange-500 hover:border-zinc-700"
+                  ? "bg-zinc-900 border-slate-700 text-orange-500 hover:border-zinc-700"
                   : "bg-zinc-100 border-zinc-300 text-blue-600 hover:border-zinc-400",
               )}
             >
@@ -128,7 +128,7 @@ export default function Dashboard() {
                 isLiveTailActive
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-bold"
                   : isDark
-                    ? "bg-zinc-900 border-zinc-800 text-zinc-400"
+                    ? "bg-zinc-900 border-slate-700 text-zinc-400"
                     : "bg-zinc-100 border-zinc-300 text-zinc-600",
               )}
             >
@@ -160,7 +160,7 @@ export default function Dashboard() {
             <div
               className={cn(
                 "flex items-center gap-2 pl-3 border-l",
-                isDark ? "border-zinc-800" : "border-zinc-300",
+                isDark ? "border-slate-700" : "border-zinc-300",
               )}
             >
               <OrganizationSwitcher
@@ -195,7 +195,7 @@ export default function Dashboard() {
         <div
           className={cn(
             "border-b flex items-center gap-1 overflow-x-auto",
-            isDark ? "border-zinc-800" : "border-zinc-200",
+            isDark ? "border-slate-700" : "border-zinc-200",
           )}
         >
           {TABS.map((tab) => {

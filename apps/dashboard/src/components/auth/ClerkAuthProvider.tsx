@@ -44,7 +44,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
           },
           elements: {
             card: isDark
-              ? "bg-[#0a0a0c] border border-zinc-800 shadow-none"
+              ? "bg-card border border-slate-700 shadow-none"
               : "bg-white border border-zinc-300 shadow-sm",
           },
         }}
