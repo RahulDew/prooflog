@@ -31,7 +31,7 @@ function App() {
       <ThemeProvider>
           <BrowserRouter>
             <ClerkAuthProvider>
-              <div className="min-h-screen font-sans selection:bg-orange-500 selection:text-white overflow-x-clip">
+              <div className="min-h-screen font-sans selection:bg-orange-700 selection:text-white overflow-x-clip">
                 <Navbar />
                 <Suspense fallback={<PageLoader />}>
                   <Routes>

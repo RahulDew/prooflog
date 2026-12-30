@@ -24,12 +24,13 @@ export function PackageManagerInstall() {
           return (
             <button
               key={mgr}
+              aria-pressed={isActive}
               type="button"
               onClick={() => setActiveManager(mgr)}
               className={cn(
                 "text-xs font-mono px-3 sm:px-3.5 py-1.5 rounded-lg border transition-colors duration-300 cursor-pointer",
                 isActive
-                  ? "border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold shadow-sm"
+                  ? "border-orange-500 bg-orange-500/10 text-orange-800 dark:text-orange-400 font-bold shadow-sm"
                   : "border-zinc-300 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-700 bg-zinc-50/50 dark:bg-zinc-900/50",
               )}
             >
@@ -42,7 +43,7 @@ export function PackageManagerInstall() {
       {/* Sleek Terminal Command Bar */}
       <div className="card-surface px-4 py-3 flex flex-wrap gap-2 items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="text-orange-500 font-bold font-mono text-sm">
+          <span className="text-orange-800 dark:text-orange-400 font-bold font-mono text-sm">
             &gt;_
           </span>
           <span className="font-mono text-xs sm:text-sm font-medium">
