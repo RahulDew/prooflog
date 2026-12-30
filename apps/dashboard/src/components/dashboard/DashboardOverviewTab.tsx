@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { CopyButton } from "../ui/CopyButton";
 import {
   Activity,
   KeyRound,
   Database,
   ShieldCheck,
-  Copy,
-  Check,
   ArrowUpRight,
   Zap,
   Lock,
@@ -31,8 +29,6 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
     runVerification,
   } = useDashboard();
 
-  const [copiedHash, setCopiedHash] = useState(false);
-
   const activeKeysCount = apiKeys.filter((k) => k.status === "ACTIVE").length;
   const liveKeysCount = apiKeys.filter(
     (k) => k.status === "ACTIVE" && k.environment === "PRODUCTION",
@@ -40,12 +36,6 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
   const testKeysCount = apiKeys.filter(
     (k) => k.status === "ACTIVE" && k.environment === "TEST",
   ).length;
-
-  function handleCopyHash() {
-    navigator.clipboard.writeText(verificationResult.tipHash);
-    setCopiedHash(true);
-    setTimeout(() => setCopiedHash(false), 2000);
-  }
 
   const maxVelocity = Math.max(...eventVelocity, 500);
 
@@ -104,18 +94,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <span className="text-sm font-mono font-bold text-blue-400 truncate">
               {verificationResult.tipHash.substring(0, 16)}...
             </span>
-            <button
-              onClick={handleCopyHash}
-              className={cn(
-                "p-1 text-xs border rounded-lg transition-colors",
-                isDark
-                  ? "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300"
-                  : "bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-700",
-              )}
-              title="Copy Tip Hash"
-            >
-              {copiedHash ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-            </button>
+            <CopyButton key={verificationResult.tipHash} text={verificationResult.tipHash} description="Copy tip hash" />
           </div>
           <div className="mt-1 text-[11px] text-zinc-500 font-mono">
             Sequence: #1,420,890 (SHA-384)

@@ -1,9 +1,8 @@
+import { CopyButton } from "../ui/CopyButton";
 import { useState } from "react";
 import {
   Search,
   CheckCircle2,
-  Copy,
-  Check,
   X,
   Terminal,
   Code2,
@@ -21,14 +20,6 @@ export function DashboardLedgerTab() {
   const [searchQuery, setSearchQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [activeDrawerTab, setActiveDrawerTab] = useState<"json" | "crypto" | "curl">("json");
-  const [copiedField, setCopiedField] = useState<string | null>(null);
-
-  function copyToClipboard(text: string, fieldKey: string) {
-    navigator.clipboard.writeText(text);
-    setCopiedField(fieldKey);
-    setTimeout(() => setCopiedField(null), 2000);
-  }
-
   // Filter logs by query & category
   const filteredLogs = auditLogs.filter((log) => {
     const matchesSearch =
@@ -102,6 +93,24 @@ export function DashboardLedgerTab() {
     2,
   )}'`;
   }
+
+  const jsonPayload = activeLog
+    ? JSON.stringify(
+        {
+          sequence: activeLog.sequence,
+          action: activeLog.action,
+          actor: activeLog.actor,
+          target: activeLog.target,
+          metadata: activeLog.metadata,
+          hash: activeLog.hash,
+          previousHash: activeLog.previousHash,
+          apiKeyId: activeLog.apiKeyId,
+          idempotencyKey: activeLog.idempotencyKey,
+        },
+        null,
+        2,
+      )
+    : "";
 
   return (
     <div className="space-y-4">
@@ -320,40 +329,7 @@ export function DashboardLedgerTab() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono text-zinc-400">Raw JSON Payload</span>
-                  <button
-                    onClick={() =>
-                      copyToClipboard(
-                        JSON.stringify(
-                          {
-                            action: activeLog.action,
-                            actor: activeLog.actor,
-                            target: activeLog.target,
-                            metadata: activeLog.metadata,
-                            hash: activeLog.hash,
-                            previousHash: activeLog.previousHash,
-                            apiKeyId: activeLog.apiKeyId,
-                            idempotencyKey: activeLog.idempotencyKey,
-                          },
-                          null,
-                          2,
-                        ),
-                        "json_payload",
-                      )
-                    }
-                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-lg"
-                  >
-                    {copiedField === "json_payload" ? (
-                      <>
-                        <Check size={12} className="text-emerald-500" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={12} />
-                        <span>Copy JSON</span>
-                      </>
-                    )}
-                  </button>
+                  <CopyButton key={activeLog.sequence} text={jsonPayload} label="Copy JSON" />
                 </div>
 
                 <pre
@@ -364,19 +340,7 @@ export function DashboardLedgerTab() {
                       : "bg-zinc-50 border-zinc-200 text-blue-700",
                   )}
                 >
-                  {JSON.stringify(
-                    {
-                      sequence: activeLog.sequence,
-                      action: activeLog.action,
-                      actor: activeLog.actor,
-                      target: activeLog.target,
-                      metadata: activeLog.metadata,
-                      apiKeyId: activeLog.apiKeyId,
-                      idempotencyKey: activeLog.idempotencyKey,
-                    },
-                    null,
-                    2,
-                  )}
+                  {jsonPayload}
                 </pre>
               </div>
             )}
@@ -411,22 +375,7 @@ export function DashboardLedgerTab() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono text-zinc-400">Terminal Command</span>
-                  <button
-                    onClick={() => copyToClipboard(getCurlCode(activeLog), "curl_code")}
-                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-lg"
-                  >
-                    {copiedField === "curl_code" ? (
-                      <>
-                        <Check size={12} className="text-emerald-500" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={12} />
-                        <span>Copy cURL</span>
-                      </>
-                    )}
-                  </button>
+                  <CopyButton key={activeLog.sequence} text={getCurlCode(activeLog)} label="Copy cURL" />
                 </div>
 
                 <pre
