@@ -1,6 +1,6 @@
 import "./dashboard.css";
-import { OrganizationSwitcher, UserButton } from "@clerk/react";
-import { useEffect, useRef } from "react";
+import { OrganizationSwitcher, UserButton, useUser } from "@clerk/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   PanelsTopLeft,
@@ -8,10 +8,13 @@ import {
   KeyRound,
   Settings2,
   BookOpen,
+  BookMarked,
   Menu,
   X,
   ChevronRight,
-  SunMoon,
+  Sun,
+  Moon,
+  ArrowUpRight,
   CloudOff,
   RefreshCw,
 } from "lucide-react";
@@ -24,6 +27,12 @@ import { DashboardLedgerTab } from "../components/dashboard/DashboardLedgerTab";
 import { DashboardApiKeysTab } from "../components/dashboard/DashboardApiKeysTab";
 import { DashboardSettingsTab } from "../components/dashboard/DashboardSettingsTab";
 
+const desktop = window.matchMedia("(min-width: 901px)");
+function subscribeLayout(update: () => void) {
+  desktop.addEventListener("change", update);
+  return () => desktop.removeEventListener("change", update);
+}
+
 const tabs = [
   { id: "overview", name: "Overview", icon: PanelsTopLeft },
   { id: "logs", name: "Audit logs", icon: Logs },
@@ -32,18 +41,40 @@ const tabs = [
 ];
 export default function Dashboard() {
   const { name, org, failed, retryWorkspace, setLive } = useDashboard();
-  const { toggleTheme } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
+  const { user } = useUser();
+  const wide = useSyncExternalStore(subscribeLayout, () => desktop.matches);
   const [params, setParams] = useSearchParams();
   const active = tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
   const drawer = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (active.id !== "logs") setLive(false);
   }, [active.id, setLive]);
+  useEffect(() => {
+    if (wide) drawer.current?.close();
+  }, [wide]);
   function go(tab: string) {
     drawer.current?.close();
     setParams(tab === "overview" ? {} : { tab });
     window.scrollTo(0, 0);
   }
+  const switcher = (
+    <div className="pl-switch">
+      <OrganizationSwitcher
+        hidePersonal={false}
+        afterSelectOrganizationUrl="/"
+        afterSelectPersonalUrl="/"
+        afterCreateOrganizationUrl="/"
+        appearance={{
+          elements: {
+            organizationSwitcherTrigger: "!text-inherit",
+            organizationPreviewMainIdentifier: "!text-inherit",
+            organizationSwitcherTriggerIcon: "!text-inherit",
+          },
+        }}
+      />
+    </div>
+  );
   const nav = (
     <nav aria-label="Workspace">
       {tabs.map(({ id, name, icon: Icon }) => (
@@ -60,6 +91,15 @@ export default function Dashboard() {
         <BookOpen />
         Documentation
       </a>
+      <a
+        href="https://github.com/RahulDew/prooflog"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <BookMarked />
+        Repository
+        <ArrowUpRight className="ml-auto" />
+      </a>
     </nav>
   );
   const brand = (
@@ -72,7 +112,19 @@ export default function Dashboard() {
       <SEO title={active.name + " · ProofLog"} />
       <aside>
         {brand}
+        {wide && switcher}
         {nav}
+        {wide && (
+          <div className="pl-profile">
+            <UserButton />
+            <div>
+              <strong>
+                {user?.fullName || user?.username || "My account"}
+              </strong>
+              <small>{user?.primaryEmailAddress?.emailAddress}</small>
+            </div>
+          </div>
+        )}
       </aside>
       <dialog className="pl-drawer" ref={drawer}>
         <div className="pl-row">
@@ -95,33 +147,20 @@ export default function Dashboard() {
           >
             <Menu />
           </button>
-          <div className="pl-switch">
-            <OrganizationSwitcher
-              hidePersonal={false}
-              afterSelectOrganizationUrl="/"
-              afterSelectPersonalUrl="/"
-              afterCreateOrganizationUrl="/"
-              appearance={{
-                elements: {
-                  organizationSwitcherTrigger: "!text-inherit",
-                  organizationPreviewMainIdentifier: "!text-inherit",
-                  organizationSwitcherTriggerIcon: "!text-inherit",
-                },
-              }}
-            />
-          </div>
+          {!wide && switcher}
           <span className="pl-crumb">
+            <span>{name || "Workspace"}</span>
             <ChevronRight />
-            {active.name}
+            <strong>{active.name}</strong>
           </span>
           <button
             className="ml-auto"
             aria-label="Toggle theme"
             onClick={toggleTheme}
           >
-            <SunMoon />
+            {isDark ? <Sun /> : <Moon />}
           </button>
-          <UserButton />
+          {!wide && <UserButton />}
         </header>
         <article>
           <h1>{active.name}</h1>

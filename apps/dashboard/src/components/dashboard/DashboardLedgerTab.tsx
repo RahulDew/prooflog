@@ -8,6 +8,10 @@ import type { ApiLogEntry } from "../../lib/api";
 function shellQuote(value: string) {
   return "'" + value.replaceAll("'", "'\\''") + "'";
 }
+function eventTime(entry: ApiLogEntry) {
+  return new Date(entry.createdAt).toISOString().slice(0, 19).replace("T", " ");
+}
+
 function EventDetails({ entry }: { entry: ApiLogEntry }) {
   const [mode, setMode] = useState("Event");
   const { action, actor, target, metadata } = entry;
@@ -18,6 +22,15 @@ function EventDetails({ entry }: { entry: ApiLogEntry }) {
   const text = mode === "cURL" ? command : JSON.stringify(entry, null, 2);
   return (
     <>
+      <h2>{action}</h2>
+      <dl className="pl-summary">
+        <dt>Actor</dt>
+        <dd>{String(actor.email || actor.id)}</dd>
+        <dt>Target</dt>
+        <dd>{String(target?.id ?? "—")}</dd>
+        <dt>Time</dt>
+        <dd>{eventTime(entry)} UTC</dd>
+      </dl>
       <div className="pl-actions">
         {["Event", "Hashes", "cURL"].map((t) => (
           <button key={t} aria-pressed={mode === t} onClick={() => setMode(t)}>
@@ -198,7 +211,7 @@ export function DashboardLedgerTab({
                     <code>#{e.sequence}</code>
                   </td>
                   <td>
-                    <button>{e.action}</button>
+                    <button aria-haspopup="dialog">{e.action}</button>
                     {problem === e.sequence && (
                       <small className="pl-danger">Mismatch</small>
                     )}
@@ -206,11 +219,7 @@ export function DashboardLedgerTab({
                   <td>{String(e.actor.email || e.actor.id)}</td>
                   <td>{String(e.target?.id ?? "—")}</td>
                   <td>
-                    {new Date(e.createdAt)
-                      .toISOString()
-                      .slice(0, 19)
-                      .replace("T", " ")}{" "}
-                    <ChevronRight />
+                    {eventTime(e)} <ChevronRight />
                   </td>
                 </tr>
               ))}
@@ -221,12 +230,20 @@ export function DashboardLedgerTab({
         <p>No matching events. Try a different search or filter.</p>
       )}
       <dialog
+        className="pl-event"
         aria-label="Event details"
+        onClick={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.clientX < event.currentTarget.getBoundingClientRect().left
+          )
+            event.currentTarget.close();
+        }}
         ref={dialog}
         onClose={() => select(null)}
       >
         <div className="pl-row">
-          <h2>Entry #{selected?.sequence}</h2>
+          <small>Entry #{selected?.sequence}</small>
           <button
             aria-label="Close event"
             onClick={() => dialog.current?.close()}
