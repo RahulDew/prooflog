@@ -6,7 +6,6 @@
   :root {
     /* Light Mode Design System Tokens */
     --background: #fafbfd;
-    --grid-color: #667ea00a;
     --wash: #3b82f609;
     --foreground: #09090b;
 
@@ -32,7 +31,6 @@
   .dark {
     /* Dark Mode Design System Tokens */
     --background: #141b26;
-    --grid-color: #b6c9ed09;
     --wash: #5980c112;
     --foreground: #e9eef7;
 
@@ -67,12 +65,7 @@
 @layer components {
   .dashboard-surface {
     background-color: var(--background);
-    background-image:
-      linear-gradient(var(--grid-color) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
-      radial-gradient(ellipse at 70% 0%, var(--wash), transparent 65%);
-    background-size: 40px 40px, 40px 40px, 100% 100%;
-    background-position: center top;
+    background-image: radial-gradient(ellipse at 70% 0%, var(--wash), transparent 65%);
     background-attachment: fixed;
   }
 }
