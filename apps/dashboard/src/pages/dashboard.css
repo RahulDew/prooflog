@@ -1,0 +1,459 @@
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.console {
+  --rail: #f8f9fb;
+  --blue: #205cd1;
+  --sub: #60636d;
+  --green: #087254;
+  --red: #b42318;
+  background: var(--background);
+  color: var(--foreground);
+  font:
+    14px/1.5 Outfit,
+    system-ui;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.dark .console {
+  --background: #191a1d;
+  --card: #202125;
+  --border: #34353b;
+  --rail: #141518;
+  --blue: #88b2ff;
+  --sub: #adafb9;
+  --green: #79d8ae;
+  --red: #ff9c95;
+}
+.console
+  :is(button, a, .pl-row, .pl-actions, .pl-crumb, header, .pl-brand, dd) {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.console :is(button, a, input, select):where(:not(.cl-rootBox *)) {
+  padding: 7px 11px;
+  border-radius: 7px;
+  min-height: 34px;
+}
+.console :is(button, a):hover,
+.console button:is([aria-pressed="true"], [aria-current="page"]) {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.console :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.console button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.console svg:where(:not(.cl-rootBox *)) {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.console :is(small, p, dt, nav, .pl-crumb) {
+  color: var(--sub);
+}
+.console small {
+  font-size: 13px;
+}
+.console p {
+  margin-top: 5px;
+}
+.console aside,
+.console .pl-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 232px;
+  background: var(--rail);
+  border: 0;
+  border-right: 1px solid var(--border);
+  padding: 0 14px 16px;
+  overflow: auto;
+  height: 100dvh;
+  margin: 0;
+  max-height: none;
+  border-radius: 0;
+}
+.pl-brand {
+  height: 65px;
+  font-weight: 650;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  padding-left: 10px;
+}
+.pl-brand span {
+  font: 700 15px monospace;
+  letter-spacing: 0;
+  border: 1px solid;
+  color: var(--blue);
+  padding: 4px;
+  border-radius: 5px;
+}
+.console nav {
+  margin-top: 26px;
+}
+.console nav :is(button, a) {
+  width: 100%;
+  margin: 2px 0;
+  gap: 11px;
+  padding: 10px 11px;
+}
+.console nav a {
+  margin-top: 26px;
+}
+.console nav [aria-current] svg,
+.console .pl-link,
+.console td button {
+  color: var(--blue);
+}
+.console main {
+  margin-left: 232px;
+}
+.console header {
+  height: 61px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.pl-switch {
+  min-width: 0;
+  max-width: 55%;
+  color: var(--foreground);
+}
+.pl-switch :is(div, button) {
+  max-width: 100%;
+}
+.pl-switch .cl-organizationPreviewMainIdentifier {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.console article {
+  width: min(1100px, 91%);
+  margin: 0 auto;
+  padding: 36px 0 64px;
+}
+.console h1 {
+  font-size: 30px;
+  font-weight: 570;
+  letter-spacing: -1px;
+  margin-bottom: 20px;
+}
+.console h2 {
+  font-size: 19px;
+  font-weight: 550;
+  letter-spacing: -0.35px;
+}
+.console .pl-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.console
+  :is(
+    .pl-panel,
+    dialog:not(.pl-drawer),
+    select,
+    input,
+    .pl-outline,
+    .pl-empty
+  ) {
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.console .pl-panel,
+.pl-empty {
+  border-radius: 11px;
+  margin: 24px 0 36px;
+  padding: 22px 24px;
+}
+.pl-panel .pl-row + .pl-row {
+  border-top: 1px solid var(--border);
+  margin-top: 15px;
+  padding-top: 15px;
+}
+.pl-check {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.pl-check > svg,
+.pl-empty > svg {
+  width: 25px;
+  height: 25px;
+}
+.pl-check > div {
+  flex: 1;
+}
+.console :is(.pl-check, .pl-key) h2 {
+  font-size: 16px;
+}
+.console button.pl-primary,
+.console button.pl-primary:hover {
+  background: #c94807;
+  color: white;
+  padding: 9px 15px;
+  font-weight: 500;
+  justify-content: center;
+}
+.console button.pl-primary:hover {
+  background: #b73d00;
+}
+.pl-link {
+  font-size: 14px;
+}
+.pl-table {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin: 15px 0;
+  overflow: hidden;
+}
+.pl-table table {
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+}
+.pl-table :is(th, td) {
+  padding: 8px 16px;
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+}
+.pl-table th {
+  font-weight: 450;
+  font-size: 13px;
+  background: var(--card);
+  height: 39px;
+  color: var(--sub);
+}
+.pl-table th:first-child {
+  width: 11%;
+}
+.pl-table th:last-child {
+  width: 22%;
+}
+.pl-table :is(td, th):last-child {
+  text-align: right;
+  color: var(--sub);
+  font-size: 13px;
+}
+.pl-table td:last-child svg {
+  display: inline;
+  vertical-align: middle;
+  margin-left: 6px;
+  width: 14px;
+}
+.pl-table tbody tr {
+  cursor: pointer;
+}
+.pl-table tbody tr:hover {
+  background: var(--card);
+}
+.pl-table tr:last-child td {
+  border-bottom: 0;
+}
+.console code,
+.console td button,
+.console pre {
+  font: 13px/1.6 monospace;
+}
+.console td button {
+  padding: 4px 0;
+  text-align: left;
+  max-width: 100%;
+}
+.console td button:hover {
+  text-decoration: underline;
+  color: var(--blue);
+  background: none;
+}
+.pl-actions,
+.console dd {
+  flex-wrap: wrap;
+}
+.console .pl-actions {
+  margin: 14px 0;
+}
+.console input[type="search"] {
+  min-width: 0;
+  flex: 1;
+}
+.console select {
+  font-size: 13px;
+}
+.console dialog {
+  color: var(--foreground);
+  padding: 26px;
+  width: min(540px, 94vw);
+  border-radius: 14px;
+}
+.console dialog::backdrop {
+  background: #0008;
+}
+.console dialog .pl-row {
+  margin: 10px 0;
+}
+.console pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  background: var(--rail);
+  border-radius: 8px;
+  margin: 12px 0;
+  max-height: 48vh;
+  overflow: auto;
+}
+.console form,
+.console fieldset {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.console label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.console label input:not([type="checkbox"]) {
+  width: 100%;
+}
+.console input[type="checkbox"] {
+  min-height: 16px;
+  width: 16px;
+  height: 16px;
+}
+.pl-empty {
+  max-width: 540px;
+  margin: 10vh auto;
+  text-align: center;
+  padding: 35px;
+}
+.pl-empty > svg {
+  margin: 0 auto 14px;
+  color: var(--sub);
+}
+.pl-empty button {
+  margin: 22px auto 0;
+}
+.pl-danger {
+  color: var(--red) !important;
+}
+.pl-success {
+  color: var(--green);
+}
+.console .pl-menu {
+  display: none;
+}
+@media (max-width: 1120px) {
+  .pl-table :is(td, th):nth-child(4) {
+    display: none;
+  }
+  .pl-table th:last-child {
+    width: 28%;
+  }
+  .pl-table :is(td, th) {
+    padding: 8px 11px;
+  }
+}
+@media (max-width: 900px) {
+  .console aside,
+  .console .pl-crumb {
+    display: none;
+  }
+  .console .pl-menu {
+    display: flex;
+  }
+  .console main {
+    margin: 0;
+  }
+  .console header {
+    padding: 0 12px;
+    gap: 4px;
+  }
+  .console article {
+    padding-top: 24px;
+  }
+  .console h1 {
+    font-size: 26px;
+  }
+  .console button:where(:not(.cl-rootBox *)),
+  .console nav a {
+    min-height: 42px;
+  }
+}
+@media (max-width: 680px) {
+  .console .pl-panel {
+    padding: 16px;
+    margin: 16px 0 26px;
+  }
+  .pl-check {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .pl-check .pl-primary {
+    width: 100%;
+  }
+  .console h2 {
+    font-size: 17px;
+  }
+  .pl-table thead,
+  .pl-table tbody tr td:is(:first-child, :nth-child(4)),
+  .pl-table td:last-child svg {
+    display: none;
+  }
+  .pl-table :is(table, tbody) {
+    display: block;
+  }
+  .pl-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 100px;
+    gap: 2px 8px;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pl-table tr:last-child {
+    border: 0;
+  }
+  .pl-table tbody tr td {
+    display: block;
+    padding: 0;
+    height: auto;
+    border: 0;
+  }
+  .pl-table td:nth-child(3) {
+    grid-column: 1;
+    grid-row: 2;
+    color: var(--sub);
+    font-size: 13px;
+  }
+  .pl-table td:last-child {
+    grid-row: 1/3;
+    grid-column: 2;
+    padding-top: 4px;
+    font-size: 12px;
+  }
+  .console td button {
+    font-size: 12px;
+    min-height: 0;
+  }
+  .console input[type="search"] {
+    flex-basis: 100%;
+  }
+  .console .pl-actions {
+    gap: 6px;
+  }
+  .pl-empty {
+    margin: 32px auto;
+    padding: 22px;
+  }
+  .console dialog {
+    padding: 16px;
+  }
+}

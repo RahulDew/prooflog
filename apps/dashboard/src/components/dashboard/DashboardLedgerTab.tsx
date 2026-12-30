@@ -1,398 +1,241 @@
+import { useState, useRef } from "react";
+import { ArrowRight, ChevronRight, X, RefreshCw, Radio } from "lucide-react";
 import { CopyButton } from "../ui/CopyButton";
-import { useState } from "react";
-import {
-  Search,
-  CheckCircle2,
-  X,
-  Terminal,
-  Code2,
-  ShieldCheck,
-  Filter,
-} from "lucide-react";
-import { useDashboard, type AuditEventPayload } from "../../context/DashboardContext";
-import { useTheme } from "../../context/ThemeContext";
-import { cn } from "../../lib/utils";
+import { useDashboard } from "../../context/DashboardContext";
+import { API_BASE_URL, WEB_URL } from "../../constants/config.constants";
+import type { ApiLogEntry } from "../../lib/api";
 
-export function DashboardLedgerTab() {
-  const { isDark } = useTheme();
-  const { auditLogs, selectedLog, setSelectedLog } = useDashboard();
-
-  const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [activeDrawerTab, setActiveDrawerTab] = useState<"json" | "crypto" | "curl">("json");
-  // Filter logs by query & category
-  const filteredLogs = auditLogs.filter((log) => {
-    const matchesSearch =
-      searchQuery.trim() === "" ||
-      log.action.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      log.actor.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (log.actor.email && log.actor.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      log.sequence.toString().includes(searchQuery.trim()) ||
-      log.apiKeyId.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (!matchesSearch) {
-      return false;
-    }
-
-    if (categoryFilter === "auth") {
-      return log.action.startsWith("auth.") || log.action.startsWith("user.");
-    }
-    if (categoryFilter === "billing") {
-      return log.action.startsWith("billing.");
-    }
-    if (categoryFilter === "security") {
-      return (
-        log.action.startsWith("api_key.") ||
-        log.action.startsWith("secret.") ||
-        log.action.startsWith("policy.")
-      );
-    }
-    return true;
-  });
-
-  const activeLog = selectedLog ?? auditLogs[0] ?? null;
-
-  function renderActionTag(action: string) {
-    const isSecurityOrAdmin =
-      action.startsWith("api_key.") ||
-      action.startsWith("billing.") ||
-      action.startsWith("secret.") ||
-      action.startsWith("org.");
-
-    return (
-      <span
-        className={cn(
-          "inline-flex items-center px-2.5 py-0.5 text-xs font-mono font-medium rounded-lg border",
-          isSecurityOrAdmin
-            ? isDark
-              ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
-              : "bg-orange-50 text-orange-700 border-orange-200"
-            : isDark
-              ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
-              : "bg-blue-50 text-blue-700 border-blue-200",
-        )}
-      >
-        {action}
-      </span>
-    );
-  }
-
-  function getCurlCode(log: AuditEventPayload): string {
-    return `curl -X POST https://api.prooflog.dev/v1/ingest \\
-  -H "Authorization: Bearer pl_live_secret_key" \\
-  -H "Content-Type: application/json" \\
-  -d '${JSON.stringify(
-    {
-      action: log.action,
-      actor: log.actor,
-      target: log.target,
-      metadata: log.metadata,
-      idempotencyKey: log.idempotencyKey,
-    },
-    null,
-    2,
-  )}'`;
-  }
-
-  const jsonPayload = activeLog
-    ? JSON.stringify(
-        {
-          sequence: activeLog.sequence,
-          action: activeLog.action,
-          actor: activeLog.actor,
-          target: activeLog.target,
-          metadata: activeLog.metadata,
-          hash: activeLog.hash,
-          previousHash: activeLog.previousHash,
-          apiKeyId: activeLog.apiKeyId,
-          idempotencyKey: activeLog.idempotencyKey,
-        },
-        null,
-        2,
-      )
-    : "";
-
+function shellQuote(value: string) {
+  return "'" + value.replaceAll("'", "'\\''") + "'";
+}
+function EventDetails({ entry }: { entry: ApiLogEntry }) {
+  const [mode, setMode] = useState("Event");
+  const { action, actor, target, metadata } = entry;
+  const command = `curl ${shellQuote(API_BASE_URL + "/v1/ingest")} \\
+  -H "Authorization: Bearer $PROOFLOG_API_KEY" \\
+  -H 'Content-Type: application/json' \\
+  --data-raw ${shellQuote(JSON.stringify({ action, actor, target: target ?? undefined, metadata: metadata ?? {} }))}`;
+  const text = mode === "cURL" ? command : JSON.stringify(entry, null, 2);
   return (
-    <div className="space-y-4">
-      {/* Search & Category Filter Toolbar */}
-      <div
-        className={cn(
-          "p-4 border rounded-xl flex flex-col md:flex-row items-center justify-between gap-3",
-          isDark
-            ? "bg-card border-zinc-700 text-zinc-100"
-            : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
-        )}
-      >
-        <div className="relative w-full md:w-96">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search action, actor, sequence #, API key..."
-            className={cn(
-              "w-full h-9 pl-9 pr-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors",
-              isDark
-                ? "bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500"
-                : "bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400",
-            )}
-          />
-          <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400"
-          />
-        </div>
+    <>
+      <div className="pl-actions">
+        {["Event", "Hashes", "cURL"].map((t) => (
+          <button key={t} aria-pressed={mode === t} onClick={() => setMode(t)}>
+            {t}
+          </button>
+        ))}
+      </div>
+      {mode === "Hashes" ? (
+        [
+          ["Entry hash", entry.hash],
+          ["Previous hash", entry.previousHash],
+        ].map(([name, value]) => (
+          <div key={name}>
+            <div className="pl-row">
+              {name}
+              <CopyButton text={value} description={"Copy " + name} />
+            </div>
+            <code>{value}</code>
+          </div>
+        ))
+      ) : (
+        <>
+          <div className="pl-row">
+            <small>
+              {mode === "cURL"
+                ? "Running this command creates a new event."
+                : "Recorded event"}
+            </small>
+            <CopyButton
+              key={mode}
+              text={text}
+              label={mode === "cURL" ? "Copy cURL" : "Copy JSON"}
+            />
+          </div>
+          <pre>{text}</pre>
+        </>
+      )}
+    </>
+  );
+}
 
-        {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto">
-          <Filter size={14} className="text-zinc-500 mr-1 shrink-0" />
-          {[
-            { id: "all", label: "All Events" },
-            { id: "auth", label: "Auth / Users" },
-            { id: "billing", label: "Billing" },
-            { id: "security", label: "Security & Keys" },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setCategoryFilter(cat.id)}
-              className={cn(
-                "px-3 py-1 text-xs font-mono uppercase tracking-wider rounded-lg border transition-colors shrink-0",
-                categoryFilter === cat.id
-                  ? isDark
-                    ? "bg-orange-500 text-white border-orange-500 font-bold"
-                    : "bg-orange-600 text-white border-orange-600 font-bold"
-                  : isDark
-                    ? "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white"
-                    : "bg-zinc-100 border-zinc-300 text-zinc-600 hover:text-zinc-900",
-              )}
+export function DashboardLedgerTab({
+  recent = false,
+  go,
+}: {
+  recent?: boolean;
+  go: (tab: string) => void;
+}) {
+  const { logs, logsFailed, refresh, live, setLive, verification } =
+    useDashboard();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [selected, select] = useState<ApiLogEntry | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  if (logsFailed)
+    return (
+      <div role="alert" className="pl-empty">
+        <h2>Audit logs are unavailable</h2>
+        <p>Check your connection or workspace access.</p>
+        <button className="pl-primary" onClick={refresh}>
+          Retry
+        </button>
+      </div>
+    );
+  if (!logs) return <p role="status">Loading events…</p>;
+  if (!logs.length)
+    return (
+      <div className="pl-panel">
+        <h2>Record your first event</h2>
+        <p>
+          Use an API key with write access and send an event from your server.
+        </p>
+        <div className="pl-actions">
+          <button className="pl-primary" onClick={() => go("keys")}>
+            View API keys
+          </button>
+          <a href={WEB_URL + "/docs#quickstart"}>Read quickstart</a>
+          <button onClick={refresh}>Refresh</button>
+        </div>
+      </div>
+    );
+  const visible = recent
+    ? logs.slice(0, 6)
+    : logs.filter(
+        (e) =>
+          (!category || e.action.split(".")[0] === category) &&
+          [
+            e.action,
+            e.actor.id,
+            e.actor.email,
+            e.target?.id,
+            e.sequence,
+            e.apiKeyId,
+          ]
+            .join(" ")
+            .toLowerCase()
+            .includes(query.trim().toLowerCase()),
+      );
+  const problem =
+    verification.state === "complete" && !verification.result.valid
+      ? verification.result.tamperedAt
+      : undefined;
+  return (
+    <>
+      {recent ? (
+        <div className="pl-row">
+          <h2>Recent events</h2>
+          <button className="pl-link" onClick={() => go("logs")}>
+            View audit logs <ArrowRight />
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="pl-actions">
+            <input
+              type="search"
+              aria-label="Search events"
+              placeholder="Search events, actors or targets"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <select
+              aria-label="Event type"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
             >
-              {cat.label}
+              <option value="">All types</option>
+              {Array.from(new Set(logs.map((l) => l.action.split(".")[0]))).map(
+                (t) => (
+                  <option key={t}>{t}</option>
+                ),
+              )}
+            </select>
+            <button
+              className="pl-outline"
+              aria-label="Refresh logs"
+              onClick={refresh}
+            >
+              <RefreshCw />
             </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Content: High-Density Table + Slide-Out Drawer */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        {/* Table Container (8 cols on large screens) */}
-        <div
-          className={cn(
-            "border rounded-xl overflow-hidden transition-all",
-            activeLog ? "lg:col-span-7 xl:col-span-8" : "lg:col-span-12",
-            isDark
-              ? "bg-card border-zinc-700"
-              : "bg-white border-zinc-200 shadow-sm",
-          )}
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs font-mono">
-              <thead>
+            <button
+              className="pl-outline"
+              aria-pressed={live}
+              onClick={() => setLive(!live)}
+            >
+              <Radio />
+              {live ? "Pause updates" : "Live tail"}
+            </button>
+          </div>
+          <p>
+            Showing {visible.length} of the latest {logs.length} events
+            {live ? " · Refreshing every 5 seconds" : ""}
+          </p>
+        </>
+      )}
+      {visible.length ? (
+        <div className="pl-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Entry</th>
+                <th>Event</th>
+                <th>Actor</th>
+                <th>Target</th>
+                <th>Time · UTC</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((e) => (
                 <tr
-                  className={cn(
-                    "border-b uppercase tracking-wider text-[11px] font-bold",
-                    isDark
-                      ? "bg-zinc-900/80 border-zinc-700 text-zinc-400"
-                      : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
-                  )}
+                  key={e.sequence}
+                  onClick={() => {
+                    select(e);
+                    dialog.current?.showModal();
+                  }}
                 >
-                  <th className="py-3 px-4">Seq #</th>
-                  <th className="py-3 px-4">Action</th>
-                  <th className="py-3 px-4">Actor</th>
-                  <th className="py-3 px-4">Hash Preview</th>
-                  <th className="py-3 px-4">API Key ID</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-800/40">
-                {filteredLogs.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-8 text-center text-zinc-500 font-mono">
-                      No audit log entries found matching criteria.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredLogs.map((log) => {
-                    const isSelected = activeLog?.sequence === log.sequence;
-
-                    return (
-                      <tr
-                        key={log.sequence}
-                        onClick={() => setSelectedLog(log)}
-                        className={cn(
-                          "cursor-pointer transition-colors group",
-                          isSelected
-                            ? isDark
-                              ? "bg-blue-500/15 border-l-2 border-l-orange-500 text-white"
-                              : "bg-blue-50/80 border-l-2 border-l-orange-600 text-zinc-900"
-                            : isDark
-                              ? "hover:bg-zinc-900/60 text-zinc-300"
-                              : "hover:bg-zinc-50 text-zinc-700",
-                        )}
-                      >
-                        <td className="py-3 px-4 font-bold text-orange-500">
-                          #{log.sequence}
-                        </td>
-                        <td className="py-3 px-4">{renderActionTag(log.action)}</td>
-                        <td className="py-3 px-4">
-                          <span className="font-medium truncate block max-w-[140px]" title={log.actor.id}>
-                            {log.actor.email || log.actor.id}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 font-mono text-zinc-400">
-                          {log.hash.substring(0, 10)}...
-                        </td>
-                        <td className="py-3 px-4 text-zinc-400">
-                          <span className="px-1.5 py-0.5 text-[10px] bg-zinc-800/60 text-zinc-300 border border-zinc-700 rounded-md">
-                            {log.apiKeyId}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-center">
-                          <CheckCircle2 size={16} className="text-emerald-500 inline-block" />
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Slide-out Event Inspector Drawer (4 cols on large screens) */}
-        {activeLog && (
-          <div
-            className={cn(
-              "lg:col-span-5 xl:col-span-4 border rounded-xl p-5 space-y-4 transition-all relative",
-              isDark
-                ? "bg-card border-zinc-700 text-zinc-100"
-                : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
-            )}
-          >
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b pb-3 border-zinc-700/60">
-              <div>
-                <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold font-mono uppercase tracking-tight">
-                    Event Inspector
-                  </h4>
-                  <span className="text-xs font-mono text-orange-500 font-bold">
-                    #{activeLog.sequence}
-                  </span>
-                </div>
-                <p className="text-[11px] text-zinc-400 font-mono mt-0.5">
-                  {new Date(activeLog.createdAt).toLocaleString()}
-                </p>
-              </div>
-
-              <button
-                onClick={() => setSelectedLog(null)}
-                className="text-zinc-400 hover:text-zinc-100 p-1"
-                aria-label="Close Inspector"
-              >
-                <X size={16} />
-              </button>
-            </div>
-
-            {/* Inspector Tabs */}
-            <div className="flex items-center gap-1 border-b border-zinc-700/60 pb-2">
-              {[
-                { id: "json", label: "Request Payload", icon: Code2 },
-                { id: "crypto", label: "Hash Chain", icon: ShieldCheck },
-                { id: "curl", label: "Replay cURL", icon: Terminal },
-              ].map((tab) => {
-                const IconComponent = tab.icon;
-                const isActive = activeDrawerTab === tab.id;
-
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveDrawerTab(tab.id as "json" | "crypto" | "curl")}
-                    className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono uppercase tracking-wider rounded-lg border transition-colors",
-                      isActive
-                        ? isDark
-                          ? "bg-blue-600 text-white border-blue-500 font-bold"
-                          : "bg-blue-600 text-white border-blue-600 font-bold"
-                        : isDark
-                          ? "text-zinc-400 hover:text-zinc-200 border-transparent hover:bg-zinc-900"
-                          : "text-zinc-600 hover:text-zinc-900 border-transparent hover:bg-zinc-100",
+                  <td>
+                    <code>#{e.sequence}</code>
+                  </td>
+                  <td>
+                    <button>{e.action}</button>
+                    {problem === e.sequence && (
+                      <small className="pl-danger">Mismatch</small>
                     )}
-                  >
-                    <IconComponent size={13} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Drawer Tab 1: Formatted JSON Payload */}
-            {activeDrawerTab === "json" && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-zinc-400">Raw JSON Payload</span>
-                  <CopyButton key={activeLog.sequence} text={jsonPayload} label="Copy JSON" />
-                </div>
-
-                <pre
-                  className={cn(
-                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-xl",
-                    isDark
-                      ? "bg-zinc-900 border-zinc-700 text-blue-400"
-                      : "bg-zinc-50 border-zinc-200 text-blue-700",
-                  )}
-                >
-                  {jsonPayload}
-                </pre>
-              </div>
-            )}
-
-            {/* Drawer Tab 2: Cryptographic Verification Tree */}
-            {activeDrawerTab === "crypto" && (
-              <div className="space-y-3 font-mono text-xs">
-                <div className="p-3 border rounded-lg bg-blue-500/5 border-blue-500/20 space-y-2">
-                  <div className="text-[11px] text-zinc-400 uppercase">Block Hash H(N)</div>
-                  <div className="text-xs font-bold text-blue-400 break-all">
-                    {activeLog.hash}
-                  </div>
-                </div>
-
-                <div className="p-3 border rounded-lg bg-zinc-900/40 border-zinc-700 space-y-2">
-                  <div className="text-[11px] text-zinc-400 uppercase">Preceding Hash H(N-1)</div>
-                  <div className="text-xs font-bold text-zinc-300 break-all">
-                    {activeLog.previousHash}
-                  </div>
-                </div>
-
-                <div className="text-[11px] text-zinc-400 space-y-1 pt-1">
-                  <div>Algorithm: <span className="text-white font-bold">{activeLog.hashAlgorithm.toUpperCase()}</span></div>
-                  <div>Ledger Version: <span className="text-white font-bold">v{activeLog.chainVersion}</span></div>
-                  <div>Idempotency Key: <span className="text-orange-400">{activeLog.idempotencyKey || "N/A"}</span></div>
-                </div>
-              </div>
-            )}
-
-            {/* Drawer Tab 3: Replay cURL Command */}
-            {activeDrawerTab === "curl" && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-zinc-400">Terminal Command</span>
-                  <CopyButton key={activeLog.sequence} text={getCurlCode(activeLog)} label="Copy cURL" />
-                </div>
-
-                <pre
-                  className={cn(
-                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-xl",
-                    isDark
-                      ? "bg-zinc-900 border-zinc-700 text-zinc-300"
-                      : "bg-zinc-50 border-zinc-200 text-zinc-800",
-                  )}
-                >
-                  {getCurlCode(activeLog)}
-                </pre>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+                  </td>
+                  <td>{String(e.actor.email || e.actor.id)}</td>
+                  <td>{String(e.target?.id ?? "—")}</td>
+                  <td>
+                    {new Date(e.createdAt)
+                      .toISOString()
+                      .slice(0, 19)
+                      .replace("T", " ")}{" "}
+                    <ChevronRight />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p>No matching events. Try a different search or filter.</p>
+      )}
+      <dialog
+        aria-label="Event details"
+        ref={dialog}
+        onClose={() => select(null)}
+      >
+        <div className="pl-row">
+          <h2>Entry #{selected?.sequence}</h2>
+          <button
+            aria-label="Close event"
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {selected && <EventDetails entry={selected} />}
+      </dialog>
+    </>
   );
 }
