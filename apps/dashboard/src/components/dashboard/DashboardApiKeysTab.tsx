@@ -1,443 +1,238 @@
-import { CopyButton } from "../ui/CopyButton";
-import { useState } from "react";
-import type { FormEvent } from "react";
-import {
-  KeyRound,
-  Plus,
-  AlertTriangle,
-  RotateCcw,
-  Trash2,
-  X,
-  Lock,
-} from "lucide-react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { Plus, X } from "lucide-react";
 import { useDashboard } from "../../context/DashboardContext";
-import { useTheme } from "../../context/ThemeContext";
-import { cn } from "../../lib/utils";
-import { Button } from "../ui/Button";
+import {
+  createApiKeyRequest,
+  fetchApiKeys,
+  revokeApiKeyRequest,
+  type ApiKeyResponseItem,
+} from "../../lib/api";
+import { CopyButton } from "../ui/CopyButton";
 
+const permissions = ["logs:write", "logs:read", "logs:verify"];
+type Action = "Create" | "Rotate" | "Revoke";
 export function DashboardApiKeysTab() {
-  const { isDark } = useTheme();
-  const { apiKeys, generateApiKey, revokeApiKey, rotateApiKey } = useDashboard();
+  const { token } = useDashboard();
+  const [keys, setKeys] = useState<ApiKeyResponseItem[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, retry] = useState(0);
+  const [action, setAction] = useState<Action>("Create");
+  const [target, setTarget] = useState<ApiKeyResponseItem>();
+  const [secret, setSecret] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [newKeyName, setNewKeyName] = useState("");
-  const [newKeyEnv, setNewKeyEnv] = useState<"PRODUCTION" | "TEST">("PRODUCTION");
-  const [newKeyScopes, setNewKeyScopes] = useState<string[]>([
-    "logs:write",
-    "logs:read",
-  ]);
-  const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    token()
+      .then(fetchApiKeys)
+      .then((data) => {
+        if (!cancelled) {
+          setKeys(data);
+          setFailed(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, attempt]);
 
-  async function handleCreateSubmit(e: FormEvent) {
+  function open(kind: Action, key?: ApiKeyResponseItem) {
+    setTarget(key);
+    setAction(kind);
+    setMessage("");
+    setSecret("");
+    dialog.current?.showModal();
+  }
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!newKeyName.trim() || newKeyScopes.length === 0) {
-      return;
-    }
-
-    setIsSubmitting(true);
-    setActionError(null);
-
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
+    setMessage("");
+    setBusy(true);
     try {
-      const { rawSecretKey } = await generateApiKey(
-        newKeyName,
-        newKeyEnv,
-        newKeyScopes,
-      );
-      setRevealedSecret(rawSecretKey);
-    } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to create API key",
+      const session = await token();
+      if (action === "Revoke" && target) {
+        const updated = await revokeApiKeyRequest(session, target.id);
+        setKeys(
+          (prev) =>
+            prev?.map((k) => (k.id === updated.id ? updated : k)) ?? null,
+        );
+        dialog.current?.close();
+      } else {
+        const name = target
+          ? (target.name || "Key").slice(0, 53) + " (rotated)"
+          : String(form.get("name") ?? "").trim();
+        const scopes = target
+          ? target.scopes
+          : form.getAll("scopes").map(String);
+        if (!name || !scopes.length) {
+          setMessage("Enter a name and select at least one permission.");
+          return;
+        }
+        const created = await createApiKeyRequest(session, {
+          name,
+          scopes,
+          ...(target?.expiresAt ? { expiresAt: target.expiresAt } : {}),
+        });
+        setSecret(created.key);
+        setKeys((prev) => [created.apiKey, ...(prev ?? [])]);
+      }
+    } catch {
+      setMessage(
+        "Couldn’t confirm the change. Refresh the key list before trying again.",
       );
     } finally {
-      setIsSubmitting(false);
+      setBusy(false);
     }
   }
-
-  async function handleRotateKey(id: string) {
-    setBusyKeyId(id);
-    setActionError(null);
-
-    try {
-      const { rawSecretKey } = await rotateApiKey(id);
-      setRevealedSecret(rawSecretKey);
-      setIsCreateModalOpen(true);
-    } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to rotate API key",
-      );
-    } finally {
-      setBusyKeyId(null);
-    }
-  }
-
-  async function handleRevokeKey(id: string) {
-    setBusyKeyId(id);
-    setActionError(null);
-
-    try {
-      await revokeApiKey(id);
-    } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to revoke API key",
-      );
-    } finally {
-      setBusyKeyId(null);
-    }
-  }
-
-  function handleCloseModal() {
-    setIsCreateModalOpen(false);
-    setRevealedSecret(null);
-    setActionError(null);
-    setNewKeyName("");
-    setNewKeyScopes(["logs:write", "logs:read"]);
-  }
-
-  function toggleScope(scope: string) {
-    setNewKeyScopes((prev) =>
-      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope],
-    );
-  }
-
-  return (
-    <div className="space-y-6">
-      {/* Header with CTA Button */}
-      <div
-        className={cn(
-          "p-5 border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4",
-          isDark
-            ? "bg-card border-zinc-700 text-zinc-100"
-            : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
-        )}
-      >
-        <div>
-          <div className="flex items-center gap-2">
-            <KeyRound size={18} className="text-orange-500" />
-            <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
-              API Keys &amp; Ingestion Tokens
-            </h3>
-          </div>
-          <p className="text-xs text-zinc-400 mt-1 font-mono">
-            Manage secret authentication credentials used by the Node SDK and REST API.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          onClick={() => setIsCreateModalOpen(true)}
-          className="h-9 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500 flex items-center gap-2"
+  if (failed)
+    return (
+      <div className="pl-empty" role="alert">
+        <h2>Couldn’t load API keys</h2>
+        <button
+          onClick={() => {
+            setFailed(false);
+            retry((i) => i + 1);
+          }}
         >
-          <Plus size={14} />
-          <span>Generate New Key</span>
-        </Button>
+          Retry
+        </button>
       </div>
-
-      {actionError && (
-        <div className="p-3 border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-mono flex items-center gap-2">
-          <AlertTriangle size={14} className="shrink-0" />
-          <span>{actionError}</span>
-        </div>
-      )}
-
-      {/* Keys Table */}
-      <div
-        className={cn(
-          "border rounded-xl overflow-hidden",
-          isDark
-            ? "bg-card border-zinc-700"
-            : "bg-white border-zinc-200 shadow-sm",
-        )}
-      >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs font-mono">
-            <thead>
-              <tr
-                className={cn(
-                  "border-b uppercase tracking-wider text-[11px] font-bold",
-                  isDark
-                    ? "bg-zinc-900/80 border-zinc-700 text-zinc-400"
-                    : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
-                )}
-              >
-                <th className="py-3 px-4">Name</th>
-                <th className="py-3 px-4">Key Prefix</th>
-                <th className="py-3 px-4">Scopes</th>
-                <th className="py-3 px-4">Created</th>
-                <th className="py-3 px-4">Last Used</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-800/40">
-              {apiKeys.map((key) => {
-                const isActive = key.status === "ACTIVE";
-
-                return (
-                  <tr
-                    key={key.id}
-                    className={cn(
-                      "transition-colors",
-                      isDark ? "hover:bg-zinc-900/60" : "hover:bg-zinc-50",
-                    )}
-                  >
-                    <td className="py-3.5 px-4 font-bold">
-                      <div className="flex items-center gap-2">
-                        <span className={isDark ? "text-white" : "text-zinc-900"}>
-                          {key.name}
-                        </span>
-                        <span
-                          className={cn(
-                            "px-1.5 py-0.2 text-[10px] uppercase rounded-md border font-mono font-normal",
-                            key.environment === "PRODUCTION"
-                              ? isDark
-                                ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
-                                : "bg-orange-50 text-orange-700 border-orange-200"
-                              : isDark
-                                ? "bg-blue-500/10 text-blue-400 border-blue-500/30"
-                                : "bg-blue-50 text-blue-700 border-blue-200",
-                          )}
-                        >
-                          {key.environment}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-400 font-mono">
-                      {key.prefix}
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex flex-wrap gap-1">
-                        {key.scopes.map((scope) => (
-                          <span
-                            key={scope}
-                            className="px-1.5 py-0.5 text-[10px] bg-zinc-800/70 text-zinc-300 border border-zinc-700 rounded-md"
-                          >
-                            {scope}
-                          </span>
-                        ))}
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-400">
-                      {new Date(key.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-400">{key.lastUsedAt}</td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={cn(
-                          "px-2 py-0.5 text-[10px] font-bold rounded-md border",
-                          isActive
-                            ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                            : "bg-zinc-800 text-zinc-400 border-zinc-700",
-                        )}
-                      >
-                        {key.status}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      {isActive ? (
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => void handleRotateKey(key.id)}
-                            disabled={busyKeyId === key.id}
-                            className="p-1.5 text-zinc-400 hover:text-orange-400 border border-zinc-700 bg-zinc-900 rounded-lg transition-colors disabled:opacity-50"
-                            title="Rotate Key"
-                          >
-                            <RotateCcw size={13} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleRevokeKey(key.id)}
-                            disabled={busyKeyId === key.id}
-                            className="p-1.5 text-zinc-400 hover:text-red-400 border border-zinc-700 bg-zinc-900 rounded-lg transition-colors disabled:opacity-50"
-                            title="Revoke Key"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="text-[11px] text-zinc-600 font-mono">Revoked</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+    );
+  if (!keys) return <p role="status">Loading keys…</p>;
+  return (
+    <>
+      <div className="pl-row">
+        <p>Use live keys only on your server.</p>
+        <button className="pl-primary" onClick={() => open("Create")}>
+          <Plus />
+          Create key
+        </button>
       </div>
-
-      {/* "Generate New API Key" Modal */}
-      {isCreateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
-            onClick={handleCloseModal}
-          />
-
-          <div
-            className={cn(
-              "relative w-full max-w-lg p-6 border shadow-2xl z-10 rounded-xl transition-all",
-              isDark
-                ? "bg-card border-zinc-700 text-zinc-100"
-                : "bg-white border-zinc-200 text-zinc-900",
-            )}
-          >
-            <button
-              onClick={handleCloseModal}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-100 p-1"
-            >
-              <X size={18} />
-            </button>
-
-            {!revealedSecret ? (
-              /* Step 1: Configuration Form */
-              <form onSubmit={handleCreateSubmit} className="space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold uppercase font-mono">
-                  <KeyRound size={18} className="text-orange-500" />
-                  <span>Generate New API Key</span>
-                </div>
-                <p className="text-xs text-zinc-400">
-                  Configure scopes and environment for the secret ingestion token.
+      <div className="pl-panel">
+        {!keys.length && <p>No keys in this workspace.</p>}
+        {keys.map((key) => {
+          const active = key.status.toLowerCase() === "active";
+          const expired =
+            !!key.expiresAt && Date.parse(key.expiresAt) <= Date.now();
+          return (
+            <div className="pl-row pl-key" key={key.id}>
+              <div>
+                <h2>{key.name || "Untitled key"}</h2>
+                <p>
+                  <code>{key.prefix}…</code> ·{" "}
+                  {expired && active ? "Expired" : key.status.toLowerCase()} ·{" "}
+                  {new Date(key.createdAt).toLocaleDateString()}
                 </p>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
-                    Key Name / Identifier
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newKeyName}
-                    onChange={(e) => setNewKeyName(e.target.value)}
-                    placeholder="e.g. Production Ingestion Primary"
-                    className={cn(
-                      "w-full h-9 px-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500",
-                      isDark
-                        ? "bg-zinc-900 border-zinc-700 text-white"
-                        : "bg-zinc-50 border-zinc-300 text-zinc-900",
-                    )}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
-                    Environment
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["PRODUCTION", "TEST"] as const).map((env) => (
-                      <button
-                        key={env}
-                        type="button"
-                        onClick={() => setNewKeyEnv(env)}
-                        className={cn(
-                          "py-2 text-xs font-mono font-bold uppercase border rounded-lg transition-colors",
-                          newKeyEnv === env
-                            ? "bg-orange-500/10 border-orange-500 text-orange-400"
-                            : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white",
-                        )}
-                      >
-                        {env === "PRODUCTION" ? "pl_live_ (Production)" : "pl_test_ (Test/CI)"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
-                    Permission Scopes
-                  </label>
-                  <div className="space-y-1.5">
-                    {[
-                      { id: "logs:write", label: "logs:write (Ingest audit records)" },
-                      { id: "logs:read", label: "logs:read (Query sequence entries)" },
-                      { id: "logs:verify", label: "logs:verify (Cryptographic verification)" },
-                    ].map((s) => (
-                      <label
-                        key={s.id}
-                        className="flex items-center gap-2 text-xs font-mono cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={newKeyScopes.includes(s.id)}
-                          onChange={() => toggleScope(s.id)}
-                          className="rounded-lg border-zinc-700 text-orange-500 focus:ring-0"
-                        />
-                        <span className={isDark ? "text-zinc-300" : "text-zinc-700"}>
-                          {s.label}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-3 flex items-center justify-end gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={handleCloseModal}
-                    className="text-xs font-mono h-9 rounded-lg"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    disabled={!newKeyName.trim() || newKeyScopes.length === 0 || isSubmitting}
-                    className="text-xs font-mono font-bold uppercase h-9 bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500"
-                  >
-                    {isSubmitting ? "Creating..." : "Create API Key"}
-                  </Button>
-                </div>
-              </form>
-            ) : (
-              /* Step 2: One-Time Secret Key Reveal */
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold uppercase font-mono text-emerald-400">
-                  <Lock size={18} />
-                  <span>API Key Created Successfully</span>
-                </div>
-
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-mono text-amber-400 flex items-start gap-2">
-                  <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-                  <span>
-                    Copy this secret key immediately. For security, ProofLog will{" "}
-                    <strong>never</strong> display this secret again.
-                  </span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
-                    Your Secret API Key
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={revealedSecret}
-                      className="w-full h-10 px-3 text-xs font-mono bg-zinc-900 border border-zinc-700 text-orange-400 font-bold select-all rounded-lg"
-                    />
-                    <CopyButton text={revealedSecret} description="Copy API key" />
-                  </div>
-                </div>
-
-                <div className="pt-3 flex justify-end">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={handleCloseModal}
-                    className="text-xs font-mono h-9 rounded-lg px-5"
-                  >
-                    I Have Saved My Secret Key
-                  </Button>
-                </div>
+                <small>{key.scopes.join(" · ")}</small>
               </div>
-            )}
-          </div>
+              {active && !expired && (
+                <div className="pl-actions">
+                  {key.prefix.startsWith("pl_live_") && (
+                    <button
+                      className="pl-outline"
+                      onClick={() => open("Rotate", key)}
+                    >
+                      Rotate
+                    </button>
+                  )}
+                  <button
+                    className="pl-danger"
+                    onClick={() => open("Revoke", key)}
+                  >
+                    Revoke
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <dialog
+        ref={dialog}
+        aria-label="Manage API key"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+        onClose={() => setSecret("")}
+      >
+        <div className="pl-row">
+          <h2>{secret ? "Save your new API key" : action + " live key"}</h2>
+          <button
+            aria-label="Close"
+            disabled={busy}
+            onClick={() => dialog.current?.close()}
+          >
+            <X />
+          </button>
         </div>
-      )}
-    </div>
+        {secret ? (
+          <>
+            <p>This secret is only shown once. Store it securely.</p>
+            <pre>{secret}</pre>
+            <CopyButton text={secret} description="Copy API key" />
+            {target && (
+              <p>
+                The old key is still active. Switch your services to the new
+                key, then revoke the old key from the list.
+              </p>
+            )}
+          </>
+        ) : (
+          <form key={action} onSubmit={submit}>
+            {action === "Create" ? (
+              <>
+                <label>
+                  Key name
+                  <input
+                    required
+                    name="name"
+                    placeholder="Billing service"
+                    maxLength={64}
+                  />
+                </label>
+                <fieldset>
+                  <legend>Permissions</legend>
+                  {permissions.map((scope) => (
+                    <label key={scope}>
+                      <input
+                        type="checkbox"
+                        name="scopes"
+                        value={scope}
+                        defaultChecked={scope === "logs:write"}
+                      />
+                      {scope}
+                    </label>
+                  ))}
+                </fieldset>
+              </>
+            ) : (
+              <p>
+                {action === "Revoke"
+                  ? `Revoking ${target?.name} immediately stops requests using this key. This cannot be undone.`
+                  : `Create a replacement for ${target?.name} with the same permissions and expiry. Revoke the original separately after switching your services.`}
+              </p>
+            )}
+            {message && (
+              <p className="pl-danger" role="alert">
+                {message}
+              </p>
+            )}
+            <button className="pl-primary" disabled={busy}>
+              {busy
+                ? "Working…"
+                : action === "Rotate"
+                  ? "Create replacement"
+                  : action + " key"}
+            </button>
+          </form>
+        )}
+      </dialog>
+    </>
   );
 }

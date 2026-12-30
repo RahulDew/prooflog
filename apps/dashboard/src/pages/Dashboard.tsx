@@ -1,246 +1,195 @@
-import { useState } from "react";
+import "./dashboard.css";
+import { OrganizationSwitcher, UserButton, useUser } from "@clerk/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
-  LayoutDashboard,
-  ScrollText,
+  PanelsTopLeft,
+  Logs,
   KeyRound,
-  Settings,
-  ShieldCheck,
-  Radio,
-  Building,
-  AlertTriangle,
+  Settings2,
+  BookOpen,
+  BookMarked,
+  Menu,
+  X,
+  ChevronRight,
   Sun,
   Moon,
-  ExternalLink,
+  ArrowUpRight,
+  CloudOff,
+  RefreshCw,
 } from "lucide-react";
-import { OrganizationSwitcher, UserButton } from "@clerk/react";
 import { useDashboard } from "../context/DashboardContext";
 import { useTheme } from "../context/ThemeContext";
+import { WEB_URL } from "../constants/config.constants";
 import { SEO } from "../components/SEO";
-import { cn } from "../lib/utils";
-import { Button } from "../components/ui/Button";
 import { DashboardOverviewTab } from "../components/dashboard/DashboardOverviewTab";
 import { DashboardLedgerTab } from "../components/dashboard/DashboardLedgerTab";
 import { DashboardApiKeysTab } from "../components/dashboard/DashboardApiKeysTab";
 import { DashboardSettingsTab } from "../components/dashboard/DashboardSettingsTab";
-import { WEB_URL } from "../constants/config.constants";
 
+const desktop = window.matchMedia("(min-width: 901px)");
+function subscribeLayout(update: () => void) {
+  desktop.addEventListener("change", update);
+  return () => desktop.removeEventListener("change", update);
+}
+
+const tabs = [
+  { id: "overview", name: "Overview", icon: PanelsTopLeft },
+  { id: "logs", name: "Audit logs", icon: Logs },
+  { id: "keys", name: "API keys", icon: KeyRound },
+  { id: "settings", name: "Settings", icon: Settings2 },
+];
 export default function Dashboard() {
-  const { isDark, toggleTheme } = useTheme();
-  const {
-    org,
-    error,
-    clearError,
-    isLoading,
-    isLiveTailActive,
-    toggleLiveTail,
-    isVerifying,
-    runVerification,
-  } = useDashboard();
-
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "ledger" | "keys" | "settings"
-  >("overview");
-
-  const TABS = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "ledger", label: "Ledger Explorer", icon: ScrollText },
-    { id: "keys", label: "API Keys", icon: KeyRound },
-    { id: "settings", label: "Settings", icon: Settings },
-  ] as const;
-
-  return (
-    <div
-      className={cn(
-        "min-h-screen pt-6 pb-16 transition-colors",
-        "dashboard-surface text-zinc-900 dark:text-slate-100",
-      )}
-    >
-      <SEO
-        title="Dashboard | ProofLog Zero-Trust Ledger"
-        description="Manage your cryptographic audit log ledger, API keys, sequence explorer, and tamper verification."
+  const { name, org, failed, retryWorkspace, setLive } = useDashboard();
+  const { toggleTheme, isDark } = useTheme();
+  const { user } = useUser();
+  const wide = useSyncExternalStore(subscribeLayout, () => desktop.matches);
+  const [params, setParams] = useSearchParams();
+  const active = tabs.find((t) => t.id === params.get("tab")) ?? tabs[0];
+  const drawer = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (active.id !== "logs") setLive(false);
+  }, [active.id, setLive]);
+  useEffect(() => {
+    if (wide) drawer.current?.close();
+  }, [wide]);
+  function go(tab: string) {
+    drawer.current?.close();
+    setParams(tab === "overview" ? {} : { tab });
+    window.scrollTo(0, 0);
+  }
+  const switcher = (
+    <div className="pl-switch">
+      <OrganizationSwitcher
+        hidePersonal={false}
+        afterSelectOrganizationUrl="/"
+        afterSelectPersonalUrl="/"
+        afterCreateOrganizationUrl="/"
+        appearance={{
+          elements: {
+            organizationSwitcherTrigger: "!text-inherit",
+            organizationPreviewMainIdentifier: "!text-inherit",
+            organizationSwitcherTriggerIcon: "!text-inherit",
+          },
+        }}
       />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Top Dashboard Header Bar */}
-        <div
-          className={cn(
-            "p-5 border rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4",
-            isDark
-              ? "bg-card border-zinc-700"
-              : "bg-white border-zinc-200 shadow-sm",
-          )}
+    </div>
+  );
+  const nav = (
+    <nav aria-label="Workspace">
+      {tabs.map(({ id, name, icon: Icon }) => (
+        <button
+          key={id}
+          aria-current={active.id === id ? "page" : undefined}
+          onClick={() => go(id)}
         >
-          {/* Org Info & Switcher */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center font-bold font-mono shrink-0">
-              <Building size={20} />
+          <Icon />
+          {name}
+        </button>
+      ))}
+      <a href={WEB_URL + "/docs"}>
+        <BookOpen />
+        Documentation
+      </a>
+      <a
+        href="https://github.com/RahulDew/prooflog"
+        target="_blank"
+        rel="noreferrer"
+      >
+        <BookMarked />
+        Repository
+        <ArrowUpRight className="ml-auto" />
+      </a>
+    </nav>
+  );
+  const brand = (
+    <div className="pl-brand">
+      <span>PL</span>ProofLog
+    </div>
+  );
+  return (
+    <div className="console">
+      <SEO title={active.name + " · ProofLog"} />
+      <aside>
+        {brand}
+        {wide && switcher}
+        {nav}
+        {wide && (
+          <div className="pl-profile">
+            <UserButton />
+            <div>
+              <strong>
+                {user?.fullName || user?.username || "My account"}
+              </strong>
+              <small>{user?.primaryEmailAddress?.emailAddress}</small>
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight font-mono">
-                  {org.name}
-                </h1>
-                <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-orange-500/10 text-orange-400 border border-orange-500/30 rounded-md font-bold">
-                  {org.plan}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-400 font-mono truncate">
-                {isLoading ? "Syncing workspace..." : org.id || "No workspace ID"} •{" "}
-                {org.dbMode === "HOSTED" ? "Hosted Edge" : "BYODB Mode"}
-              </p>
-            </div>
-          </div>
-
-          {/* Action Ribbon */}
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`${WEB_URL}/docs`}
-              className={cn(
-                "h-9 px-3 text-xs font-mono rounded-lg border flex items-center gap-1.5 transition-colors",
-                isDark
-                  ? "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-700"
-                  : "bg-zinc-100 border-zinc-300 text-zinc-700 hover:border-zinc-400",
-              )}
-            >
-              <span>Docs</span>
-              <ExternalLink size={12} />
-            </a>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle Theme"
-              className={cn(
-                "h-9 w-9 rounded-lg border flex items-center justify-center transition-colors",
-                isDark
-                  ? "bg-zinc-900 border-zinc-700 text-orange-500 hover:border-zinc-700"
-                  : "bg-zinc-100 border-zinc-300 text-blue-600 hover:border-zinc-400",
-              )}
-            >
-              {isDark ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleLiveTail}
-              className={cn(
-                "h-9 px-3 text-xs font-mono font-medium rounded-lg border flex items-center gap-2 transition-colors",
-                isLiveTailActive
-                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-bold"
-                  : isDark
-                    ? "bg-zinc-900 border-zinc-700 text-zinc-400"
-                    : "bg-zinc-100 border-zinc-300 text-zinc-600",
-              )}
-            >
-              <Radio
-                size={14}
-                className={cn(
-                  isLiveTailActive ? "text-emerald-500 animate-pulse" : "text-zinc-500",
-                )}
-              />
-              <span>Live Tail</span>
-              <span
-                className={cn(
-                  "w-1.5 h-1.5 rounded-full",
-                  isLiveTailActive ? "bg-emerald-500" : "bg-zinc-500",
-                )}
-              />
-            </button>
-
-            <Button
-              variant="primary"
-              onClick={() => void runVerification()}
-              disabled={isVerifying || !org.id}
-              className="h-9 px-4 text-xs font-mono font-bold uppercase bg-blue-600 hover:bg-blue-500 text-white rounded-lg border border-blue-500 flex items-center gap-1.5 shadow-md shadow-blue-500/10"
-            >
-              <ShieldCheck size={14} />
-              <span>{isVerifying ? "Verifying..." : "Verify Ledger"}</span>
-            </Button>
-
-            <div
-              className={cn(
-                "flex items-center gap-2 pl-3 border-l",
-                isDark ? "border-zinc-700" : "border-zinc-300",
-              )}
-            >
-              <OrganizationSwitcher
-                hidePersonal={false}
-                afterCreateOrganizationUrl="/"
-                afterSelectOrganizationUrl="/"
-                afterSelectPersonalUrl="/"
-              />
-              <UserButton />
-            </div>
-          </div>
-        </div>
-
-        {/* Error Alert Banner */}
-        {error && (
-          <div className="p-4 border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-mono flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <AlertTriangle size={15} className="shrink-0" />
-              <span>{error}</span>
-            </div>
-            <button
-              type="button"
-              onClick={clearError}
-              className="text-[11px] underline hover:text-red-300 shrink-0"
-            >
-              Dismiss
-            </button>
           </div>
         )}
-
-        {/* Navigation Tabs Bar */}
-        <div
-          className={cn(
-            "border-b flex items-center gap-1 overflow-x-auto",
-            isDark ? "border-zinc-700" : "border-zinc-200",
-          )}
-        >
-          {TABS.map((tab) => {
-            const IconComponent = tab.icon;
-            const isActive = activeTab === tab.id;
-
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "flex items-center gap-2 px-4 py-3 text-xs font-mono uppercase tracking-wider transition-all relative shrink-0",
-                  isActive
-                    ? isDark
-                      ? "text-white font-bold"
-                      : "text-zinc-900 font-bold"
-                    : isDark
-                      ? "text-zinc-400 hover:text-zinc-200"
-                      : "text-zinc-600 hover:text-zinc-900",
-                )}
-              >
-                <IconComponent
-                  size={15}
-                  className={cn(isActive ? "text-orange-500" : "text-zinc-400")}
-                />
-                <span>{tab.label}</span>
-                {isActive && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500" />
-                )}
+      </aside>
+      <dialog className="pl-drawer" ref={drawer}>
+        <div className="pl-row">
+          {brand}
+          <button
+            aria-label="Close navigation"
+            onClick={() => drawer.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {nav}
+      </dialog>
+      <main>
+        <header>
+          <button
+            aria-label="Open navigation"
+            className="pl-menu"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <Menu />
+          </button>
+          {!wide && switcher}
+          <span className="pl-crumb">
+            <span>{name || "Workspace"}</span>
+            <ChevronRight />
+            <strong>{active.name}</strong>
+          </span>
+          <button
+            className="ml-auto"
+            aria-label="Toggle theme"
+            onClick={toggleTheme}
+          >
+            {isDark ? <Sun /> : <Moon />}
+          </button>
+          {!wide && <UserButton />}
+        </header>
+        <article>
+          <h1>{active.name}</h1>
+          {failed ? (
+            <div className="pl-empty" role="alert">
+              <CloudOff />
+              <h2>We couldn’t load {name || "this workspace"}</h2>
+              <p>
+                Check your connection and sign-in. Workspace data is
+                unavailable.
+              </p>
+              <button className="pl-primary" onClick={retryWorkspace}>
+                <RefreshCw />
+                Retry
               </button>
-            );
-          })}
-        </div>
-
-        {/* Tab Content Display */}
-        <div className="transition-opacity duration-200">
-          {activeTab === "overview" && (
-            <DashboardOverviewTab onNavigateTab={(tab) => setActiveTab(tab)} />
+            </div>
+          ) : !org ? (
+            <p role="status">Loading workspace…</p>
+          ) : active.id === "overview" ? (
+            <DashboardOverviewTab go={go} />
+          ) : active.id === "logs" ? (
+            <DashboardLedgerTab go={go} />
+          ) : active.id === "keys" ? (
+            <DashboardApiKeysTab />
+          ) : (
+            <DashboardSettingsTab />
           )}
-          {activeTab === "ledger" && <DashboardLedgerTab />}
-          {activeTab === "keys" && <DashboardApiKeysTab />}
-          {activeTab === "settings" && <DashboardSettingsTab />}
-        </div>
-      </div>
+        </article>
+      </main>
     </div>
   );
 }

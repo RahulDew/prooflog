@@ -54,21 +54,6 @@ export interface ApiKeyResponseItem {
   updatedAt: string;
 }
 
-export async function checkApiHealth(): Promise<{ online: boolean; latencyMs: number }> {
-  const start = performance.now();
-
-  try {
-    const res = await fetch(`${API_BASE_URL}/health`, {
-      method: "GET",
-      signal: AbortSignal.timeout(3000),
-    });
-    const latencyMs = Math.round(performance.now() - start);
-    return { online: res.ok, latencyMs };
-  } catch {
-    return { online: false, latencyMs: 0 };
-  }
-}
-
 export async function fetchMe(token: string): Promise<{
   clerkUserId: string;
   clerkOrgId: string | null;

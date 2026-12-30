@@ -21,6 +21,15 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
 
   const palette = isDark ? CLERK_THEME_COLORS.dark : CLERK_THEME_COLORS.light;
 
+  // Clerk renders these menus in a portal outside the dashboard shell.
+  const menuAction = {
+    color: palette.foreground,
+    "&:hover, &:focus-visible": {
+      backgroundColor: palette.muted,
+      color: palette.foreground,
+    },
+  };
+
   return (
     <ClerkConfigContext.Provider value={{ isConfigured: true }}>
       <ClerkProvider
@@ -33,7 +42,12 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         signUpFallbackRedirectUrl="/"
         appearance={{
           variables: {
-            colorPrimary: CLERK_THEME_COLORS.primary,
+            colorPrimary: palette.primary,
+            colorPrimaryForeground: palette.primaryForeground,
+            colorNeutral: palette.neutral,
+            colorMuted: palette.muted,
+            colorBorder: palette.border,
+            colorRing: palette.ring,
             colorBackground: palette.background,
             colorForeground: palette.foreground,
             colorMutedForeground: palette.mutedForeground,
@@ -43,6 +57,12 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
             fontFamily: "inherit",
           },
           elements: {
+            organizationSwitcherPopoverActionButton: menuAction,
+            organizationSwitcherPopoverActionButtonIcon: {
+              color: "currentColor",
+            },
+            userButtonPopoverActionButton: menuAction,
+            userButtonPopoverActionButtonIcon: { color: "currentColor" },
             card: isDark
               ? "bg-card border border-zinc-700 shadow-none"
               : "bg-white border border-zinc-300 shadow-sm",
