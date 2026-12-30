@@ -102,6 +102,23 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
     expect(json.error).toBe("Invalid or expired session token");
   });
 
+  it("keeps a personal session separate from an organization on the same user", async () => {
+    const personal = { ...mockOrg, id: "personal", clerkOrgId: "user_one" };
+    for (const org of [personal, mockOrg, personal]) {
+      const orgId = org === personal ? null : org.clerkOrgId;
+      mockVerifyToken.mockResolvedValueOnce({ sub: "user_one", org_id: orgId });
+      mockLimit.mockResolvedValueOnce([org]).mockResolvedValueOnce([org]);
+      const response = await app.request("/v1/me", {
+        headers: { Authorization: "Bearer valid.jwt.token" },
+      }, clerkEnv);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("Cache-Control")).toContain("no-store");
+      expect(await response.json()).toMatchObject({
+        data: { clerkOrgId: orgId, organisation: { id: org.id } },
+      });
+    }
+  });
+
   it("auto-provisions organisation for Clerk JWT v2 org claim on /v1/me", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",

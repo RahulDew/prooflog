@@ -41,7 +41,7 @@ const tabs = [
   { id: "settings", name: "Settings", icon: Settings2 },
 ];
 export default function Dashboard() {
-  const { name, org, failed, retryWorkspace, setLive } = useDashboard();
+  const { name, org, failure, retryWorkspace, setLive } = useDashboard();
   const { toggleTheme, isDark } = useTheme();
   const { user } = useUser();
   const wide = useSyncExternalStore(subscribeLayout, () => desktop.matches);
@@ -104,9 +104,9 @@ export default function Dashboard() {
     </nav>
   );
   const brand = (
-    <div className="pl-brand">
+    <a className="pl-brand" href={WEB_URL} aria-label="ProofLog home">
       <ProofLogBrand />
-    </div>
+    </a>
   );
   return (
     <div className="console">
@@ -165,14 +165,11 @@ export default function Dashboard() {
         </header>
         <article>
           <h1>{active.name}</h1>
-          {failed ? (
+          {failure ? (
             <div className="pl-empty" role="alert">
               <CloudOff />
               <h2>We couldn’t load {name || "this workspace"}</h2>
-              <p>
-                Check your connection and sign-in. Workspace data is
-                unavailable.
-              </p>
+              <p>{failure}</p>
               <button className="pl-primary" onClick={retryWorkspace}>
                 <RefreshCw />
                 Retry
