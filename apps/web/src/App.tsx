@@ -1,6 +1,6 @@
 import { PUBLIC_ONLY } from "./constants/config.constants";
 import { lazy, Suspense, useLayoutEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -29,13 +29,12 @@ const PageLoader = () => (
 );
 
 function RoutePosition() {
-  const { pathname, hash } = useLocation();
+  const { hash, key } = useLocation();
   useLayoutEffect(() => {
-    if (!hash) window.scrollTo(0, 0);
-    else if (pathname === "/how-it-works") {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-    }
-  }, [pathname, hash]);
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [hash, key]);
   return null;
 }
 
@@ -86,6 +85,19 @@ function App() {
                         />
                       </>
                     )}
+                    <Route path="*" element={
+                      <main className="story story-page min-h-screen">
+                        <header className="story-intro">
+                          <span className="kicker">404</span>
+                          <h1>Page not found</h1>
+                          <p>Check the address or use one of these links.</p>
+                          <div className="story-links">
+                            <Link to="/">Back to home</Link>
+                            <Link to="/docs">Read the docs</Link>
+                          </div>
+                        </header>
+                      </main>
+                    } />
                   </Routes>
                 </Suspense>
                 <Footer />

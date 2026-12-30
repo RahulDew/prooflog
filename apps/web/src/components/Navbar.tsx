@@ -11,12 +11,30 @@ export function Navbar({ className }: { className?: string }) {
   const { isDark, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const close = () => setOpen(false);
+    const dismissOutside = (event: Event) => {
+      if (!nav.current?.contains(event.target as Node)) close();
+    };
+    desktop.addEventListener("change", close);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    return () => {
+      desktop.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+    };
+  }, [open]);
   return (
     <nav
+      ref={nav}
       aria-label="Main"
       className={cn("site-nav", className)}
       onKeyDown={(e) => {
@@ -47,7 +65,7 @@ export function Navbar({ className }: { className?: string }) {
           </button>
           <button
             ref={toggle}
-            className="lg:hidden"
+            className="grid size-10 place-items-center rounded-lg hover:bg-secondary lg:hidden"
             aria-controls="site-links"
             aria-label="Toggle navigation menu"
             aria-expanded={open}

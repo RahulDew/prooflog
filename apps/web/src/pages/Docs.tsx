@@ -1,8 +1,8 @@
 import { SITE_URL } from "../constants/config.constants";
 import { CopyButton } from "../components/ui/CopyButton";
 import { docMarkdown } from "../lib/docMarkdown";
-import { useState, useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Info, AlertTriangle, Lightbulb } from "lucide-react";
 import {
   DOC_CATEGORIES,
@@ -35,57 +35,28 @@ export default function Docs() {
   const [activeSection, setActiveSection] = useState<string>(
     ALL_SECTION_IDS[0],
   );
-  const observerRef = useRef<IntersectionObserver | null>(null);
-  const { hash } = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const id = hash.slice(1);
-    if (ALL_SECTION_IDS.includes(id))
-      document.getElementById(id)?.scrollIntoView();
-  }, [hash]);
-
-  useEffect(() => {
-    const visibleSections = new Map<string, number>();
-
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleSections.set(entry.target.id, entry.intersectionRatio);
-          } else {
-            visibleSections.delete(entry.target.id);
-          }
-        });
-
-        if (visibleSections.size === 0) return;
-        let topId = "";
-        let topRatio = 0;
-        visibleSections.forEach((ratio, id) => {
-          if (ratio > topRatio) {
-            topRatio = ratio;
-            topId = id;
-          }
-        });
-        if (topId) setActiveSection(topId);
-      },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5, 1] },
-    );
-
-    ALL_SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observerRef.current?.observe(el);
-    });
-
-    return () => observerRef.current?.disconnect();
+    const sections = ALL_SECTION_IDS.map((id) => document.getElementById(id));
+    const updateSection = () => {
+      // Use the same offset as deep links, including the sticky mobile picker.
+      const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop) + 2;
+      let current = ALL_SECTION_IDS[0];
+      for (const section of sections) {
+        if (!section || section.getBoundingClientRect().top > offset) break;
+        current = section.id;
+      }
+      setActiveSection(current);
+    };
+    updateSection();
+    window.addEventListener("scroll", updateSection, { passive: true });
+    window.addEventListener("resize", updateSection);
+    return () => {
+      window.removeEventListener("scroll", updateSection);
+      window.removeEventListener("resize", updateSection);
+    };
   }, []);
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView();
-      setActiveSection(id);
-    }
-  };
 
   return (
     <div className="paper-page docs-page">
@@ -99,7 +70,7 @@ export default function Docs() {
         <select
           aria-label="Documentation section"
           value={activeSection}
-          onChange={(e) => scrollToSection(e.target.value)}
+          onChange={(e) => navigate("#" + e.target.value)}
         >
           {DOC_CATEGORIES.map((cat) => (
             <optgroup key={cat.title} label={cat.title}>
@@ -119,16 +90,15 @@ export default function Docs() {
             <div key={cat.title}>
               <h2>{cat.title}</h2>
               {cat.links.map((link) => (
-                <button
-                  type="button"
+                <Link
+                  to={"#" + link.id}
                   key={link.id}
                   aria-current={
                     activeSection === link.id ? "location" : undefined
                   }
-                  onClick={() => scrollToSection(link.id)}
                 >
                   {link.name}
-                </button>
+                </Link>
               ))}
             </div>
           ))}
