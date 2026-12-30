@@ -1,12 +1,9 @@
 import { SignedInOnly } from "./auth/SignedInOnly";
 import { Link } from "react-router-dom";
-import { Moon, Sun } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
 import { NAVBAR_CONTENT } from "../constants/navbar.constants";
 import { FOOTER_CONTENT } from "../constants/footer.constants";
 
 export function Footer() {
-  const { isDark, toggleTheme } = useTheme();
   return (
     <footer className="site-footer">
       <div className="mx-auto w-[90%] max-w-6xl">
@@ -49,14 +46,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <a href={NAVBAR_CONTENT.githubUrl}>View ProofLog on GitHub</a>
-          <button
-            className="inline-flex items-center gap-2"
-            onClick={toggleTheme}
-          >
-            {isDark ? <Sun size={16} /> : <Moon size={16} />}
-            {isDark ? "Light mode" : "Dark mode"}
-          </button>
-          <a href="#root">Back to top ↑</a>
+          <button onClick={() => window.scrollTo(0, 0)}>Back to top ↑</button>
         </div>
       </div>
     </footer>

@@ -1,12 +1,14 @@
 import { SignedInOnly } from "./auth/SignedInOnly";
 import { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import { NAVBAR_CONTENT } from "../constants/navbar.constants";
 import { cn } from "../lib/utils";
 import { NavbarAuthControls } from "./auth/NavbarAuthControls";
 
 export function Navbar({ className }: { className?: string }) {
+  const { isDark, toggleTheme } = useTheme();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -33,11 +35,19 @@ export function Navbar({ className }: { className?: string }) {
           <img src="/svg/logo.svg" alt="" width={32} height={32} />
           {NAVBAR_CONTENT.logoText}
         </Link>
-        <div className="flex items-center gap-3 md:order-last">
+        <div className="flex items-center gap-3 lg:order-last">
           <NavbarAuthControls />
           <button
+            type="button"
+            onClick={toggleTheme}
+            className="grid size-10 place-items-center rounded-lg hover:bg-secondary"
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {isDark ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <button
             ref={toggle}
-            className="md:hidden"
+            className="lg:hidden"
             aria-controls="site-links"
             aria-label="Toggle navigation menu"
             aria-expanded={open}
@@ -48,7 +58,7 @@ export function Navbar({ className }: { className?: string }) {
         </div>
         <div
           id="site-links"
-          className={cn("nav-links", !open && "max-md:hidden")}
+          className={cn("nav-links", !open && "max-lg:hidden")}
         >
           {NAVBAR_CONTENT.navLinks
             .filter((link) => link.path !== "/")

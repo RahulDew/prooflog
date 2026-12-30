@@ -8,6 +8,8 @@ export const NAVBAR_CONTENT = {
   engineVersion: "v0.1.2",
   navLinks: [
     { name: "Home", path: "/" },
+    { name: "Why ProofLog", path: "/why-prooflog" },
+    { name: "How it works", path: "/how-it-works" },
     { name: "Documentation", path: "/docs" },
     { name: "Verification", path: "/verification" },
     { name: "Changelog", path: "/changelog" },

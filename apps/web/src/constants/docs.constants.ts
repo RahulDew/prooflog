@@ -10,6 +10,7 @@ export const DOC_CATEGORIES: SidebarCategory[] = [
       { name: "Introduction", id: "introduction" },
       { name: "Quick Installation", id: "installation" },
       { name: "Quickstart Guide", id: "quickstart" },
+      { name: "Bring your own database", id: "byodb" },
     ],
   },
   {
@@ -58,12 +59,12 @@ export const DOC_SECTIONS: DocSection[] = [
     category: "Getting Started",
     title: "Quickstart Guide",
     description:
-      "Initialize the ProofLog client with your secret API key and ingest your first audit event payload in under 60 seconds:",
+      "Install @prooflog/node on your server. Use a key with write access and your workspace ID to record a sign-in. The hosted API queues the event before it appears in the audit trail.",
     codeBlock: `import { ProofLog } from '@prooflog/node';
 
 // Initialize ProofLog client
 const client = new ProofLog({
-  apiKey: process.env.PROOFLOG_API_KEY || 'pl_live_secret_key'
+  apiKey: process.env.PROOFLOG_API_KEY
 });
 
 // Ingest an audit event
@@ -77,6 +78,33 @@ await client.ingest('org_1234', {
       type: "tip",
       text: "Store PROOFLOG_API_KEY securely in your environment variables. Never expose private API keys in client-side code.",
     },
+  },
+  {
+    id: "byodb",
+    category: "Getting Started",
+    title: "Bring your own database",
+    description:
+      "For direct writes, install @prooflog/node on your server. Apply the ProofLog database schema from packages/db to a Neon Postgres database and create the workspace row first. Set PROOFLOG_ORG_ID to its ID. The SDK uses your connection to write and verify records without sending them to the hosted API.",
+    callout: {
+      type: "important",
+      text: "Store DATABASE_URL in your server’s secret manager. Limit the database role to the workspace and operations it needs. You manage access, backups and retention.",
+    },
+    codeBlock: `import { ProofLog } from '@prooflog/node';
+
+const databaseUrl = process.env.DATABASE_URL;
+const workspace = process.env.PROOFLOG_ORG_ID;
+if (!databaseUrl || !workspace) throw new Error('Missing database configuration');
+
+const client = new ProofLog({ databaseUrl });
+await client.ingest(workspace, {
+  action: 'user.role.changed',
+  actor: { id: 'alex' },
+  target: { id: 'sarah' },
+  metadata: { from: 'member', to: 'admin' }
+});
+
+const report = await client.verify(workspace);`,
+    codeLanguage: "typescript",
   },
   {
     id: "hashing-algorithms",

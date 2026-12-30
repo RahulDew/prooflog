@@ -1,6 +1,6 @@
 import { PUBLIC_ONLY } from "./constants/config.constants";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -13,6 +13,8 @@ const Home = lazy(() => import("./pages/Home"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Verification = lazy(() => import("./pages/Verification"));
 const Changelog = lazy(() => import("./pages/Changelog"));
+const Why = lazy(() => import("./pages/Why"));
+const How = lazy(() => import("./pages/How"));
 const About = lazy(() => import("./pages/About"));
 const SignIn = lazy(() => import("./pages/SignIn"));
 const SignUp = lazy(() => import("./pages/SignUp"));
@@ -25,19 +27,33 @@ const PageLoader = () => (
   </div>
 );
 
+function RoutePosition() {
+  const { pathname, hash } = useLocation();
+  useLayoutEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+    else if (pathname === "/how-it-works") {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    }
+  }, [pathname, hash]);
+  return null;
+}
+
 function App() {
   return (
     <HelmetProvider>
       <ThemeProvider>
           <BrowserRouter>
             <ClerkAuthProvider>
-              <div className="min-h-screen font-sans selection:bg-orange-700 selection:text-white overflow-x-clip">
+              <div className="min-h-screen bg-background text-foreground font-sans selection:bg-orange-700 selection:text-white overflow-x-clip">
                 <Navbar />
                 <Suspense fallback={<PageLoader />}>
+                  <RoutePosition />
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/docs/*" element={<Docs />} />
                     <Route path="/changelog" element={<Changelog />} />
+                    <Route path="/why-prooflog" element={<Why />} />
+                    <Route path="/how-it-works" element={<How />} />
                     <Route path="/about" element={<About />} />
                     {PUBLIC_ONLY ? (
                       <>

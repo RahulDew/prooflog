@@ -49,7 +49,7 @@ const log = new ProofLog({
 });
 
 await log.ingest('your-org-id', {
-  action: 'user.role_changed',
+  action: 'user.role.changed',
   actor: { id: 'alex' },
   target: { id: 'sarah', type: 'user' },
   metadata: { from: 'member', to: 'admin' }

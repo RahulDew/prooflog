@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Ellipsis } from "lucide-react";
-import { Link } from "react-router-dom";
-import { DASHBOARD_URL } from "../../constants/config.constants";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./journey.css";
 
 const examples = [
@@ -13,7 +13,7 @@ const examples = [
       ["JL", "Jordan Lee", "Editor"],
       ["RP", "Riley Park", "Member"],
     ],
-    event: "user.role_changed",
+    event: "user.role.changed",
     summary: "Alex changed Sarah’s role",
     detail: "Member → Admin",
   },
@@ -25,7 +25,7 @@ const examples = [
       ["ST", "Staging", "Active"],
       ["PR", "Production", "Active"],
     ],
-    event: "api_key.revoked",
+    event: "key.revoked",
     summary: "Alex revoked an API key",
     detail: "CI pipeline · Access removed",
   },
@@ -78,24 +78,25 @@ function Journey({ event }: { event: string }) {
 }
 
 export function HeroSection() {
+  const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const example = examples[index];
   return (
     <section className="journey" aria-labelledby="journey-head">
-      <span className="journey-tag">Audit logging for developers</span>
+      <span className="journey-tag">Audit logs for your application</span>
       <h1 id="journey-head">
-        Audit logs <span>you can verify.</span>
+        Who changed what <span>in your app?</span>
       </h1>
       <p>
-        Send events from your backend to ProofLog.
+        Track role changes, key revocations and data exports.
         <br />
-        Give your team a searchable, verifiable audit trail.
+        ProofLog lets you trace each action and check the record for edits.
       </p>
       <div className="journey-links">
-        <a href={DASHBOARD_URL}>
+        <button type="button" onClick={() => navigate("/docs#quickstart")}>
           Get started <ArrowRight size={15} />
-        </a>
-        <Link to="/docs">Read the docs</Link>
+        </button>
+        <Link to="/how-it-works">How it works</Link>
       </div>
       <div className="journey-stage" key={example.event}>
         <div className="journey-card workspace">

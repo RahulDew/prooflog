@@ -83,7 +83,7 @@
   color: var(--muted);
 }
 .journey-links,
-.journey-links a,
+.journey-links > *,
 .journey-controls,
 .journey-controls button,
 .journey-controls div,
@@ -100,14 +100,14 @@
   font-size: 14px;
   margin: 21px 0 49px;
 }
-.journey-links a:first-child {
+.journey-links > :first-child {
   padding: 11px 21px;
   gap: 6px;
   background: #bf4300;
   color: white;
   border-radius: 6px;
 }
-.journey-links a:first-child:hover {
+.journey-links > :first-child:hover {
   background: #a33900;
 }
 .journey-links a:last-child:hover,
@@ -312,11 +312,11 @@
 @keyframes receipt {
   0%,
   52% {
-    opacity: 0.22;
+    transform: translateY(3px);
   }
   64%,
   100% {
-    opacity: 1;
+    transform: translateY(0);
   }
 }
 .journey-labels {

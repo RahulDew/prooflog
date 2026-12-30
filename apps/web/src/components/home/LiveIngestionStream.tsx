@@ -4,10 +4,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check, Play, Pause } from "lucide-react";
 
 const samples = [
-  ["Alex", "user.role_changed", "Sarah Chen", "e8f23…a9b"],
+  ["Alex", "user.role.changed", "Sarah Chen", "e8f23…a9b"],
   ["Jordan", "project.created", "Acme website", "d7e12…b8c"],
-  ["Riley", "user.signed_in", "Acme workspace", "c6d01…c7d"],
-  ["Alex", "api_key.revoked", "CI pipeline", "b5c90…d6e"],
+  ["Riley", "user.login", "Acme workspace", "c6d01…c7d"],
+  ["Alex", "key.revoked", "CI pipeline", "b5c90…d6e"],
   ["Sarah", "data.exported", "Audit logs", "fa671…ed1"],
   ["Jordan", "member.invited", "Riley Park", "b2d81…e13"],
 ];
@@ -28,7 +28,7 @@ export function LiveIngestionStream() {
       <div className="ledger-heading">
         <div>
           <span className="journey-tag">Simulated data</span>
-          <h2>Inside the audit trail</h2>
+          <h2>See what your team can look up</h2>
         </div>
         <button
           onClick={() => {

@@ -11,9 +11,9 @@ export interface SEOProps {
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const DEFAULT_TITLE = "ProofLog — Immutable Zero-Trust Audit Logging";
+const DEFAULT_TITLE = "ProofLog — Verifiable audit logs for your application";
 const DEFAULT_DESCRIPTION =
-  "ProofLog is a zero-trust audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining.";
+  "Trace permission changes, key revocations and data exports in your app. Check the audit trail for edits.";
 const DEFAULT_KEYWORDS =
   "audit log, zero trust, cryptography, SHA-384, hash chain, security, compliance, Node.js, NestJS, BullMQ";
 const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon.svg`;
