@@ -310,7 +310,7 @@ function WorkspaceVerifier() {
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSelectPreset("org_acme_corp")}
-                className={`px-2.5 py-1 border text-[11px] rounded transition-colors ${
+                className={`px-2.5 py-1 border text-[11px] rounded-lg transition-colors ${
                   selectedOrg === "org_acme_corp"
                     ? "border-orange-500 text-orange-500 bg-orange-500/10 font-bold"
                     : "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400"
@@ -322,7 +322,7 @@ function WorkspaceVerifier() {
                 type="button"
                 disabled={isLoading}
                 onClick={() => handleSelectPreset("org_security_hub")}
-                className={`px-2.5 py-1 border text-[11px] rounded transition-colors ${
+                className={`px-2.5 py-1 border text-[11px] rounded-lg transition-colors ${
                   selectedOrg === "org_security_hub"
                     ? "border-orange-500 text-orange-500 bg-orange-500/10 font-bold"
                     : "border-zinc-300 dark:border-zinc-800 hover:border-zinc-400"
@@ -335,7 +335,7 @@ function WorkspaceVerifier() {
 
           {/* Error State */}
           {!isLoading && errorMessage && (
-            <div className="mb-6 p-4 rounded border bg-red-500/10 border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2">
+            <div className="mb-6 p-4 rounded-xl border bg-red-500/10 border-red-500/30 text-red-400 text-xs font-mono flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
@@ -359,7 +359,7 @@ function WorkspaceVerifier() {
 
           {/* Tampering Detected Banner */}
           {!isLoading && verificationReport && !verificationReport.valid && (
-            <div className="mb-6 p-4 rounded border bg-red-500/10 border-red-500/40 text-red-300 text-xs font-mono space-y-2">
+            <div className="mb-6 p-4 rounded-xl border bg-red-500/10 border-red-500/40 text-red-300 text-xs font-mono space-y-2">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-2 text-red-400 font-bold">
                   <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0" />
@@ -412,7 +412,7 @@ function WorkspaceVerifier() {
             !errorMessage &&
             customLogs !== null &&
             activeLogs.length === 0 && (
-              <div className="p-8 border rounded border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-3 font-mono">
+              <div className="p-8 border rounded-xl border-dashed border-zinc-300 dark:border-zinc-800 text-center space-y-3 font-mono">
                 <Shield className="w-8 h-8 text-zinc-400 mx-auto" />
                 <div>
                   <h4 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">
@@ -454,10 +454,10 @@ function WorkspaceVerifier() {
                 return (
                   <div
                     key={log.hash}
-                    className={`p-4 border rounded space-y-2 transition-colors ${
+                    className={`p-4 border rounded-xl space-y-2 transition-colors ${
                       isTampered
                         ? "border-red-500/60 bg-red-950/20"
-                        : "border-zinc-200 dark:border-zinc-800/80 bg-zinc-50 dark:bg-slate-800/60 hover:border-orange-500/40"
+                        : "border-zinc-200 dark:border-zinc-800/80 bg-card hover:border-orange-500/40"
                     }`}
                   >
                     <div className="flex flex-wrap gap-2 items-center justify-between">
