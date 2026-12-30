@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Ellipsis } from "lucide-react";
-import { Link } from "react-router-dom";
-import { DASHBOARD_URL } from "../../constants/config.constants";
+import { Link, useNavigate } from "react-router-dom";
+
 import "./journey.css";
 
 const examples = [
@@ -13,7 +13,7 @@ const examples = [
       ["JL", "Jordan Lee", "Editor"],
       ["RP", "Riley Park", "Member"],
     ],
-    event: "user.role_changed",
+    event: "user.role.changed",
     summary: "Alex changed Sarah’s role",
     detail: "Member → Admin",
   },
@@ -25,21 +25,21 @@ const examples = [
       ["ST", "Staging", "Active"],
       ["PR", "Production", "Active"],
     ],
-    event: "api_key.revoked",
-    summary: "Alex revoked an API key",
-    detail: "CI pipeline · Access removed",
+    event: "key.revoked",
+    summary: "Alex revoked the CI key",
+    detail: "CI pipeline · Write access",
   },
   {
     name: "Export data",
     title: "Data exports",
     rows: [
-      ["AU", "Audit logs", "Exported"],
+      ["CU", "Customers", "Exported"],
       ["TM", "Team members", "Ready"],
       ["PR", "Projects", "Ready"],
     ],
     event: "data.exported",
-    summary: "Alex exported audit logs",
-    detail: "Last 30 days · CSV",
+    summary: "Alex exported customer data",
+    detail: "Customer list · CSV",
   },
 ];
 
@@ -57,7 +57,7 @@ function Journey({ event }: { event: string }) {
           id="db-route"
           d="M310 124 C358 119 358 59 290 59"
         />
-        <image href="/svg/audit-hardware.svg" width="600" height="280" />
+        <use href="/svg/audit-hardware.svg#hardware" />
         <path
           pathLength="100"
           id="log-route"
@@ -78,24 +78,25 @@ function Journey({ event }: { event: string }) {
 }
 
 export function HeroSection() {
+  const navigate = useNavigate();
   const [index, setIndex] = useState(0);
   const example = examples[index];
   return (
     <section className="journey" aria-labelledby="journey-head">
-      <span className="journey-tag">Audit logging for developers</span>
+      <span className="journey-tag">Node.js SDK · REST API</span>
       <h1 id="journey-head">
-        Audit logs <span>you can verify.</span>
+        Give your app a <span>verifiable audit trail.</span>
       </h1>
       <p>
-        Send events from your backend to ProofLog.
-        <br />
-        Give your team a searchable, verifiable audit trail.
+        ProofLog turns events from your API and background jobs into a
+        searchable history. Trace each change to a user or service and check the
+        record for edits.
       </p>
       <div className="journey-links">
-        <a href={DASHBOARD_URL}>
+        <button type="button" onClick={() => navigate("/docs#quickstart")}>
           Get started <ArrowRight size={15} />
-        </a>
-        <Link to="/docs">Read the docs</Link>
+        </button>
+        <Link to="/how-it-works">How it works</Link>
       </div>
       <div className="journey-stage" key={example.event}>
         <div className="journey-card workspace">
@@ -119,7 +120,7 @@ export function HeroSection() {
           </header>
           <div className="records">
             <div className="latest" aria-live="polite">
-              <small>14:37:09 UTC / JUST NOW</small>
+              <small>14:37:09 UTC · #1042</small>
               <strong>{example.summary}</strong>
               {example.detail}
               <b>
@@ -138,9 +139,9 @@ export function HeroSection() {
       </div>
       <div className="journey-labels">
         <span>01 / Your application</span>
-        <span>02 / Backend + DB</span>
-        <span>03 / ProofLog</span>
-        <span>04 / Audit trail</span>
+        <span>02 / Your backend</span>
+        <span>03 / Link the event</span>
+        <span>04 / Check the record</span>
       </div>
       <div className="journey-controls">
         <div role="group" aria-label="Example event">

@@ -10,10 +10,11 @@ export function QuickStartIntegration() {
       <div className="landing-wrap landing-split">
         <div>
           <span className="journey-tag">Node.js SDK</span>
-          <h2>Record your first event</h2>
+          <h2>Log a role change from your backend</h2>
           <p>
-            Install the SDK on your server. Set your API key in the environment
-            and replace the example organization ID with your own.
+            After the database update succeeds, send the actor ID, the account
+            ID and both role values. This preserves the change even if another
+            service updates the account later.
           </p>
           <PackageManagerInstall />
           <Link className="landing-link" to="/docs#sdk-ingest">

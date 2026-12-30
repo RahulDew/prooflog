@@ -15,7 +15,7 @@ const questions = [
   ],
   [
     "Can I host ProofLog myself?",
-    "ProofLog supports a self-managed API and database. Check the applicable package licenses before deploying.",
+    "You can run the API and worker yourself. If you only need to keep audit data in your own Neon Postgres database, the Node.js SDK can write and verify entries directly.",
   ],
 ];
 
@@ -23,8 +23,8 @@ export function SecurityWarranties() {
   return (
     <section className="landing-wrap landing-split security">
       <div>
-        <span className="journey-tag">Security</span>
-        <h2>Trust and verification</h2>
+        <span className="journey-tag">FAQ</span>
+        <h2>Common questions</h2>
         <a
           className="landing-link"
           href="https://github.com/RahulDew/prooflog/blob/main/docs/cryptography-policy.md"

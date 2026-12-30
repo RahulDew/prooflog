@@ -1,6 +1,6 @@
 import { PUBLIC_ONLY } from "./constants/config.constants";
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense, useLayoutEffect } from "react";
+import { BrowserRouter, Link, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -13,6 +13,9 @@ const Home = lazy(() => import("./pages/Home"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Verification = lazy(() => import("./pages/Verification"));
 const Changelog = lazy(() => import("./pages/Changelog"));
+const Why = lazy(() => import("./pages/Why"));
+const How = lazy(() => import("./pages/How"));
+const AppImpact = lazy(() => import("./pages/AppImpact"));
 const About = lazy(() => import("./pages/About"));
 const SignIn = lazy(() => import("./pages/SignIn"));
 const SignUp = lazy(() => import("./pages/SignUp"));
@@ -25,19 +28,33 @@ const PageLoader = () => (
   </div>
 );
 
+function RoutePosition() {
+  const { hash, key } = useLocation();
+  useLayoutEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [hash, key]);
+  return null;
+}
+
 function App() {
   return (
     <HelmetProvider>
       <ThemeProvider>
           <BrowserRouter>
             <ClerkAuthProvider>
-              <div className="min-h-screen font-sans selection:bg-orange-700 selection:text-white overflow-x-clip">
+              <div className="min-h-screen bg-background text-foreground font-sans selection:bg-orange-700 selection:text-white overflow-x-clip">
                 <Navbar />
                 <Suspense fallback={<PageLoader />}>
+                  <RoutePosition />
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/docs/*" element={<Docs />} />
                     <Route path="/changelog" element={<Changelog />} />
+                    <Route path="/why-prooflog" element={<Why />} />
+                    <Route path="/how-it-works" element={<How />} />
+                    <Route path="/app-impact" element={<AppImpact />} />
                     <Route path="/about" element={<About />} />
                     {PUBLIC_ONLY ? (
                       <>
@@ -68,6 +85,19 @@ function App() {
                         />
                       </>
                     )}
+                    <Route path="*" element={
+                      <main className="story story-page min-h-screen">
+                        <header className="story-intro">
+                          <span className="kicker">404</span>
+                          <h1>Page not found</h1>
+                          <p>Check the address or use one of these links.</p>
+                          <div className="story-links">
+                            <Link to="/">Back to home</Link>
+                            <Link to="/docs">Read the docs</Link>
+                          </div>
+                        </header>
+                      </main>
+                    } />
                   </Routes>
                 </Suspense>
                 <Footer />

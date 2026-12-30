@@ -166,7 +166,7 @@
   .docs-layout aside > div + div {
     margin-top: 26px;
   }
-  .docs-layout aside button {
+  .docs-layout aside a {
     display: block;
     text-align: left;
     padding: 7px 14px;
@@ -174,8 +174,8 @@
     font-size: 15px;
     color: var(--body-text);
   }
-  .docs-layout aside button[aria-current],
-  .docs-layout aside button:hover {
+  .docs-layout aside a[aria-current],
+  .docs-layout aside a:hover {
     @apply border-blue-600 text-blue-700 dark:border-blue-300 dark:text-blue-300;
   }
   .docs-layout section + section {

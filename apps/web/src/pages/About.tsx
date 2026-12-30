@@ -1,60 +1,85 @@
 import { Link } from "react-router-dom";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SEO } from "../components/SEO";
 import { NAVBAR_CONTENT } from "../constants/navbar.constants";
+import { AuditArt } from "../components/AuditArt";
 
 export default function About() {
   return (
-    <main className="paper-page">
+    <main className="story story-page">
       <SEO
         title="About ProofLog"
-        description="Why ProofLog records and verifies changes in your application."
+        description="ProofLog is a project for developers building verifiable audit trails into their applications. Explore the design, source and release history."
         canonicalPath="/about"
       />
-      <article className="reading-column">
-        <header className="page-intro">
-          <span>About ProofLog</span>
-          <h1>Who gave Sarah admin access?</h1>
+      <header className="story-intro">
+        <span className="kicker">About ProofLog</span>
+        <h1>Why we built ProofLog</h1>
+        <p>
+          A deployment, a scheduled job and an admin tool can all update the
+          same row. When you’re on call, the current value tells you very little
+          about how it got there.
+        </p>
+      </header>
+      <section className="story-row">
+        <div>
+          <h2>One audit trail across your services</h2>
           <p>
-            A permissions table tells you what Sarah can do today. When your
-            team investigates a change, you also need to know who made it and
-            when.
+            We built ProofLog so engineering teams can add audit logging without
+            implementing ordering, hash chaining and verification in every
+            service. Send events from your API and workers to the same
+            workspace, then check the history they share.
           </p>
-        </header>
-        <figure className="audit-receipt">
-          <figcaption>Example audit entry</figcaption>
-          <dl>
-            {[
-              ["Action", "user.role_changed"],
-              ["Changed by", "Alex"],
-              ["Account", "Sarah Chen"],
-              ["Role", "Member → Admin"],
-              ["Time", "14:37:09 UTC"],
-            ].map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </figure>
-        <h2>What ProofLog keeps</h2>
-        <p>
-          Your backend sends an event when a change happens. ProofLog records
-          the actor, the account affected and the details your application
-          supplies. Each event links to the previous one through a hash.
-        </p>
-        <h2>What verification tells you</h2>
-        <p>
-          When you verify a trail, ProofLog checks that the entries still match
-          their recorded hashes and links. That check can flag edits. It can’t
-          tell you whether Alex had permission to make the change or whether the
-          original event was accurate.
-        </p>
-        <div className="flex flex-wrap gap-6">
-          <Link to="/docs#quickstart">Read the quickstart →</Link>
-          <a href={NAVBAR_CONTENT.githubUrl}>Explore the source →</a>
+          <Link to="/why-prooflog">
+            When an audit trail helps <ArrowRight />
+          </Link>
         </div>
-      </article>
+        <AuditArt scene="capture" />
+      </section>
+      <section className="story-list">
+        <h2>What guides the project</h2>
+        <article>
+          <h3>Collect only what you need.</h3>
+          <p>
+            You choose which events to send. A stable account ID and the fields
+            that changed are often enough. Keep credentials and unrelated
+            personal data out of the audit trail.
+          </p>
+        </article>
+        <article>
+          <h3>Review the verification code.</h3>
+          <div>
+            <p>
+              Anyone can read how ProofLog links entries and checks their
+              integrity. The source is public, so you can review the
+              implementation before you integrate it.
+            </p>
+            <Link to="/how-it-works">
+              Explore the design <ArrowRight />
+            </Link>
+          </div>
+        </article>
+        <article>
+          <h3>Build in public.</h3>
+          <div>
+            <p>
+              See what changed between releases, report a bug or tell us about
+              an audit question your team struggles to answer.
+            </p>
+            <div className="story-links">
+              <Link to="/changelog">
+                Changelog <ArrowRight />
+              </Link>
+              <a href={NAVBAR_CONTENT.githubUrl}>
+                Source on GitHub <ArrowUpRight />
+              </a>
+              <a href={NAVBAR_CONTENT.githubUrl + "/issues"}>
+                Issues <ArrowUpRight />
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
     </main>
   );
 }

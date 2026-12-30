@@ -3,7 +3,7 @@ import { useTheme } from "../context/ThemeContext";
 import "../components/home/sections.css";
 import { SEO } from "../components/SEO";
 import { HeroSection } from "../components/home/HeroSection";
-import { AuditLifecycle } from "../components/home/AuditLifecycle";
+import { HomeStory } from "../components/home/HomeStory";
 import { QuickStartIntegration } from "../components/home/QuickStartIntegration";
 import { LiveIngestionStream } from "../components/home/LiveIngestionStream";
 import { SecurityWarranties } from "../components/home/SecurityWarranties";
@@ -16,7 +16,7 @@ const homeJsonLd = {
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Cloud, Linux, macOS, Windows",
   description:
-    "Zero-trust audit logging engine with SHA-384 cryptographic hash chaining for high-scale applications.",
+    "Record changes in your application and check the history for edits.",
   url: SITE_URL,
   author: {
     "@type": "Organization",
@@ -27,26 +27,26 @@ const homeJsonLd = {
 export default function Home() {
   const { isDark } = useTheme();
   return (
-    <div
+    <main
       id="page-top"
       className={`min-h-screen transition-colors duration-300 font-sans selection:bg-orange-700 selection:text-white overflow-x-clip ${
         isDark ? "bg-[#161719] text-zinc-100" : "bg-[#ffffff] text-zinc-900"
       }`}
     >
       <SEO
-        title="ProofLog — Immutable Zero-Trust Audit Logging"
-        description="ProofLog is a zero-trust audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining."
+        title="ProofLog — Verifiable audit logs for your application"
+        description="Add verifiable audit logging to your application. Trace changes across APIs and background jobs, then check the history for edits."
         canonicalPath="/"
         jsonLd={homeJsonLd}
       />
       <HeroSection />
       <div className="landing-sections">
-        <AuditLifecycle />
-        <QuickStartIntegration />
+        <HomeStory />
         <LiveIngestionStream />
+        <QuickStartIntegration />
         <SecurityWarranties />
         <HeroCtaBanner />
       </div>
-    </div>
+    </main>
   );
 }

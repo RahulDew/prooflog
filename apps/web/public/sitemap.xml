@@ -24,4 +24,7 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url><loc>https://prooflog.dev/why-prooflog</loc></url>
+  <url><loc>https://prooflog.dev/how-it-works</loc></url>
+  <url><loc>https://prooflog.dev/app-impact</loc></url>
 </urlset>
