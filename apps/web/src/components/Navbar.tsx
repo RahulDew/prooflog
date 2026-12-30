@@ -27,9 +27,14 @@ export function Navbar({ className = "" }: NavbarProps) {
   const home = location.pathname === "/";
   return (
     <nav className={cn("site-nav", className)}>
-      <div className={cn("nav-container", home && "nav-home")}>
+      <div
+        className={cn(
+          "mx-auto flex h-16 items-center justify-between px-5",
+          home ? "max-w-[1192px]" : "max-w-7xl",
+        )}
+      >
         {/* Brand Logo & Name */}
-        <Link to="/" className="nav-brand group">
+        <Link to="/" className="group flex items-center gap-3">
           <img
             src="/svg/logo.svg"
             alt="ProofLog Logo"
@@ -37,22 +42,33 @@ export function Navbar({ className = "" }: NavbarProps) {
             height={32}
             className="w-8 h-8"
           />
-          <span className="nav-wordmark">{NAVBAR_CONTENT.logoText}</span>
+          <span className="text-lg font-extrabold tracking-tight text-foreground group-hover:opacity-90">
+            {NAVBAR_CONTENT.logoText}
+          </span>
         </Link>
 
         {home ? (
           <>
-            <div className="nav-home-links">
+            <div className="hidden gap-7 text-sm md:flex">
               {navLinks
                 .filter((link) =>
                   ["/docs", "/verification", "/changelog"].includes(link.path),
                 )
                 .map((link) => (
-                  <Link key={link.path} to={link.path}>
+                  <Link
+                    className="hover:text-blue-600"
+                    key={link.path}
+                    to={link.path}
+                  >
                     {link.name}
                   </Link>
                 ))}
-              <a href={NAVBAR_CONTENT.githubUrl}>GitHub</a>
+              <a
+                className="hover:text-blue-600"
+                href={NAVBAR_CONTENT.githubUrl}
+              >
+                GitHub
+              </a>
             </div>
             <div className="flex items-center gap-3">
               <a href={DASHBOARD_URL} className="nav-dashboard">
@@ -71,7 +87,7 @@ export function Navbar({ className = "" }: NavbarProps) {
         ) : (
           <>
             {/* Center Nav Links (Desktop) */}
-            <div className="nav-links">
+            <div className="hidden items-center gap-1 md:flex">
               {navLinks.map((link) => (
                 <NavLink key={link.path} to={link.path} className="nav-item">
                   {link.name}
@@ -99,9 +115,12 @@ export function Navbar({ className = "" }: NavbarProps) {
                 href={NAVBAR_CONTENT.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="nav-github"
+                className="nav-github hidden sm:flex"
               >
-                <span className="nav-github-icon" aria-hidden="true" />
+                <span
+                  className="nav-github-icon h-3.5 w-3.5 bg-current"
+                  aria-hidden="true"
+                />
                 {NAVBAR_CONTENT.githubText}
               </a>
 
@@ -134,10 +153,20 @@ export function Navbar({ className = "" }: NavbarProps) {
             <NavLink
               key={link.path}
               to={link.path}
-              className="nav-item"
+              className="nav-item flex items-center justify-between px-4 py-3"
               onClick={() => setIsOpen(false)}
             >
-              {link.name}
+              {({ isActive }) => (
+                <>
+                  {link.name}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-orange-500"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
           ))}
           <div className="pt-2">
@@ -146,9 +175,12 @@ export function Navbar({ className = "" }: NavbarProps) {
               target="_blank"
               rel="noreferrer"
               onClick={() => setIsOpen(false)}
-              className="nav-github"
+              className="nav-github flex w-full justify-center py-3"
             >
-              <span className="nav-github-icon" aria-hidden="true" />
+              <span
+                className="nav-github-icon h-3.5 w-3.5 bg-current"
+                aria-hidden="true"
+              />
               GitHub Repository
             </a>
           </div>
