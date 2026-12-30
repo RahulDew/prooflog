@@ -56,9 +56,9 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         {/* Card 1: Ingest Velocity */}
         <div
           className={cn(
-            "p-5 border rounded-none transition-all relative overflow-hidden",
+            "p-5 border rounded-xl transition-all relative overflow-hidden",
             isDark
-              ? "bg-card border-slate-700 text-zinc-100"
+              ? "bg-card border-zinc-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -66,7 +66,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Ingest Velocity
             </span>
-            <div className="w-8 h-8 rounded-none flex items-center justify-center bg-orange-500/10 text-orange-500 border border-orange-500/20">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-orange-500/10 text-orange-500 border border-orange-500/20">
               <Activity size={16} />
             </div>
           </div>
@@ -86,9 +86,9 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         {/* Card 2: Cryptographic Tip Hash */}
         <div
           className={cn(
-            "p-5 border rounded-none transition-all relative overflow-hidden",
+            "p-5 border rounded-xl transition-all relative overflow-hidden",
             isDark
-              ? "bg-card border-slate-700 text-zinc-100"
+              ? "bg-card border-zinc-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -96,7 +96,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Cryptographic Tip Hash
             </span>
-            <div className="w-8 h-8 rounded-none flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
               <Lock size={16} />
             </div>
           </div>
@@ -107,7 +107,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <button
               onClick={handleCopyHash}
               className={cn(
-                "p-1 text-xs border rounded-none transition-colors",
+                "p-1 text-xs border rounded-lg transition-colors",
                 isDark
                   ? "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300"
                   : "bg-zinc-100 hover:bg-zinc-200 border-zinc-300 text-zinc-700",
@@ -125,9 +125,9 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         {/* Card 3: Active API Keys */}
         <div
           className={cn(
-            "p-5 border rounded-none transition-all relative overflow-hidden",
+            "p-5 border rounded-xl transition-all relative overflow-hidden",
             isDark
-              ? "bg-card border-slate-700 text-zinc-100"
+              ? "bg-card border-zinc-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -135,7 +135,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               Active API Keys
             </span>
-            <div className="w-8 h-8 rounded-none flex items-center justify-center bg-orange-500/10 text-orange-500 border border-orange-500/20">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-orange-500/10 text-orange-500 border border-orange-500/20">
               <KeyRound size={16} />
             </div>
           </div>
@@ -153,9 +153,9 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         {/* Card 4: Database Architecture */}
         <div
           className={cn(
-            "p-5 border rounded-none transition-all relative overflow-hidden",
+            "p-5 border rounded-xl transition-all relative overflow-hidden",
             isDark
-              ? "bg-card border-slate-700 text-zinc-100"
+              ? "bg-card border-zinc-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -163,7 +163,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             <span className="text-xs font-mono uppercase tracking-wider text-zinc-400">
               DB Architecture
             </span>
-            <div className="w-8 h-8 rounded-none flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-500/10 text-blue-500 border border-blue-500/20">
               <Database size={16} />
             </div>
           </div>
@@ -181,9 +181,9 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
       {/* Real-Time Ingestion Velocity Sparkline Ribbon */}
       <div
         className={cn(
-          "p-6 border rounded-none",
+          "p-6 border rounded-xl",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -195,7 +195,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
                 Real-Time Event Velocity Stream
               </h3>
               {isLiveTailActive && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-none">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-md">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   STREAMING
                 </span>
@@ -211,7 +211,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
               variant="secondary"
               size="sm"
               onClick={() => onNavigateTab("ledger")}
-              className="text-xs font-mono h-8 rounded-none"
+              className="text-xs font-mono h-8 rounded-lg"
             >
               <span>View Audit Trail</span>
               <ArrowUpRight size={13} className="ml-1" />
@@ -220,7 +220,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         </div>
 
         {/* Velocity Bar Visualization */}
-        <div className="h-28 flex items-end gap-1.5 pt-4 pb-2 px-1 border-b border-slate-700/40">
+        <div className="h-28 flex items-end gap-1.5 pt-4 pb-2 px-1 border-b border-zinc-700/40">
           {eventVelocity.map((val, idx) => {
             const heightPct = Math.max(12, Math.round((val / maxVelocity) * 100));
             const isLatest = idx === eventVelocity.length - 1;
@@ -233,7 +233,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
                 <div
                   style={{ height: `${heightPct}%` }}
                   className={cn(
-                    "w-full transition-all duration-300 rounded-none",
+                    "w-full transition-all duration-300 rounded-lg",
                     isLatest
                       ? "bg-orange-500 shadow-lg shadow-orange-500/30"
                       : isDark
@@ -242,7 +242,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
                   )}
                 />
                 {/* Tooltip on hover */}
-                <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-8 bg-zinc-900 text-white text-[10px] font-mono py-0.5 px-1.5 rounded-none border border-zinc-700 whitespace-nowrap z-20 transition-opacity">
+                <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute -top-8 bg-zinc-900 text-white text-[10px] font-mono py-0.5 px-1.5 rounded-md border border-zinc-700 whitespace-nowrap z-20 transition-opacity">
                   {val} req/s
                 </div>
               </div>
@@ -260,14 +260,14 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
       {/* Cryptographic Ledger Health & Quick Verification Action */}
       <div
         className={cn(
-          "p-6 border rounded-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6",
+          "p-6 border rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6",
           isDark
-            ? "bg-gradient-to-r from-blue-950/20 via-[#1d2634] to-[#1d2634] border-blue-900/40 text-zinc-100"
+            ? "bg-gradient-to-r from-blue-950/20 via-[#1e1f22] to-[#1e1f22] border-blue-900/40 text-zinc-100"
             : "bg-gradient-to-r from-blue-50/50 via-white to-white border-blue-200 text-zinc-900 shadow-sm",
         )}
       >
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-none bg-blue-500/10 border border-blue-500/30 text-blue-500 flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-blue-500/10 border border-blue-500/30 text-blue-500 flex items-center justify-center shrink-0">
             <ShieldCheck size={26} />
           </div>
           <div>
@@ -275,7 +275,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
               <h4 className="text-base font-bold tracking-tight">
                 Zero-Trust Ledger Integrity State
               </h4>
-              <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-none">
+              <span className="px-2 py-0.5 text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-md">
                 100% VERIFIED
               </span>
             </div>
@@ -291,7 +291,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
             variant="primary"
             onClick={runVerification}
             disabled={isVerifying}
-            className="h-10 px-5 text-xs font-mono font-bold uppercase tracking-wider bg-blue-600 hover:bg-blue-500 text-white rounded-none border border-blue-500 shadow-lg shadow-blue-500/20"
+            className="h-10 px-5 text-xs font-mono font-bold uppercase tracking-wider bg-blue-600 hover:bg-blue-500 text-white rounded-lg border border-blue-500 shadow-lg shadow-blue-500/20"
           >
             {isVerifying ? "Verifying Chain..." : "Run Chain Audit"}
           </Button>

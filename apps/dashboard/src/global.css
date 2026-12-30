@@ -5,8 +5,7 @@
 @layer base {
   :root {
     /* Light Mode Design System Tokens */
-    --background: #fafbfd;
-    --wash: #3b82f609;
+    --background: #fcfcfd;
     --foreground: #09090b;
 
     --card: #ffffff;
@@ -16,7 +15,7 @@
     --primary-foreground: #ffffff;
 
     --secondary: #f4f4f5;
-    --secondary-foreground: #252f40;
+    --secondary-foreground: #27292d;
 
     --accent: #f97316; /* Cyber Orange Accent */
     --accent-foreground: #ffffff;
@@ -24,33 +23,32 @@
     --muted: #f4f4f5;
     --muted-foreground: #71717a;
 
-    --border: #e4e4e7;
-    --input: #e4e4e7;
+    --border: #dedfe4;
+    --input: #dedfe4;
   }
 
   .dark {
     /* Dark Mode Design System Tokens */
-    --background: #141b26;
-    --wash: #5980c112;
-    --foreground: #e9eef7;
+    --background: #161719;
+    --foreground: #eeeef0;
 
-    --card: #1d2634;
-    --card-foreground: #e9eef7;
+    --card: #1e1f22;
+    --card-foreground: #eeeef0;
 
     --primary: #f97316; /* Cyber Orange in Dark Mode */
     --primary-foreground: #ffffff;
 
-    --secondary: #252f40;
-    --secondary-foreground: #e9eef7;
+    --secondary: #27292d;
+    --secondary-foreground: #eeeef0;
 
     --accent: #3b82f6; /* Electric Blue Accent */
     --accent-foreground: #ffffff;
 
-    --muted: #252f40;
+    --muted: #27292d;
     --muted-foreground: #a1a1aa;
 
-    --border: #354154;
-    --input: #354154;
+    --border: #393c42;
+    --input: #393c42;
   }
 
   *,
@@ -65,7 +63,5 @@
 @layer components {
   .dashboard-surface {
     background-color: var(--background);
-    background-image: radial-gradient(ellipse at 70% 0%, var(--wash), transparent 65%);
-    background-attachment: fixed;
   }
 }

@@ -71,7 +71,7 @@ export function DashboardLedgerTab() {
     return (
       <span
         className={cn(
-          "inline-flex items-center px-2.5 py-0.5 text-xs font-mono font-medium rounded-none border",
+          "inline-flex items-center px-2.5 py-0.5 text-xs font-mono font-medium rounded-lg border",
           isSecurityOrAdmin
             ? isDark
               ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
@@ -108,9 +108,9 @@ export function DashboardLedgerTab() {
       {/* Search & Category Filter Toolbar */}
       <div
         className={cn(
-          "p-4 border rounded-none flex flex-col md:flex-row items-center justify-between gap-3",
+          "p-4 border rounded-xl flex flex-col md:flex-row items-center justify-between gap-3",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -121,9 +121,9 @@ export function DashboardLedgerTab() {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search action, actor, sequence #, API key..."
             className={cn(
-              "w-full h-9 pl-9 pr-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors",
+              "w-full h-9 pl-9 pr-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors",
               isDark
-                ? "bg-slate-900 border-slate-700 text-white placeholder-zinc-500"
+                ? "bg-zinc-900 border-zinc-700 text-white placeholder-zinc-500"
                 : "bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400",
             )}
           />
@@ -146,13 +146,13 @@ export function DashboardLedgerTab() {
               key={cat.id}
               onClick={() => setCategoryFilter(cat.id)}
               className={cn(
-                "px-3 py-1 text-xs font-mono uppercase tracking-wider rounded-none border transition-colors shrink-0",
+                "px-3 py-1 text-xs font-mono uppercase tracking-wider rounded-lg border transition-colors shrink-0",
                 categoryFilter === cat.id
                   ? isDark
                     ? "bg-orange-500 text-white border-orange-500 font-bold"
                     : "bg-orange-600 text-white border-orange-600 font-bold"
                   : isDark
-                    ? "bg-zinc-900 border-slate-700 text-zinc-400 hover:text-white"
+                    ? "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white"
                     : "bg-zinc-100 border-zinc-300 text-zinc-600 hover:text-zinc-900",
               )}
             >
@@ -167,10 +167,10 @@ export function DashboardLedgerTab() {
         {/* Table Container (8 cols on large screens) */}
         <div
           className={cn(
-            "border rounded-none overflow-hidden transition-all",
+            "border rounded-xl overflow-hidden transition-all",
             activeLog ? "lg:col-span-7 xl:col-span-8" : "lg:col-span-12",
             isDark
-              ? "bg-card border-slate-700"
+              ? "bg-card border-zinc-700"
               : "bg-white border-zinc-200 shadow-sm",
           )}
         >
@@ -181,7 +181,7 @@ export function DashboardLedgerTab() {
                   className={cn(
                     "border-b uppercase tracking-wider text-[11px] font-bold",
                     isDark
-                      ? "bg-slate-900/80 border-slate-700 text-zinc-400"
+                      ? "bg-zinc-900/80 border-zinc-700 text-zinc-400"
                       : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
                   )}
                 >
@@ -232,7 +232,7 @@ export function DashboardLedgerTab() {
                           {log.hash.substring(0, 10)}...
                         </td>
                         <td className="py-3 px-4 text-zinc-400">
-                          <span className="px-1.5 py-0.5 text-[10px] bg-zinc-800/60 text-zinc-300 border border-zinc-700 rounded-none">
+                          <span className="px-1.5 py-0.5 text-[10px] bg-zinc-800/60 text-zinc-300 border border-zinc-700 rounded-md">
                             {log.apiKeyId}
                           </span>
                         </td>
@@ -252,14 +252,14 @@ export function DashboardLedgerTab() {
         {activeLog && (
           <div
             className={cn(
-              "lg:col-span-5 xl:col-span-4 border rounded-none p-5 space-y-4 transition-all relative",
+              "lg:col-span-5 xl:col-span-4 border rounded-xl p-5 space-y-4 transition-all relative",
               isDark
-                ? "bg-card border-slate-700 text-zinc-100"
+                ? "bg-card border-zinc-700 text-zinc-100"
                 : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
             )}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b pb-3 border-slate-700/60">
+            <div className="flex items-center justify-between border-b pb-3 border-zinc-700/60">
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold font-mono uppercase tracking-tight">
@@ -284,7 +284,7 @@ export function DashboardLedgerTab() {
             </div>
 
             {/* Inspector Tabs */}
-            <div className="flex items-center gap-1 border-b border-slate-700/60 pb-2">
+            <div className="flex items-center gap-1 border-b border-zinc-700/60 pb-2">
               {[
                 { id: "json", label: "Request Payload", icon: Code2 },
                 { id: "crypto", label: "Hash Chain", icon: ShieldCheck },
@@ -298,7 +298,7 @@ export function DashboardLedgerTab() {
                     key={tab.id}
                     onClick={() => setActiveDrawerTab(tab.id as "json" | "crypto" | "curl")}
                     className={cn(
-                      "flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono uppercase tracking-wider rounded-none border transition-colors",
+                      "flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono uppercase tracking-wider rounded-lg border transition-colors",
                       isActive
                         ? isDark
                           ? "bg-blue-600 text-white border-blue-500 font-bold"
@@ -340,7 +340,7 @@ export function DashboardLedgerTab() {
                         "json_payload",
                       )
                     }
-                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-none"
+                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-lg"
                   >
                     {copiedField === "json_payload" ? (
                       <>
@@ -358,9 +358,9 @@ export function DashboardLedgerTab() {
 
                 <pre
                   className={cn(
-                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-none",
+                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-xl",
                     isDark
-                      ? "bg-slate-900 border-slate-700 text-blue-400"
+                      ? "bg-zinc-900 border-zinc-700 text-blue-400"
                       : "bg-zinc-50 border-zinc-200 text-blue-700",
                   )}
                 >
@@ -384,14 +384,14 @@ export function DashboardLedgerTab() {
             {/* Drawer Tab 2: Cryptographic Verification Tree */}
             {activeDrawerTab === "crypto" && (
               <div className="space-y-3 font-mono text-xs">
-                <div className="p-3 border rounded-none bg-blue-500/5 border-blue-500/20 space-y-2">
+                <div className="p-3 border rounded-lg bg-blue-500/5 border-blue-500/20 space-y-2">
                   <div className="text-[11px] text-zinc-400 uppercase">Block Hash H(N)</div>
                   <div className="text-xs font-bold text-blue-400 break-all">
                     {activeLog.hash}
                   </div>
                 </div>
 
-                <div className="p-3 border rounded-none bg-zinc-900/40 border-slate-700 space-y-2">
+                <div className="p-3 border rounded-lg bg-zinc-900/40 border-zinc-700 space-y-2">
                   <div className="text-[11px] text-zinc-400 uppercase">Preceding Hash H(N-1)</div>
                   <div className="text-xs font-bold text-zinc-300 break-all">
                     {activeLog.previousHash}
@@ -413,7 +413,7 @@ export function DashboardLedgerTab() {
                   <span className="text-[11px] font-mono text-zinc-400">Terminal Command</span>
                   <button
                     onClick={() => copyToClipboard(getCurlCode(activeLog), "curl_code")}
-                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-none"
+                    className="flex items-center gap-1 text-[11px] font-mono text-zinc-400 hover:text-white px-2 py-0.5 border border-zinc-700 bg-zinc-900 rounded-lg"
                   >
                     {copiedField === "curl_code" ? (
                       <>
@@ -431,9 +431,9 @@ export function DashboardLedgerTab() {
 
                 <pre
                   className={cn(
-                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-none",
+                    "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-xl",
                     isDark
-                      ? "bg-slate-900 border-slate-700 text-zinc-300"
+                      ? "bg-zinc-900 border-zinc-700 text-zinc-300"
                       : "bg-zinc-50 border-zinc-200 text-zinc-800",
                   )}
                 >

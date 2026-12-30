@@ -64,15 +64,15 @@ export default function Dashboard() {
         {/* Top Dashboard Header Bar */}
         <div
           className={cn(
-            "p-5 border rounded-none flex flex-col md:flex-row md:items-center justify-between gap-4",
+            "p-5 border rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4",
             isDark
-              ? "bg-card border-slate-700"
+              ? "bg-card border-zinc-700"
               : "bg-white border-zinc-200 shadow-sm",
           )}
         >
           {/* Org Info & Switcher */}
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-none bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center font-bold font-mono shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center font-bold font-mono shrink-0">
               <Building size={20} />
             </div>
             <div className="min-w-0">
@@ -80,7 +80,7 @@ export default function Dashboard() {
                 <h1 className="text-base font-bold tracking-tight font-mono">
                   {org.name}
                 </h1>
-                <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-orange-500/10 text-orange-400 border border-orange-500/30 rounded-none font-bold">
+                <span className="px-2 py-0.5 text-[10px] font-mono uppercase bg-orange-500/10 text-orange-400 border border-orange-500/30 rounded-md font-bold">
                   {org.plan}
                 </span>
               </div>
@@ -96,9 +96,9 @@ export default function Dashboard() {
             <a
               href={`${WEB_URL}/docs`}
               className={cn(
-                "h-9 px-3 text-xs font-mono rounded-none border flex items-center gap-1.5 transition-colors",
+                "h-9 px-3 text-xs font-mono rounded-lg border flex items-center gap-1.5 transition-colors",
                 isDark
-                  ? "bg-zinc-900 border-slate-700 text-zinc-300 hover:border-zinc-700"
+                  ? "bg-zinc-900 border-zinc-700 text-zinc-300 hover:border-zinc-700"
                   : "bg-zinc-100 border-zinc-300 text-zinc-700 hover:border-zinc-400",
               )}
             >
@@ -111,9 +111,9 @@ export default function Dashboard() {
               onClick={toggleTheme}
               aria-label="Toggle Theme"
               className={cn(
-                "h-9 w-9 rounded-none border flex items-center justify-center transition-colors",
+                "h-9 w-9 rounded-lg border flex items-center justify-center transition-colors",
                 isDark
-                  ? "bg-zinc-900 border-slate-700 text-orange-500 hover:border-zinc-700"
+                  ? "bg-zinc-900 border-zinc-700 text-orange-500 hover:border-zinc-700"
                   : "bg-zinc-100 border-zinc-300 text-blue-600 hover:border-zinc-400",
               )}
             >
@@ -124,11 +124,11 @@ export default function Dashboard() {
               type="button"
               onClick={toggleLiveTail}
               className={cn(
-                "h-9 px-3 text-xs font-mono font-medium rounded-none border flex items-center gap-2 transition-colors",
+                "h-9 px-3 text-xs font-mono font-medium rounded-lg border flex items-center gap-2 transition-colors",
                 isLiveTailActive
                   ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400 font-bold"
                   : isDark
-                    ? "bg-zinc-900 border-slate-700 text-zinc-400"
+                    ? "bg-zinc-900 border-zinc-700 text-zinc-400"
                     : "bg-zinc-100 border-zinc-300 text-zinc-600",
               )}
             >
@@ -151,7 +151,7 @@ export default function Dashboard() {
               variant="primary"
               onClick={() => void runVerification()}
               disabled={isVerifying || !org.id}
-              className="h-9 px-4 text-xs font-mono font-bold uppercase bg-blue-600 hover:bg-blue-500 text-white rounded-none border border-blue-500 flex items-center gap-1.5 shadow-md shadow-blue-500/10"
+              className="h-9 px-4 text-xs font-mono font-bold uppercase bg-blue-600 hover:bg-blue-500 text-white rounded-lg border border-blue-500 flex items-center gap-1.5 shadow-md shadow-blue-500/10"
             >
               <ShieldCheck size={14} />
               <span>{isVerifying ? "Verifying..." : "Verify Ledger"}</span>
@@ -160,7 +160,7 @@ export default function Dashboard() {
             <div
               className={cn(
                 "flex items-center gap-2 pl-3 border-l",
-                isDark ? "border-slate-700" : "border-zinc-300",
+                isDark ? "border-zinc-700" : "border-zinc-300",
               )}
             >
               <OrganizationSwitcher
@@ -195,7 +195,7 @@ export default function Dashboard() {
         <div
           className={cn(
             "border-b flex items-center gap-1 overflow-x-auto",
-            isDark ? "border-slate-700" : "border-zinc-200",
+            isDark ? "border-zinc-700" : "border-zinc-200",
           )}
         >
           {TABS.map((tab) => {
