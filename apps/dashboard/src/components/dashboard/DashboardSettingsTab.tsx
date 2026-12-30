@@ -49,13 +49,13 @@ export function DashboardSettingsTab() {
       {/* Organization Profile Card */}
       <div
         className={cn(
-          "p-6 border rounded-none space-y-4",
+          "p-6 border rounded-xl space-y-4",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-zinc-700/60">
           <Building size={18} className="text-orange-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Organization Profile
@@ -72,9 +72,9 @@ export function DashboardSettingsTab() {
               readOnly
               value={org.name}
               className={cn(
-                "w-full h-9 px-3 text-xs font-mono border rounded-none select-none",
+                "w-full h-9 px-3 text-xs font-mono border rounded-lg select-none",
                 isDark
-                  ? "bg-slate-900/80 border-slate-700 text-zinc-300"
+                  ? "bg-zinc-900/80 border-zinc-700 text-zinc-300"
                   : "bg-zinc-100 border-zinc-300 text-zinc-700",
               )}
             />
@@ -88,9 +88,9 @@ export function DashboardSettingsTab() {
               readOnly
               value={org.id}
               className={cn(
-                "w-full h-9 px-3 text-xs font-mono border rounded-none select-none",
+                "w-full h-9 px-3 text-xs font-mono border rounded-lg select-none",
                 isDark
-                  ? "bg-slate-900/80 border-slate-700 text-orange-400 font-bold"
+                  ? "bg-zinc-900/80 border-zinc-700 text-orange-400 font-bold"
                   : "bg-zinc-100 border-zinc-300 text-orange-600 font-bold",
               )}
             />
@@ -101,13 +101,13 @@ export function DashboardSettingsTab() {
       {/* Database Mode Switcher Card */}
       <div
         className={cn(
-          "p-6 border rounded-none space-y-5",
+          "p-6 border rounded-xl space-y-5",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-zinc-700/60">
           <Database size={18} className="text-blue-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Database Architecture &amp; BYODB Gateway
@@ -124,13 +124,13 @@ export function DashboardSettingsTab() {
             <div
               onClick={() => setDbMode("HOSTED")}
               className={cn(
-                "p-4 border rounded-none cursor-pointer transition-all",
+                "p-4 border rounded-xl cursor-pointer transition-all",
                 dbMode === "HOSTED"
                   ? isDark
                     ? "bg-blue-500/10 border-blue-500 text-white"
                     : "bg-blue-50/80 border-blue-600 text-zinc-900"
                   : isDark
-                    ? "bg-slate-900 border-slate-700 text-zinc-400 hover:border-zinc-700"
+                    ? "bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-700"
                     : "bg-zinc-50 border-zinc-300 text-zinc-600 hover:border-zinc-400",
               )}
             >
@@ -151,13 +151,13 @@ export function DashboardSettingsTab() {
             <div
               onClick={() => setDbMode("BYODB")}
               className={cn(
-                "p-4 border rounded-none cursor-pointer transition-all",
+                "p-4 border rounded-xl cursor-pointer transition-all",
                 dbMode === "BYODB"
                   ? isDark
                     ? "bg-orange-500/10 border-orange-500 text-white"
                     : "bg-orange-50/80 border-orange-600 text-zinc-900"
                   : isDark
-                    ? "bg-slate-900 border-slate-700 text-zinc-400 hover:border-zinc-700"
+                    ? "bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-700"
                     : "bg-zinc-50 border-zinc-300 text-zinc-600 hover:border-zinc-400",
               )}
             >
@@ -178,7 +178,7 @@ export function DashboardSettingsTab() {
 
         {/* BYODB Connection String Input & Test Diagnostic */}
         {dbMode === "BYODB" && (
-          <div className="p-4 bg-slate-900/80 border border-slate-700 rounded-none space-y-3">
+          <div className="p-4 bg-zinc-900/80 border border-zinc-700 rounded-xl space-y-3">
             <div>
               <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
                 PostgreSQL Connection URL
@@ -190,7 +190,7 @@ export function DashboardSettingsTab() {
                   onChange={(e) => setDatabaseUrl(e.target.value)}
                   placeholder="postgresql://user:pass@host:5432/prooflog_ledger"
                   className={cn(
-                    "w-full h-9 px-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500",
+                    "w-full h-9 px-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500",
                     isDark
                       ? "bg-zinc-900 border-zinc-700 text-white"
                       : "bg-white border-zinc-300 text-zinc-900",
@@ -201,7 +201,7 @@ export function DashboardSettingsTab() {
                   variant="secondary"
                   onClick={handleTestConnection}
                   disabled={isTesting}
-                  className="h-9 px-4 text-xs font-mono font-bold uppercase rounded-none shrink-0 flex items-center gap-1.5"
+                  className="h-9 px-4 text-xs font-mono font-bold uppercase rounded-lg shrink-0 flex items-center gap-1.5"
                 >
                   <Zap size={14} className="text-orange-500" />
                   <span>{isTesting ? "Testing..." : "Test Connection"}</span>
@@ -210,7 +210,7 @@ export function DashboardSettingsTab() {
             </div>
 
             {testResult && (
-              <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-none text-xs font-mono text-emerald-400 flex items-center gap-2">
+              <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-xs font-mono text-emerald-400 flex items-center gap-2">
                 <CheckCircle2 size={14} className="shrink-0" />
                 <span>
                   Connected successfully! Round-trip latency:{" "}
@@ -225,13 +225,13 @@ export function DashboardSettingsTab() {
       {/* Webhook & Notification Card */}
       <div
         className={cn(
-          "p-6 border rounded-none space-y-4",
+          "p-6 border rounded-xl space-y-4",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-zinc-700/60">
           <Bell size={18} className="text-orange-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Tamper Alert Webhooks
@@ -248,9 +248,9 @@ export function DashboardSettingsTab() {
             onChange={(e) => setWebhookUrl(e.target.value)}
             placeholder="https://api.acme.com/webhooks/prooflog-tamper-alerts"
             className={cn(
-              "w-full h-9 px-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500",
+              "w-full h-9 px-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500",
               isDark
-                ? "bg-slate-900 border-slate-700 text-white"
+                ? "bg-zinc-900 border-zinc-700 text-white"
                 : "bg-zinc-50 border-zinc-300 text-zinc-900",
             )}
           />
@@ -272,7 +272,7 @@ export function DashboardSettingsTab() {
         <Button
           type="submit"
           variant="primary"
-          className="h-10 px-6 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-none border border-orange-500 shadow-lg shadow-orange-500/20"
+          className="h-10 px-6 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500 shadow-lg shadow-orange-500/20"
         >
           Save Configuration
         </Button>

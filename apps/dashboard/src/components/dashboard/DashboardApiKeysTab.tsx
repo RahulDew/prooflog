@@ -117,9 +117,9 @@ export function DashboardApiKeysTab() {
       {/* Header with CTA Button */}
       <div
         className={cn(
-          "p-5 border rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+          "p-5 border rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4",
           isDark
-            ? "bg-card border-slate-700 text-zinc-100"
+            ? "bg-card border-zinc-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -138,7 +138,7 @@ export function DashboardApiKeysTab() {
         <Button
           variant="primary"
           onClick={() => setIsCreateModalOpen(true)}
-          className="h-9 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-none border border-orange-500 flex items-center gap-2"
+          className="h-9 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500 flex items-center gap-2"
         >
           <Plus size={14} />
           <span>Generate New Key</span>
@@ -155,9 +155,9 @@ export function DashboardApiKeysTab() {
       {/* Keys Table */}
       <div
         className={cn(
-          "border rounded-none overflow-hidden",
+          "border rounded-xl overflow-hidden",
           isDark
-            ? "bg-card border-slate-700"
+            ? "bg-card border-zinc-700"
             : "bg-white border-zinc-200 shadow-sm",
         )}
       >
@@ -168,7 +168,7 @@ export function DashboardApiKeysTab() {
                 className={cn(
                   "border-b uppercase tracking-wider text-[11px] font-bold",
                   isDark
-                    ? "bg-slate-900/80 border-slate-700 text-zinc-400"
+                    ? "bg-zinc-900/80 border-zinc-700 text-zinc-400"
                     : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
                 )}
               >
@@ -200,7 +200,7 @@ export function DashboardApiKeysTab() {
                         </span>
                         <span
                           className={cn(
-                            "px-1.5 py-0.2 text-[10px] uppercase rounded-none border font-mono font-normal",
+                            "px-1.5 py-0.2 text-[10px] uppercase rounded-md border font-mono font-normal",
                             key.environment === "PRODUCTION"
                               ? isDark
                                 ? "bg-orange-500/10 text-orange-400 border-orange-500/30"
@@ -222,7 +222,7 @@ export function DashboardApiKeysTab() {
                         {key.scopes.map((scope) => (
                           <span
                             key={scope}
-                            className="px-1.5 py-0.5 text-[10px] bg-zinc-800/70 text-zinc-300 border border-zinc-700 rounded-none"
+                            className="px-1.5 py-0.5 text-[10px] bg-zinc-800/70 text-zinc-300 border border-zinc-700 rounded-md"
                           >
                             {scope}
                           </span>
@@ -236,7 +236,7 @@ export function DashboardApiKeysTab() {
                     <td className="py-3.5 px-4">
                       <span
                         className={cn(
-                          "px-2 py-0.5 text-[10px] font-bold rounded-none border",
+                          "px-2 py-0.5 text-[10px] font-bold rounded-md border",
                           isActive
                             ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
                             : "bg-zinc-800 text-zinc-400 border-zinc-700",
@@ -252,7 +252,7 @@ export function DashboardApiKeysTab() {
                             type="button"
                             onClick={() => void handleRotateKey(key.id)}
                             disabled={busyKeyId === key.id}
-                            className="p-1.5 text-zinc-400 hover:text-orange-400 border border-zinc-700 bg-zinc-900 rounded-none transition-colors disabled:opacity-50"
+                            className="p-1.5 text-zinc-400 hover:text-orange-400 border border-zinc-700 bg-zinc-900 rounded-lg transition-colors disabled:opacity-50"
                             title="Rotate Key"
                           >
                             <RotateCcw size={13} />
@@ -261,7 +261,7 @@ export function DashboardApiKeysTab() {
                             type="button"
                             onClick={() => void handleRevokeKey(key.id)}
                             disabled={busyKeyId === key.id}
-                            className="p-1.5 text-zinc-400 hover:text-red-400 border border-zinc-700 bg-zinc-900 rounded-none transition-colors disabled:opacity-50"
+                            className="p-1.5 text-zinc-400 hover:text-red-400 border border-zinc-700 bg-zinc-900 rounded-lg transition-colors disabled:opacity-50"
                             title="Revoke Key"
                           >
                             <Trash2 size={13} />
@@ -289,9 +289,9 @@ export function DashboardApiKeysTab() {
 
           <div
             className={cn(
-              "relative w-full max-w-lg p-6 border shadow-2xl z-10 rounded-none transition-all",
+              "relative w-full max-w-lg p-6 border shadow-2xl z-10 rounded-xl transition-all",
               isDark
-                ? "bg-card border-slate-700 text-zinc-100"
+                ? "bg-card border-zinc-700 text-zinc-100"
                 : "bg-white border-zinc-200 text-zinc-900",
             )}
           >
@@ -324,9 +324,9 @@ export function DashboardApiKeysTab() {
                     onChange={(e) => setNewKeyName(e.target.value)}
                     placeholder="e.g. Production Ingestion Primary"
                     className={cn(
-                      "w-full h-9 px-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500",
+                      "w-full h-9 px-3 text-xs font-mono border rounded-lg focus:outline-none focus:ring-1 focus:ring-orange-500",
                       isDark
-                        ? "bg-slate-900 border-slate-700 text-white"
+                        ? "bg-zinc-900 border-zinc-700 text-white"
                         : "bg-zinc-50 border-zinc-300 text-zinc-900",
                     )}
                   />
@@ -343,10 +343,10 @@ export function DashboardApiKeysTab() {
                         type="button"
                         onClick={() => setNewKeyEnv(env)}
                         className={cn(
-                          "py-2 text-xs font-mono font-bold uppercase border rounded-none transition-colors",
+                          "py-2 text-xs font-mono font-bold uppercase border rounded-lg transition-colors",
                           newKeyEnv === env
                             ? "bg-orange-500/10 border-orange-500 text-orange-400"
-                            : "bg-zinc-900 border-slate-700 text-zinc-400 hover:text-white",
+                            : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:text-white",
                         )}
                       >
                         {env === "PRODUCTION" ? "pl_live_ (Production)" : "pl_test_ (Test/CI)"}
@@ -373,7 +373,7 @@ export function DashboardApiKeysTab() {
                           type="checkbox"
                           checked={newKeyScopes.includes(s.id)}
                           onChange={() => toggleScope(s.id)}
-                          className="rounded-none border-zinc-700 text-orange-500 focus:ring-0"
+                          className="rounded-lg border-zinc-700 text-orange-500 focus:ring-0"
                         />
                         <span className={isDark ? "text-zinc-300" : "text-zinc-700"}>
                           {s.label}
@@ -388,7 +388,7 @@ export function DashboardApiKeysTab() {
                     type="button"
                     variant="secondary"
                     onClick={handleCloseModal}
-                    className="text-xs font-mono h-9 rounded-none"
+                    className="text-xs font-mono h-9 rounded-lg"
                   >
                     Cancel
                   </Button>
@@ -396,7 +396,7 @@ export function DashboardApiKeysTab() {
                     type="submit"
                     variant="primary"
                     disabled={!newKeyName.trim() || newKeyScopes.length === 0 || isSubmitting}
-                    className="text-xs font-mono font-bold uppercase h-9 bg-orange-600 hover:bg-orange-500 text-white rounded-none border border-orange-500"
+                    className="text-xs font-mono font-bold uppercase h-9 bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500"
                   >
                     {isSubmitting ? "Creating..." : "Create API Key"}
                   </Button>
@@ -410,7 +410,7 @@ export function DashboardApiKeysTab() {
                   <span>API Key Created Successfully</span>
                 </div>
 
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-none text-xs font-mono text-amber-400 flex items-start gap-2">
+                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-mono text-amber-400 flex items-start gap-2">
                   <AlertTriangle size={16} className="shrink-0 mt-0.5" />
                   <span>
                     Copy this secret key immediately. For security, ProofLog will{" "}
@@ -427,13 +427,13 @@ export function DashboardApiKeysTab() {
                       type="text"
                       readOnly
                       value={revealedSecret}
-                      className="w-full h-10 px-3 text-xs font-mono bg-slate-900 border border-slate-700 text-orange-400 font-bold select-all rounded-none"
+                      className="w-full h-10 px-3 text-xs font-mono bg-zinc-900 border border-zinc-700 text-orange-400 font-bold select-all rounded-lg"
                     />
                     <Button
                       type="button"
                       variant="primary"
                       onClick={copySecretToClipboard}
-                      className="h-10 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-none border border-orange-500 flex items-center gap-1.5 shrink-0"
+                      className="h-10 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500 flex items-center gap-1.5 shrink-0"
                     >
                       {copiedKey ? <Check size={14} /> : <Copy size={14} />}
                       <span>{copiedKey ? "Copied!" : "Copy"}</span>
@@ -446,7 +446,7 @@ export function DashboardApiKeysTab() {
                     type="button"
                     variant="secondary"
                     onClick={handleCloseModal}
-                    className="text-xs font-mono h-9 rounded-none px-5"
+                    className="text-xs font-mono h-9 rounded-lg px-5"
                   >
                     I Have Saved My Secret Key
                   </Button>
