@@ -203,6 +203,15 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
     });
   });
 
+  it.each(["/v1/ingest", "/v1/ingest/batch"])("rejects a mismatched SDK workspace on %s", async (path) => {
+    mockLimit.mockResolvedValueOnce([mockActiveKey]);
+    const res = await app.request(path, {
+      method: "POST",
+      headers: { Authorization: "Bearer test", "X-Org-Id": "other" },
+    }, mockEnv);
+    expect(res.status).toBe(403);
+  });
+
   it("should accept ingest and return 202 if authenticated with valid scope", async () => {
     // mock api keys fetch
     mockLimit.mockResolvedValueOnce([mockActiveKey]);

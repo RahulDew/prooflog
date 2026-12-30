@@ -83,10 +83,10 @@ export async function fetchMe(token: string): Promise<{
   return json.data;
 }
 
-export async function fetchApiKeys(token: string): Promise<ApiKeyResponseItem[]> {
+export async function fetchApiKeys(token: string, workspaceId: string): Promise<ApiKeyResponseItem[]> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys`, {
     method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { "X-Org-Id": workspaceId, Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
   const json = (await res.json().catch(() => null)) as {
@@ -104,11 +104,13 @@ export async function fetchApiKeys(token: string): Promise<ApiKeyResponseItem[]>
 
 export async function createApiKeyRequest(
   token: string,
+  workspaceId: string,
   payload: { name: string; scopes: string[]; expiresAt?: string },
 ): Promise<{ key: string; apiKey: ApiKeyResponseItem }> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys`, {
     method: "POST",
     headers: {
+      "X-Org-Id": workspaceId,
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
@@ -121,7 +123,7 @@ export async function createApiKeyRequest(
     data?: { key: string; apiKey: ApiKeyResponseItem };
   } | null;
 
-  if (!res.ok || !json?.success || !json.data) {
+  if (!res.ok || !json?.success || !json.data?.key || !json.data.apiKey?.id) {
     throw new Error(json?.error || `Failed to create API key (HTTP ${res.status})`);
   }
 
@@ -130,11 +132,12 @@ export async function createApiKeyRequest(
 
 export async function revokeApiKeyRequest(
   token: string,
+  workspaceId: string,
   id: string,
 ): Promise<ApiKeyResponseItem> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { "X-Org-Id": workspaceId, Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
   const json = (await res.json().catch(() => null)) as {
@@ -143,7 +146,7 @@ export async function revokeApiKeyRequest(
     data?: { apiKey: ApiKeyResponseItem };
   } | null;
 
-  if (!res.ok || !json?.success || !json.data?.apiKey) {
+  if (!res.ok || !json?.success || json.data?.apiKey?.id !== id || json.data.apiKey.status.toLowerCase() !== "revoked") {
     throw new Error(json?.error || `Failed to revoke API key (HTTP ${res.status})`);
   }
 

@@ -1,3 +1,4 @@
+import { matchWorkspace } from "../middleware/log-access.middleware";
 import { Hono } from "hono";
 import type { AppEnv } from "../config/env";
 import {
@@ -16,7 +17,7 @@ import {
 const apiKeys = new Hono<AppEnv>();
 const keyRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 60 });
 
-apiKeys.use("*", requireClerkAuth(), keyRateLimit);
+apiKeys.use("*", requireClerkAuth(), matchWorkspace, keyRateLimit);
 
 apiKeys.get("/", listApiKeysHandler);
 apiKeys.post("/", validate("json", CreateApiKeySchema), createApiKeyHandler);

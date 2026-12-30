@@ -76,6 +76,7 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
     );
   }
 
+  context.header("Cache-Control", "private, no-store");
   const body = context.req.valid("json");
   const { rawKey, prefix, hashedKey } = await generateApiKey("pl_live_");
   const db = getDb(context.env.DATABASE_URL);

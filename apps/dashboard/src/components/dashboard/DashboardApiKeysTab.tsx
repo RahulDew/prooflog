@@ -12,21 +12,24 @@ import { CopyButton } from "../ui/CopyButton";
 const permissions = ["logs:write", "logs:read", "logs:verify"];
 type Action = "Create" | "Rotate" | "Revoke";
 export function DashboardApiKeysTab() {
-  const { token } = useDashboard();
+  const { token, org } = useDashboard();
+  const workspaceId = org?.id;
   const [keys, setKeys] = useState<ApiKeyResponseItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, retry] = useState(0);
   const [action, setAction] = useState<Action>("Create");
   const [target, setTarget] = useState<ApiKeyResponseItem>();
   const [secret, setSecret] = useState("");
+  const [uncertain, setUncertain] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
+    if (!workspaceId) return;
     let cancelled = false;
     token()
-      .then(fetchApiKeys)
+      .then((session) => fetchApiKeys(session, workspaceId))
       .then((data) => {
         if (!cancelled) {
           setKeys(data);
@@ -39,25 +42,26 @@ export function DashboardApiKeysTab() {
     return () => {
       cancelled = true;
     };
-  }, [token, attempt]);
+  }, [token, attempt, workspaceId]);
 
   function open(kind: Action, key?: ApiKeyResponseItem) {
     setTarget(key);
     setAction(kind);
     setMessage("");
     setSecret("");
+    dialog.current?.querySelector("form")?.reset();
     dialog.current?.showModal();
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !workspaceId || secret || uncertain) return;
     const form = new FormData(e.currentTarget);
     setMessage("");
     setBusy(true);
     try {
       const session = await token();
       if (action === "Revoke" && target) {
-        const updated = await revokeApiKeyRequest(session, target.id);
+        const updated = await revokeApiKeyRequest(session, workspaceId, target.id);
         setKeys(
           (prev) =>
             prev?.map((k) => (k.id === updated.id ? updated : k)) ?? null,
@@ -74,7 +78,7 @@ export function DashboardApiKeysTab() {
           setMessage("Enter a name and select at least one permission.");
           return;
         }
-        const created = await createApiKeyRequest(session, {
+        const created = await createApiKeyRequest(session, workspaceId, {
           name,
           scopes,
           ...(target?.expiresAt ? { expiresAt: target.expiresAt } : {}),
@@ -83,6 +87,7 @@ export function DashboardApiKeysTab() {
         setKeys((prev) => [created.apiKey, ...(prev ?? [])]);
       }
     } catch {
+      setUncertain(true);
       setMessage(
         "Couldn’t confirm the change. Refresh the key list before trying again.",
       );
@@ -125,7 +130,7 @@ export function DashboardApiKeysTab() {
               <div>
                 <h2>{key.name || "Untitled key"}</h2>
                 <p>
-                  <code>{key.prefix}…</code> ·{" "}
+                  <code>{key.prefix.replace(/(\.\.\.|…)$/, "")}…</code> ·{" "}
                   {expired && active ? "Expired" : key.status.toLowerCase()} ·{" "}
                   {new Date(key.createdAt).toLocaleDateString()}
                 </p>
@@ -159,7 +164,14 @@ export function DashboardApiKeysTab() {
         onCancel={(e) => {
           if (busy) e.preventDefault();
         }}
-        onClose={() => setSecret("")}
+        onClose={() => {
+          setSecret("");
+          if (uncertain) {
+            setUncertain(false);
+            setKeys(null);
+            retry((i) => i + 1);
+          }
+        }}
       >
         <div className="pl-row">
           <h2>{secret ? "Save your new API key" : action + " live key"}</h2>
@@ -223,13 +235,19 @@ export function DashboardApiKeysTab() {
                 {message}
               </p>
             )}
-            <button className="pl-primary" disabled={busy}>
-              {busy
-                ? "Working…"
-                : action === "Rotate"
-                  ? "Create replacement"
-                  : action + " key"}
-            </button>
+            {uncertain ? (
+              <button type="button" className="pl-primary" onClick={() => dialog.current?.close()}>
+                Refresh keys
+              </button>
+            ) : (
+              <button className="pl-primary" disabled={busy}>
+                {busy
+                  ? "Working…"
+                  : action === "Rotate"
+                    ? "Create replacement"
+                    : action + " key"}
+              </button>
+            )}
           </form>
         )}
       </dialog>

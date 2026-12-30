@@ -147,6 +147,20 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
     expect(mockInsert).toHaveBeenCalledTimes(1);
   });
 
+  it.each(["GET", "POST", "DELETE"])("rejects stale workspace selection on %s keys", async (method) => {
+    mockVerifyToken.mockResolvedValueOnce({ sub: "user_one", org_id: mockOrg.clerkOrgId });
+    mockLimit.mockResolvedValueOnce([mockOrg]);
+    const path = method === "DELETE" ? "/v1/api-keys/" + mockApiKeyRow.id : "/v1/api-keys";
+    const res = await app.request(path, {
+      method,
+      headers: { Authorization: "Bearer valid.jwt.token", "X-Org-Id": "other" },
+    }, clerkEnv);
+    expect(res.status).toBe(403);
+    expect(mockUpdate).not.toHaveBeenCalled();
+    expect(mockInsert).not.toHaveBeenCalled();
+    expect(mockOrderBy).not.toHaveBeenCalled();
+  });
+
   it("lists API keys without returning hashedKey", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
@@ -200,6 +214,7 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
     );
 
     expect(res.status).toBe(201);
+    expect(res.headers.get("Cache-Control")).toContain("no-store");
     const json = (await res.json()) as {
       success: boolean;
       data: { key: string; apiKey: { id: string } };
