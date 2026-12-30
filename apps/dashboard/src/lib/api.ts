@@ -167,6 +167,7 @@ export async function revokeApiKeyRequest(
 
 export async function fetchApiAuditEntries(
   orgId: string,
+  token: string,
   limit = 50,
 ): Promise<{ success: boolean; data: ApiLogEntry[]; fromApi: boolean }> {
   try {
@@ -176,7 +177,7 @@ export async function fetchApiAuditEntries(
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "X-Org-Id": orgId,
+          Authorization: `Bearer ${token}`,
         },
         signal: AbortSignal.timeout(4000),
       },
@@ -204,6 +205,7 @@ export async function fetchApiAuditEntries(
 
 export async function verifyApiOrgChain(
   orgId: string,
+  token: string,
 ): Promise<{ success: boolean; data?: ApiVerifyResponse; fromApi: boolean }> {
   try {
     const res = await fetch(
@@ -212,7 +214,7 @@ export async function verifyApiOrgChain(
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "X-Org-Id": orgId,
+          Authorization: `Bearer ${token}`,
         },
         signal: AbortSignal.timeout(5000),
       },
