@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/react";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   Shield,
@@ -229,10 +229,14 @@ function WorkspaceVerifier() {
     }
   }
 
+  const verifyLinkedOrg = useEffectEvent((id: string) => {
+    void runVerification(id);
+  });
+
   useEffect(() => {
     if (orgQueryParam) {
       setSelectedOrg(orgQueryParam);
-      void runVerification(orgQueryParam);
+      verifyLinkedOrg(orgQueryParam);
     }
   }, [orgQueryParam]);
 
