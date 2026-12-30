@@ -1,10 +1,9 @@
+import { CopyButton } from "../ui/CopyButton";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
   KeyRound,
   Plus,
-  Copy,
-  Check,
   AlertTriangle,
   RotateCcw,
   Trash2,
@@ -28,7 +27,6 @@ export function DashboardApiKeysTab() {
     "logs:read",
   ]);
   const [revealedSecret, setRevealedSecret] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [busyKeyId, setBusyKeyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -96,14 +94,6 @@ export function DashboardApiKeysTab() {
     setActionError(null);
     setNewKeyName("");
     setNewKeyScopes(["logs:write", "logs:read"]);
-  }
-
-  function copySecretToClipboard() {
-    if (revealedSecret) {
-      void navigator.clipboard.writeText(revealedSecret);
-      setCopiedKey(true);
-      setTimeout(() => setCopiedKey(false), 2000);
-    }
   }
 
   function toggleScope(scope: string) {
@@ -429,15 +419,7 @@ export function DashboardApiKeysTab() {
                       value={revealedSecret}
                       className="w-full h-10 px-3 text-xs font-mono bg-zinc-900 border border-zinc-700 text-orange-400 font-bold select-all rounded-lg"
                     />
-                    <Button
-                      type="button"
-                      variant="primary"
-                      onClick={copySecretToClipboard}
-                      className="h-10 px-4 text-xs font-mono font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white rounded-lg border border-orange-500 flex items-center gap-1.5 shrink-0"
-                    >
-                      {copiedKey ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedKey ? "Copied!" : "Copy"}</span>
-                    </Button>
+                    <CopyButton text={revealedSecret} description="Copy API key" />
                   </div>
                 </div>
 
