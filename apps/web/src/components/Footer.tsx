@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { FOOTER_CONTENT } from "../constants/footer.constants";
 import { cn } from "../lib/utils";
@@ -8,6 +8,7 @@ export interface FooterProps {
 }
 
 export function Footer({ className = "" }: FooterProps) {
+  const home = useLocation().pathname === "/";
   const { isDark } = useTheme();
 
   return (
@@ -20,7 +21,12 @@ export function Footer({ className = "" }: FooterProps) {
         className,
       )}
     >
-      <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
+      <div
+        className={cn(
+          "mx-auto py-12 md:py-16",
+          home ? "w-[90%] max-w-6xl" : "max-w-7xl px-6",
+        )}
+      >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand Info */}
           <div className="md:col-span-2 space-y-4">
@@ -41,11 +47,14 @@ export function Footer({ className = "" }: FooterProps) {
             </Link>
             <p
               className={cn(
-                "text-xs max-w-sm leading-relaxed",
+                "max-w-sm leading-relaxed",
+                home ? "text-base" : "text-xs",
                 isDark ? "text-zinc-400" : "text-zinc-600",
               )}
             >
-              {FOOTER_CONTENT.brandDescription}
+              {home
+                ? "Open-source audit logging for applications that need a verifiable history of user activity."
+                : FOOTER_CONTENT.brandDescription}
             </p>
           </div>
 
@@ -54,7 +63,12 @@ export function Footer({ className = "" }: FooterProps) {
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-orange-500 mb-4">
               {FOOTER_CONTENT.productTitle}
             </h4>
-            <ul className="space-y-2 text-xs font-mono">
+            <ul
+              className={cn(
+                "space-y-2",
+                home ? "text-sm" : "text-xs font-mono",
+              )}
+            >
               {FOOTER_CONTENT.productLinks.map((link, idx) => (
                 <li key={idx}>
                   <Link
@@ -78,7 +92,12 @@ export function Footer({ className = "" }: FooterProps) {
             <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-blue-500 mb-4">
               {FOOTER_CONTENT.developerTitle}
             </h4>
-            <ul className="space-y-2 text-xs font-mono">
+            <ul
+              className={cn(
+                "space-y-2",
+                home ? "text-sm" : "text-xs font-mono",
+              )}
+            >
               {FOOTER_CONTENT.developerLinks.map((link, idx) => (
                 <li key={idx}>
                   {link.external ? (
@@ -124,10 +143,16 @@ export function Footer({ className = "" }: FooterProps) {
         >
           <p>{FOOTER_CONTENT.copyright}</p>
 
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-[2px] bg-emerald-400" />
-            <span>{FOOTER_CONTENT.bottomStatus}</span>
-          </div>
+          {home ? (
+            <a href="#page-top" className="hover:underline">
+              Back to top ↑
+            </a>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-[2px] bg-emerald-400" />
+              <span>{FOOTER_CONTENT.bottomStatus}</span>
+            </div>
+          )}
         </div>
       </div>
     </footer>

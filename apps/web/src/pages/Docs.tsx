@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { Info, AlertTriangle, Lightbulb } from "lucide-react";
 import {
   DOC_CATEGORIES,
@@ -38,6 +39,12 @@ export default function Docs() {
   );
   const observerRef = useRef<IntersectionObserver | null>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    const id = hash.slice(1);
+    if (ALL_SECTION_IDS.includes(id)) document.getElementById(id)?.scrollIntoView();
+  }, [hash]);
 
   useEffect(() => {
     const visibleSections = new Map<string, number>();
