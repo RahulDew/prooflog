@@ -24,7 +24,6 @@ export function QuickStartIntegration() {
           className="landing-editor"
           title="role-change.ts"
           language="typescript"
-          isDark
           code={roleChangeExample}
         />
       </div>

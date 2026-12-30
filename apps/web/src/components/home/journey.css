@@ -20,7 +20,7 @@
   --muted: #bdc5d4;
   --blue: #81adff;
   --line: #323441;
-  --panel: #202b3b;
+  --panel: var(--card);
   --accent: #ff924a;
 }
 /* Keep the grid and colored light behind the demo and away from the headline. */

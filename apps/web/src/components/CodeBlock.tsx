@@ -8,7 +8,6 @@ interface CodeBlockProps {
   language?: string;
   title?: string;
   showLineNumbers?: boolean;
-  isDark?: boolean;
   className?: string;
 }
 
@@ -72,11 +71,9 @@ export function CodeBlock({
   language = "typescript",
   title,
   showLineNumbers,
-  isDark: propIsDark,
   className = "",
 }: CodeBlockProps) {
-  const { isDark: themeIsDark } = useTheme();
-  const isDark = propIsDark ?? themeIsDark;
+  const { isDark } = useTheme();
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -100,32 +97,12 @@ export function CodeBlock({
 
   return (
     <div
-      className={`rounded-[4px] border overflow-hidden transition-colors ${
-        isDark
-          ? "bg-[#1d2634] border-zinc-800 text-zinc-100"
-          : "bg-zinc-50 border-zinc-300 text-zinc-900 shadow-sm"
-      } ${className}`}
+      className={`rounded-xl border border-border overflow-hidden bg-card text-card-foreground ${className}`}
     >
-      {/* Header bar */}
-      <div
-        className={`flex items-center justify-between px-4 py-2.5 border-b ${
-          isDark
-            ? "border-zinc-800 bg-black/40"
-            : "border-zinc-300 bg-zinc-200/60"
-        }`}
-      >
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-[2px] bg-red-500" />
-          <div className="w-2.5 h-2.5 rounded-[2px] bg-yellow-500" />
-          <div className="w-2.5 h-2.5 rounded-[2px] bg-green-500" />
-          <span
-            className={`ml-2 text-xs font-mono ${
-              isDark ? "text-zinc-400" : "text-zinc-600 font-medium"
-            }`}
-          >
-            {title || language}
-          </span>
-        </div>
+      <div className="flex items-center justify-between gap-3 px-4 py-2 border-b border-border bg-secondary">
+        <span className="truncate text-xs font-mono font-medium text-zinc-600 dark:text-zinc-300">
+          {title || language}
+        </span>
         <Button
           variant="secondary"
           size="sm"
@@ -137,7 +114,7 @@ export function CodeBlock({
               <Copy size={14} strokeWidth={2} />
             )
           }
-          className="h-8 px-3 text-[11px]"
+          className="h-8 shrink-0 px-3 text-[11px] shadow-none"
         >
           {copied ? (
             <span className="text-emerald-500 font-semibold">Copied</span>
@@ -149,25 +126,25 @@ export function CodeBlock({
 
       {/* Code container */}
       <div
-        className={`p-4 overflow-x-auto text-xs font-mono leading-relaxed ${
+        className={`p-5 overflow-x-auto text-[13px] font-mono leading-6 ${
           isDark ? "text-zinc-300" : "text-zinc-800"
         }`}
       >
         <pre className="font-mono">
           {lines.map((line, idx) => (
-            <div key={idx} className="flex">
+            <div key={idx} className="flex min-h-[1.75em]">
               {displayLineNumbers && (
                 <span
-                  className={`w-8 shrink-0 text-right pr-4 select-none border-r mr-4 ${
+                  className={`hidden sm:block w-8 shrink-0 text-right pr-4 select-none border-r mr-4 ${
                     isDark
-                      ? "text-zinc-600 border-zinc-800/60"
-                      : "text-zinc-400 border-zinc-300"
+                      ? "text-zinc-400 border-border"
+                      : "text-zinc-500 border-border"
                   }`}
                 >
                   {idx + 1}
                 </span>
               )}
-              <span className="whitespace-pre flex-1">
+              <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere] sm:whitespace-pre">
                 {highlightLine(line, language, isDark)}
               </span>
             </div>
@@ -188,7 +165,7 @@ function highlightLine(
   // Terminal / Bash mode
   if (lang === "terminal" || lang === "bash" || lang === "sh") {
     if (line.trim().startsWith("#")) {
-      return <span className="text-zinc-500 italic">{line}</span>;
+      return <span className="text-zinc-500 dark:text-zinc-400 italic">{line}</span>;
     }
 
     const tokens: React.ReactNode[] = [];
@@ -201,7 +178,7 @@ function highlightLine(
       tokens.push(
         <span
           key="prompt"
-          className={`${isDark ? "text-orange-500" : "text-orange-600"} font-bold select-none`}
+          className={`${isDark ? "text-orange-500" : "text-orange-700"} font-bold select-none`}
         >
           $
         </span>,
@@ -238,7 +215,7 @@ function highlightLine(
         tokens.push(
           <span
             key={i}
-            className={`${isDark ? "text-emerald-400" : "text-emerald-600"} font-mono font-medium`}
+            className={`${isDark ? "text-emerald-400" : "text-emerald-700"} font-mono font-medium`}
           >
             {part}
           </span>,
@@ -263,7 +240,7 @@ function highlightLine(
     return (
       <>
         {tokenizeCode(codePart, isDark)}
-        <span className="text-zinc-500 italic">{commentPart}</span>
+        <span className="text-zinc-500 dark:text-zinc-400 italic">{commentPart}</span>
       </>
     );
   }
@@ -298,7 +275,7 @@ function tokenizeCode(text: string, isDark: boolean): React.ReactNode {
         <span
           key={idx}
           className={
-            isDark ? "text-emerald-400" : "text-emerald-600 font-medium"
+            isDark ? "text-emerald-400" : "text-emerald-700 font-medium"
           }
         >
           {token}
@@ -311,7 +288,7 @@ function tokenizeCode(text: string, isDark: boolean): React.ReactNode {
       return (
         <span
           key={idx}
-          className={`${isDark ? "text-emerald-400" : "text-emerald-600"} font-medium`}
+          className={`${isDark ? "text-emerald-400" : "text-emerald-700"} font-medium`}
         >
           {token}
         </span>
@@ -359,7 +336,7 @@ function tokenizeCode(text: string, isDark: boolean): React.ReactNode {
       return (
         <span
           key={idx}
-          className={`${isDark ? "text-orange-400" : "text-orange-600"} font-mono`}
+          className={`${isDark ? "text-orange-400" : "text-orange-700"} font-mono`}
         >
           {token}
         </span>

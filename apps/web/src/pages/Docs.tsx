@@ -149,7 +149,7 @@ export default function Docs() {
               {section.callout && (
                 <div
                   className={cn(
-                    "p-4 mb-6 rounded-[4px] border flex items-start gap-3 text-xs leading-relaxed transition-colors duration-300",
+                    "p-4 mb-6 rounded-xl border flex items-start gap-3 text-xs leading-relaxed transition-colors duration-300",
                     section.callout.type === "important"
                       ? isDark
                         ? "bg-red-500/10 border-red-500/30 text-red-300"
@@ -182,10 +182,10 @@ export default function Docs() {
               {section.table && (
                 <div
                   className={cn(
-                    "mb-6 rounded-[4px] border overflow-hidden transition-colors duration-300",
+                    "mb-6 rounded-xl border overflow-hidden transition-colors duration-300",
                     isDark
-                      ? "bg-[#1d2634] border-zinc-800"
-                      : "bg-white border-zinc-300 shadow-sm",
+                      ? "bg-[#1e1f22] border-border"
+                      : "bg-white border-border",
                   )}
                 >
                   <div className="overflow-x-auto">
@@ -195,7 +195,7 @@ export default function Docs() {
                           className={cn(
                             "border-b transition-colors duration-300",
                             isDark
-                              ? "border-zinc-800 bg-black/40 text-zinc-400"
+                              ? "border-border bg-secondary text-zinc-400"
                               : "border-zinc-200 bg-zinc-50 text-zinc-600",
                           )}
                         >
@@ -252,7 +252,6 @@ export default function Docs() {
                   <CodeBlock
                     code={section.codeBlock}
                     language={section.codeLanguage || "typescript"}
-                    isDark={isDark}
                   />
                 )
               )}
