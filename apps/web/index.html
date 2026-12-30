@@ -1,6 +1,19 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Match the shared theme before the first paint, including legacy preferences. -->
+    <script>
+      (function () {
+        var hour = new Date().getHours();
+        var theme = hour >= 18 || hour < 6 ? "dark" : "light";
+        try {
+          var match = document.cookie.match(/(?:^|;\s*)prooflog_theme_preference=(dark|light)(?:;|$)/);
+          var saved = match ? match[1] : localStorage.getItem("prooflog_theme_preference") || localStorage.getItem("prooflog_theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch {}
+        document.documentElement.classList.add(theme);
+      })();
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -35,25 +48,6 @@
       name="twitter:description"
       content="See who changed what in your app and check the audit trail for edits."
     />
-
-    <!-- Zero-FOUC Inline Theme Script -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem("prooflog_theme_preference");
-          var hours = new Date().getHours();
-          var isDark =
-            saved === "dark" || (!saved && (hours >= 18 || hours < 6));
-          if (isDark) {
-            document.documentElement.classList.add("dark");
-            document.documentElement.classList.remove("light");
-          } else {
-            document.documentElement.classList.add("light");
-            document.documentElement.classList.remove("dark");
-          }
-        } catch (e) {}
-      })();
-    </script>
 
     <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin />
     <title>ProofLog — Verifiable audit logs for your application</title>

@@ -1,6 +1,19 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
+    <!-- Match the shared theme before the first paint, including legacy preferences. -->
+    <script>
+      (function () {
+        var hour = new Date().getHours();
+        var theme = hour >= 18 || hour < 6 ? "dark" : "light";
+        try {
+          var match = document.cookie.match(/(?:^|;\s*)prooflog_theme_preference=(dark|light)(?:;|$)/);
+          var saved = match ? match[1] : localStorage.getItem("prooflog_theme_preference") || localStorage.getItem("prooflog_theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch {}
+        document.documentElement.classList.add(theme);
+      })();
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,7 +23,7 @@
       content="Zero-trust cryptographic audit log ledger dashboard and API key manager."
     />
   </head>
-  <body class="bg-[#050505] text-zinc-100 antialiased selection:bg-orange-500 selection:text-white">
+  <body class="bg-background text-foreground antialiased selection:bg-orange-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

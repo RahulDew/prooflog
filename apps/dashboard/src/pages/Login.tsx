@@ -1,5 +1,5 @@
 import { SignIn } from "@clerk/react";
-import { ProofLogBrand } from "../components/ProofLogBrand";
+import { AuthBrand } from "../components/auth/AuthBrand";
 import { SEO } from "../components/SEO";
 import { useClerkConfigured } from "../components/auth/clerkConfig";
 import { ClerkSetupNotice } from "../components/auth/ClerkSetupNotice";
@@ -17,9 +17,7 @@ export default function Login() {
         title="Sign in · ProofLog"
         description="Sign in to access your ProofLog dashboard, API keys, and audit trail."
       />
-      <div className="mb-6 flex justify-center">
-        <ProofLogBrand />
-      </div>
+      <AuthBrand />
       <SignIn
         routing="path"
         path="/login"

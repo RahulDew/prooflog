@@ -1,5 +1,5 @@
 import { SignUp as ClerkSignUp } from "@clerk/react";
-import { ProofLogBrand } from "../components/ProofLogBrand";
+import { AuthBrand } from "../components/auth/AuthBrand";
 import { SEO } from "../components/SEO";
 import { useClerkConfigured } from "../components/auth/clerkConfig";
 import { ClerkSetupNotice } from "../components/auth/ClerkSetupNotice";
@@ -17,9 +17,7 @@ export default function SignUp() {
         title="Sign up · ProofLog"
         description="Create your ProofLog account to manage organizations, API keys, and tamper-evident audit logs."
       />
-      <div className="mb-6 flex justify-center">
-        <ProofLogBrand />
-      </div>
+      <AuthBrand />
       <ClerkSignUp
         routing="path"
         path="/sign-up"
