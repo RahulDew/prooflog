@@ -12,7 +12,7 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen py-16 px-4 flex flex-col items-center justify-center bg-[#fbfbfb] dark:bg-[#050505]">
+    <div className="min-h-screen py-16 px-4 flex flex-col items-center justify-center dashboard-surface">
       <SEO
         title="Sign In | ProofLog Dashboard"
         description="Sign in to access your ProofLog dashboard, API keys, and audit trail."

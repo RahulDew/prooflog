@@ -11,7 +11,7 @@ const Login = lazy(() => import("./pages/Login"));
 const SignUp = lazy(() => import("./pages/SignUp"));
 
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-[#fbfbfb] dark:bg-[#050505]">
+  <div className="min-h-screen flex items-center justify-center dashboard-surface">
     <div className="w-6 h-6 border-2 border-orange-500/20 border-t-orange-500 rounded-[4px] animate-spin"></div>
   </div>
 );

@@ -110,7 +110,7 @@ export function DashboardLedgerTab() {
         className={cn(
           "p-4 border rounded-none flex flex-col md:flex-row items-center justify-between gap-3",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -123,7 +123,7 @@ export function DashboardLedgerTab() {
             className={cn(
               "w-full h-9 pl-9 pr-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500 transition-colors",
               isDark
-                ? "bg-zinc-950 border-zinc-800 text-white placeholder-zinc-500"
+                ? "bg-slate-900 border-slate-700 text-white placeholder-zinc-500"
                 : "bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400",
             )}
           />
@@ -152,7 +152,7 @@ export function DashboardLedgerTab() {
                     ? "bg-orange-500 text-white border-orange-500 font-bold"
                     : "bg-orange-600 text-white border-orange-600 font-bold"
                   : isDark
-                    ? "bg-zinc-900 border-zinc-800 text-zinc-400 hover:text-white"
+                    ? "bg-zinc-900 border-slate-700 text-zinc-400 hover:text-white"
                     : "bg-zinc-100 border-zinc-300 text-zinc-600 hover:text-zinc-900",
               )}
             >
@@ -170,7 +170,7 @@ export function DashboardLedgerTab() {
             "border rounded-none overflow-hidden transition-all",
             activeLog ? "lg:col-span-7 xl:col-span-8" : "lg:col-span-12",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800"
+              ? "bg-card border-slate-700"
               : "bg-white border-zinc-200 shadow-sm",
           )}
         >
@@ -181,7 +181,7 @@ export function DashboardLedgerTab() {
                   className={cn(
                     "border-b uppercase tracking-wider text-[11px] font-bold",
                     isDark
-                      ? "bg-zinc-950/80 border-zinc-800 text-zinc-400"
+                      ? "bg-slate-900/80 border-slate-700 text-zinc-400"
                       : "bg-zinc-100/90 border-zinc-200 text-zinc-600",
                   )}
                 >
@@ -254,12 +254,12 @@ export function DashboardLedgerTab() {
             className={cn(
               "lg:col-span-5 xl:col-span-4 border rounded-none p-5 space-y-4 transition-all relative",
               isDark
-                ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+                ? "bg-card border-slate-700 text-zinc-100"
                 : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
             )}
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between border-b pb-3 border-zinc-800/60">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-700/60">
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold font-mono uppercase tracking-tight">
@@ -284,7 +284,7 @@ export function DashboardLedgerTab() {
             </div>
 
             {/* Inspector Tabs */}
-            <div className="flex items-center gap-1 border-b border-zinc-800/60 pb-2">
+            <div className="flex items-center gap-1 border-b border-slate-700/60 pb-2">
               {[
                 { id: "json", label: "Request Payload", icon: Code2 },
                 { id: "crypto", label: "Hash Chain", icon: ShieldCheck },
@@ -360,7 +360,7 @@ export function DashboardLedgerTab() {
                   className={cn(
                     "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-none",
                     isDark
-                      ? "bg-zinc-950 border-zinc-800 text-blue-400"
+                      ? "bg-slate-900 border-slate-700 text-blue-400"
                       : "bg-zinc-50 border-zinc-200 text-blue-700",
                   )}
                 >
@@ -391,7 +391,7 @@ export function DashboardLedgerTab() {
                   </div>
                 </div>
 
-                <div className="p-3 border rounded-none bg-zinc-900/40 border-zinc-800 space-y-2">
+                <div className="p-3 border rounded-none bg-zinc-900/40 border-slate-700 space-y-2">
                   <div className="text-[11px] text-zinc-400 uppercase">Preceding Hash H(N-1)</div>
                   <div className="text-xs font-bold text-zinc-300 break-all">
                     {activeLog.previousHash}
@@ -433,7 +433,7 @@ export function DashboardLedgerTab() {
                   className={cn(
                     "p-3 text-xs font-mono overflow-x-auto max-h-80 border rounded-none",
                     isDark
-                      ? "bg-zinc-950 border-zinc-800 text-zinc-300"
+                      ? "bg-slate-900 border-slate-700 text-zinc-300"
                       : "bg-zinc-50 border-zinc-200 text-zinc-800",
                   )}
                 >

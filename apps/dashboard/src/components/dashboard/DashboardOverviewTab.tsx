@@ -58,7 +58,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
           className={cn(
             "p-5 border rounded-none transition-all relative overflow-hidden",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+              ? "bg-card border-slate-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -88,7 +88,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
           className={cn(
             "p-5 border rounded-none transition-all relative overflow-hidden",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+              ? "bg-card border-slate-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -127,7 +127,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
           className={cn(
             "p-5 border rounded-none transition-all relative overflow-hidden",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+              ? "bg-card border-slate-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -155,7 +155,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
           className={cn(
             "p-5 border rounded-none transition-all relative overflow-hidden",
             isDark
-              ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+              ? "bg-card border-slate-700 text-zinc-100"
               : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
           )}
         >
@@ -183,7 +183,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         className={cn(
           "p-6 border rounded-none",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
@@ -220,7 +220,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         </div>
 
         {/* Velocity Bar Visualization */}
-        <div className="h-28 flex items-end gap-1.5 pt-4 pb-2 px-1 border-b border-zinc-800/40">
+        <div className="h-28 flex items-end gap-1.5 pt-4 pb-2 px-1 border-b border-slate-700/40">
           {eventVelocity.map((val, idx) => {
             const heightPct = Math.max(12, Math.round((val / maxVelocity) * 100));
             const isLatest = idx === eventVelocity.length - 1;
@@ -262,7 +262,7 @@ export function DashboardOverviewTab({ onNavigateTab }: DashboardOverviewTabProp
         className={cn(
           "p-6 border rounded-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6",
           isDark
-            ? "bg-gradient-to-r from-blue-950/20 via-[#0a0a0c] to-[#0a0a0c] border-blue-900/40 text-zinc-100"
+            ? "bg-gradient-to-r from-blue-950/20 via-[#1d2634] to-[#1d2634] border-blue-900/40 text-zinc-100"
             : "bg-gradient-to-r from-blue-50/50 via-white to-white border-blue-200 text-zinc-900 shadow-sm",
         )}
       >

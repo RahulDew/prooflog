@@ -6,10 +6,10 @@
 export const CLERK_THEME_COLORS = {
   primary: "#f97316",
   dark: {
-    background: "#0a0a0c",
+    background: "#1d2634",
     foreground: "#f4f4f5",
     mutedForeground: "#a1a1aa",
-    input: "#050505",
+    input: "#141b26",
     inputForeground: "#f4f4f5",
   },
   light: {

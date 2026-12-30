@@ -51,11 +51,11 @@ export function DashboardSettingsTab() {
         className={cn(
           "p-6 border rounded-none space-y-4",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-zinc-800/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
           <Building size={18} className="text-orange-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Organization Profile
@@ -74,7 +74,7 @@ export function DashboardSettingsTab() {
               className={cn(
                 "w-full h-9 px-3 text-xs font-mono border rounded-none select-none",
                 isDark
-                  ? "bg-zinc-950/80 border-zinc-800 text-zinc-300"
+                  ? "bg-slate-900/80 border-slate-700 text-zinc-300"
                   : "bg-zinc-100 border-zinc-300 text-zinc-700",
               )}
             />
@@ -90,7 +90,7 @@ export function DashboardSettingsTab() {
               className={cn(
                 "w-full h-9 px-3 text-xs font-mono border rounded-none select-none",
                 isDark
-                  ? "bg-zinc-950/80 border-zinc-800 text-orange-400 font-bold"
+                  ? "bg-slate-900/80 border-slate-700 text-orange-400 font-bold"
                   : "bg-zinc-100 border-zinc-300 text-orange-600 font-bold",
               )}
             />
@@ -103,11 +103,11 @@ export function DashboardSettingsTab() {
         className={cn(
           "p-6 border rounded-none space-y-5",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-zinc-800/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
           <Database size={18} className="text-blue-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Database Architecture &amp; BYODB Gateway
@@ -130,7 +130,7 @@ export function DashboardSettingsTab() {
                     ? "bg-blue-500/10 border-blue-500 text-white"
                     : "bg-blue-50/80 border-blue-600 text-zinc-900"
                   : isDark
-                    ? "bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                    ? "bg-slate-900 border-slate-700 text-zinc-400 hover:border-zinc-700"
                     : "bg-zinc-50 border-zinc-300 text-zinc-600 hover:border-zinc-400",
               )}
             >
@@ -157,7 +157,7 @@ export function DashboardSettingsTab() {
                     ? "bg-orange-500/10 border-orange-500 text-white"
                     : "bg-orange-50/80 border-orange-600 text-zinc-900"
                   : isDark
-                    ? "bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-700"
+                    ? "bg-slate-900 border-slate-700 text-zinc-400 hover:border-zinc-700"
                     : "bg-zinc-50 border-zinc-300 text-zinc-600 hover:border-zinc-400",
               )}
             >
@@ -178,7 +178,7 @@ export function DashboardSettingsTab() {
 
         {/* BYODB Connection String Input & Test Diagnostic */}
         {dbMode === "BYODB" && (
-          <div className="p-4 bg-zinc-950/80 border border-zinc-800 rounded-none space-y-3">
+          <div className="p-4 bg-slate-900/80 border border-slate-700 rounded-none space-y-3">
             <div>
               <label className="block text-xs font-mono uppercase text-zinc-400 mb-1">
                 PostgreSQL Connection URL
@@ -227,11 +227,11 @@ export function DashboardSettingsTab() {
         className={cn(
           "p-6 border rounded-none space-y-4",
           isDark
-            ? "bg-[#0a0a0c] border-zinc-800 text-zinc-100"
+            ? "bg-card border-slate-700 text-zinc-100"
             : "bg-white border-zinc-200 text-zinc-900 shadow-sm",
         )}
       >
-        <div className="flex items-center gap-2 border-b pb-3 border-zinc-800/60">
+        <div className="flex items-center gap-2 border-b pb-3 border-slate-700/60">
           <Bell size={18} className="text-orange-500" />
           <h3 className="text-sm font-bold uppercase tracking-tight font-mono">
             Tamper Alert Webhooks
@@ -250,7 +250,7 @@ export function DashboardSettingsTab() {
             className={cn(
               "w-full h-9 px-3 text-xs font-mono border rounded-none focus:outline-none focus:ring-1 focus:ring-orange-500",
               isDark
-                ? "bg-zinc-950 border-zinc-800 text-white"
+                ? "bg-slate-900 border-slate-700 text-white"
                 : "bg-zinc-50 border-zinc-300 text-zinc-900",
             )}
           />
