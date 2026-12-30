@@ -45,7 +45,7 @@ export function Navbar({ className }: { className?: string }) {
             {open ? <X /> : <Menu />}
           </button>
         </div>
-        <div id="site-links" className={cn("nav-links", !open && "hidden")}>
+        <div id="site-links" className={cn("nav-links", !open && "max-md:hidden")}>
           {NAVBAR_CONTENT.navLinks
             .filter((link) => link.path !== "/")
             .map((link) => (
