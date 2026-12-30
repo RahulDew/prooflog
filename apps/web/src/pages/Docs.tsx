@@ -1,3 +1,4 @@
+import { SITE_URL } from "../constants/config.constants";
 import { CopyButton } from "../components/ui/CopyButton";
 import { docMarkdown } from "../lib/docMarkdown";
 import { useState, useEffect, useRef } from "react";
@@ -22,7 +23,7 @@ const docsJsonLd = {
   headline: "ProofLog Engine Documentation & API Reference",
   description:
     "Complete developer guide, Node.js SDK documentation, REST API endpoints, and cryptographic verification specifications for ProofLog.",
-  url: "https://prooflog.dev/docs",
+  url: `${SITE_URL}/docs`,
   author: {
     "@type": "Organization",
     name: "ProofLog",

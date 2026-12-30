@@ -1,3 +1,4 @@
+import { SITE_URL } from "../constants/config.constants";
 import { Helmet } from "react-helmet-async";
 
 export interface SEOProps {
@@ -15,8 +16,7 @@ const DEFAULT_DESCRIPTION =
   "ProofLog is a zero-trust audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining.";
 const DEFAULT_KEYWORDS =
   "audit log, zero trust, cryptography, SHA-384, hash chain, security, compliance, Node.js, NestJS, BullMQ";
-const BASE_URL = "https://prooflog.dev";
-const DEFAULT_OG_IMAGE = "https://prooflog.dev/favicon.svg";
+const DEFAULT_OG_IMAGE = `${SITE_URL}/favicon.svg`;
 
 export function SEO({
   title = DEFAULT_TITLE,
@@ -28,7 +28,7 @@ export function SEO({
   jsonLd,
 }: SEOProps) {
   const fullTitle = title.includes("ProofLog") ? title : `${title} — ProofLog`;
-  const canonicalUrl = `${BASE_URL}${canonicalPath}`;
+  const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
   return (
     <Helmet>

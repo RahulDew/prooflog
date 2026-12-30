@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev": "vite",
+    "build:public": "tsc -b && node scripts/build-public.mjs",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "deploy": "pnpm --filter @prooflog/api exec wrangler pages deploy ../web/dist --project-name=prooflog",

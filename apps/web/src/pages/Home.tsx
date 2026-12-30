@@ -1,3 +1,4 @@
+import { SITE_URL } from "../constants/config.constants";
 import { useTheme } from "../context/ThemeContext";
 import "../components/home/sections.css";
 import { SEO } from "../components/SEO";
@@ -16,7 +17,7 @@ const homeJsonLd = {
   operatingSystem: "Cloud, Linux, macOS, Windows",
   description:
     "Zero-trust audit logging engine with SHA-384 cryptographic hash chaining for high-scale applications.",
-  url: "https://prooflog.dev",
+  url: SITE_URL,
   author: {
     "@type": "Organization",
     name: "ProofLog",
