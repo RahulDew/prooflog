@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { Copy, Check } from "lucide-react";
+import type React from "react";
 import { useTheme } from "../context/ThemeContext";
-import { Button } from "./ui/Button";
+import { CopyButton } from "./ui/CopyButton";
 
 interface CodeBlockProps {
   code: string;
@@ -74,18 +73,6 @@ export function CodeBlock({
   className = "",
 }: CodeBlockProps) {
   const { isDark } = useTheme();
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy code:", err);
-    }
-  };
-
   const lines = code.trim().split("\n");
   const isTerminal =
     language.toLowerCase() === "terminal" ||
@@ -103,25 +90,7 @@ export function CodeBlock({
         <span className="truncate text-xs font-mono font-medium text-zinc-600 dark:text-zinc-300">
           {title || language}
         </span>
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={handleCopy}
-          leftIcon={
-            copied ? (
-              <Check size={14} strokeWidth={2} className="text-emerald-500" />
-            ) : (
-              <Copy size={14} strokeWidth={2} />
-            )
-          }
-          className="h-8 shrink-0 px-3 text-[11px] shadow-none"
-        >
-          {copied ? (
-            <span className="text-emerald-500 font-semibold">Copied</span>
-          ) : (
-            <span>Copy</span>
-          )}
-        </Button>
+        <CopyButton text={code} description="Copy code" />
       </div>
 
       {/* Code container */}
