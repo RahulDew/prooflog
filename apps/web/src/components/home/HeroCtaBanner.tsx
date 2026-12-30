@@ -1,3 +1,4 @@
+import { SignedInOnly } from "../auth/SignedInOnly";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -10,7 +11,11 @@ export function HeroCtaBanner() {
         <Link to="/docs">
           Get started <ArrowRight size={15} />
         </Link>
-        <Link to="/verification">Try the verifier</Link>
+        <SignedInOnly
+          fallback={<Link to="/docs#sdk-verify">Verification guide</Link>}
+        >
+          <Link to="/verification">Try the verifier</Link>
+        </SignedInOnly>
       </div>
     </section>
   );

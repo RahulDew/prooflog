@@ -44,10 +44,10 @@ export function ClerkSetupNotice({ pageName }: ClerkSetupNoticeProps) {
             ← Back to Home
           </Link>
           <Link
-            to="/verification"
+            to="/docs#sdk-verify"
             className="text-zinc-600 dark:text-zinc-400 hover:underline"
           >
-            Open Verification Console
+            Read verification docs
           </Link>
         </div>
       </div>

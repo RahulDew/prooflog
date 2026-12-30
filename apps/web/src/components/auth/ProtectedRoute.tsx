@@ -17,14 +17,26 @@ function AuthenticatedGate({ children }: { children: ReactNode }) {
   }
 
   if (!isSignedIn) {
-    const redirect = encodeURIComponent(location.pathname + location.search);
+    const redirect = encodeURIComponent(
+      location.pathname + location.search + location.hash,
+    );
     return <Navigate to={`/sign-in?redirect_url=${redirect}`} replace />;
   }
 
   return <>{children}</>;
 }
 
-export function ProtectedRoute({ children }: { children: ReactNode }) {
+export function ProtectedRoute({
+  children,
+  pageName = "the Dashboard",
+}: {
+  children: ReactNode;
+  pageName?: string;
+}) {
   const ok = useClerkConfigured();
-  return ok ? <AuthenticatedGate>{children}</AuthenticatedGate> : <ClerkSetupNotice pageName="the Dashboard" />;
+  return ok ? (
+    <AuthenticatedGate>{children}</AuthenticatedGate>
+  ) : (
+    <ClerkSetupNotice pageName={pageName} />
+  );
 }
