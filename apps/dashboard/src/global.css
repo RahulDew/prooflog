@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: Outfit;
+  src: url("/fonts/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @layer base {
   :root {
     /* Light Mode Design System Tokens */
@@ -64,4 +71,16 @@
   .dashboard-surface {
     background-color: var(--background);
   }
+}
+
+.prooflog-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 800 20px/1.2 Outfit, system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  color: var(--foreground);
+}
+.dark .prooflog-brand img {
+  filter: brightness(1.55);
 }

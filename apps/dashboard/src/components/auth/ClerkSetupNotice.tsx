@@ -1,4 +1,5 @@
-import { Shield, Terminal } from "lucide-react";
+import { ProofLogBrand } from "../ProofLogBrand";
+import { Terminal } from "lucide-react";
 import { WEB_URL } from "../../constants/config.constants";
 
 interface ClerkSetupNoticeProps {
@@ -9,10 +10,7 @@ export function ClerkSetupNotice({ pageName }: ClerkSetupNoticeProps) {
   return (
     <div className="min-h-screen flex items-center justify-center px-6 dashboard-surface text-zinc-900 dark:text-zinc-100">
       <div className="max-w-lg w-full p-6 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-card space-y-5 font-mono">
-        <div className="flex items-center gap-2 text-orange-800 dark:text-orange-400 text-xs font-bold uppercase tracking-widest">
-          <Shield className="w-4 h-4" />
-          <span>Authentication Not Configured</span>
-        </div>
+        <ProofLogBrand />
 
         <h1 className="text-xl font-bold font-sans">
           Set up Clerk to enable {pageName}
