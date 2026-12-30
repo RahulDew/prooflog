@@ -29,7 +29,7 @@ export default function Home() {
   return (
     <div
       id="page-top"
-      className={`min-h-screen transition-colors duration-300 font-sans selection:bg-orange-500 selection:text-white overflow-x-clip ${
+      className={`min-h-screen transition-colors duration-300 font-sans selection:bg-orange-700 selection:text-white overflow-x-clip ${
         isDark ? "bg-[#161719] text-zinc-100" : "bg-[#ffffff] text-zinc-900"
       }`}
     >

@@ -238,7 +238,7 @@ export default function Docs() {
                                 className={cn(
                                   "py-3 px-4 transition-colors duration-300",
                                   cIdx === 0
-                                    ? "font-bold text-orange-500"
+                                    ? "font-bold text-orange-800 dark:text-orange-400"
                                     : isDark
                                       ? "text-zinc-300"
                                       : "text-zinc-700",

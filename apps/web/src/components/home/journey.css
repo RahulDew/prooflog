@@ -103,13 +103,17 @@
 .journey-links a:first-child {
   padding: 11px 21px;
   gap: 6px;
-  background: #cf4800;
+  background: #bf4300;
   color: white;
   border-radius: 6px;
 }
-.journey-links a:hover,
+.journey-links a:first-child:hover {
+  background: #a33900;
+}
+.journey-links a:last-child:hover,
 .journey-controls button:hover {
-  opacity: 0.78;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .journey-stage {
   display: grid;
@@ -228,7 +232,7 @@
 .latest b {
   gap: 4px;
   margin-top: 0.5cqw;
-  color: #07805f;
+  color: #067557;
   font-weight: 600;
 }
 .dark .latest b {
