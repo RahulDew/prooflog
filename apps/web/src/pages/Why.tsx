@@ -12,7 +12,7 @@ const cases = [
   ],
   [
     "Incident response",
-    "Which key stopped working?",
+    "Why did our deploy fail?",
     "A spike in failed requests tells you when the integration broke. It may take longer to find out what happened just before that.",
     "Record the key ID and who revoked it. Compare that timestamp with the first failed request. Keep the key itself out of the log.",
   ],
@@ -33,11 +33,11 @@ export default function Why() {
       />
       <header className="story-intro">
         <span className="kicker">Why ProofLog</span>
-        <h1>Six months later, can you still explain the change?</h1>
+        <h1>Your customer wants an access history. Where do you look?</h1>
         <p>
-          Application logs help engineers debug a request. An audit trail keeps
-          the details a customer, security reviewer or teammate will ask for
-          long after that request is gone.
+          A customer asks who gave an employee admin access last quarter. Your
+          database shows who has access today. Your server logs show requests.
+          An audit trail connects the person, the action and the change.
         </p>
       </header>
       <section className="comparison">
@@ -55,7 +55,7 @@ export default function Why() {
         </div>
       </section>
       <section className="story-list">
-        <h2>Three questions teams get asked</h2>
+        <h2>What teams need during a review</h2>
         {cases.map(([label, title, problem, answer]) => (
           <article key={label}>
             <div>
@@ -73,10 +73,14 @@ export default function Why() {
         <div>
           <h2>Could we build this ourselves?</h2>
           <p>
-            Yes. Start with a separate audit table and restrict who can write to it. If someone edits an old row, though, the table alone may give you no way to tell what changed.
+            Yes. Start with a separate audit table and restrict who can write to
+            it. If someone edits an old row, though, the table alone may give
+            you no way to tell what changed.
           </p>
           <p>
-            You also need to handle simultaneous writes and retries. Otherwise one action can appear twice, or two actions can claim the same spot in the history.
+            You also need to handle simultaneous writes and retries. Otherwise
+            one action can appear twice, or two actions can claim the same spot
+            in the history.
           </p>
           <p>
             ProofLog handles the sequence, links entries and checks the chain.

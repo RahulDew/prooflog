@@ -12,14 +12,29 @@
  <linearGradient id="gold">
   <stop stop-color="#b26722"/><stop offset=".21" stop-color="#fff4bc"/><stop offset=".42" stop-color="#c9751d"/><stop offset=".63" stop-color="#fff1c0"/><stop offset=".86" stop-color="#d78429"/><stop offset="1" stop-color="#8c400a"/>
  </linearGradient>
+ <linearGradient id="side" x2=".15" y2="1"><stop stop-color="#aaafbe"/><stop offset=".12" stop-color="#676d7e"/><stop offset=".85" stop-color="#383e4a"/><stop offset="1" stop-color="#888d9a"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#d0d6e0"/><stop offset="1" stop-color="#7a869e"/></linearGradient>
+ <linearGradient id="ceramic" x2=".25" y2="1"><stop stop-color="#fff8e8"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#f4d4af"/></linearGradient>
+ <pattern id="sideVents" width="4" height="8" patternUnits="userSpaceOnUse"><rect width="2" height="6" rx="1" fill="#252c36"/></pattern>
  <pattern id="vents" width="4" height="20" patternUnits="userSpaceOnUse"><rect width="2" height="20" fill="#262834"/><rect width=".7" height="20" fill="#757786"/></pattern>
  <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="12"/></filter>
  <g id="drive">
   <path d="M72 137L131 98Q135 95 144 96L341 117Q350 118 347 126L291 165Z" fill="url(#lid)" stroke="#b7b9c2"/>
-  <path d="M289 160L347 121V152Q347 157 342 160L290 196Z" fill="#666875" stroke="#b6b8c2"/>
+  <path d="M289 160L347 121V152Q347 157 342 160L290 196Z" fill="url(#side)" stroke="#b6b8c2"/>
+  <g transform="translate(301 159) skewY(-34)">
+   <rect width="38" height="22" rx="1" fill="url(#sideVents)"/>
+   <path d="M-5 29h46" stroke="#b4bbcb" opacity=".65"/>
+  </g>
+  <path d="M77 136L134 99Q137 98 144 98L338 118" fill="none" stroke="#fff" opacity=".85"/>
   <g transform="matrix(1 .115 0 1 70 135)">
    <rect width="222" height="37" rx="5" fill="url(#face)" stroke="#90929b"/>
    <rect x="10" y="8" width="156" height="20" rx="2" fill="url(#vents)"/>
+   <path d="M6 3h210" fill="none" stroke="#fff" opacity=".65"/>
+   <path d="M8 35h208" fill="none" stroke="#535967" opacity=".5"/>
+   <g fill="#6f7889" stroke="#ecf1fa" stroke-width=".5">
+    <circle cx="5" cy="6" r="1.8"/><circle cx="5" cy="31" r="1.8"/><circle cx="217" cy="6" r="1.8"/><circle cx="217" cy="31" r="1.8"/>
+   </g>
+   <rect x="186" y="10" width="24" height="17" rx="3" fill="#171c25"/>
    <circle cx="174" cy="18" r="3" fill="#ef8300"/><circle cx="174" cy="18" r="1.8" fill="#fff7ad"/>
    <rect x="184" y="9" width="28" height="19" rx="2" fill="#141823" stroke="#999" stroke-width="2"/>
    <path d="M189 24h18" stroke="#ffc358" stroke-width="4" stroke-dasharray="1 2"/>
@@ -28,13 +43,19 @@
 </defs>
 <g filter="url(#blur)" fill="#352515" opacity=".23"><ellipse cx="223" cy="238" rx="142" ry="16"/><ellipse cx="476" cy="222" rx="75" ry="10"/></g>
 <path d="M167 18h129v103H167Z" fill="url(#metal)"/>
-<ellipse cx="231.5" cy="18" rx="64.5" ry="17.5" fill="#cdd1da" stroke="white"/>
-<path d="M169 52c0 22 125 22 125 0M169 86c0 22 125 22 125 0" fill="none" stroke="#174599" stroke-width="5"/>
+<ellipse cx="231.5" cy="18" rx="64.5" ry="17.5" fill="url(#rim)" stroke="white"/>
+<ellipse cx="231.5" cy="18" rx="60" ry="15" fill="url(#lid)" stroke="#afb5c0"/>
+<path d="M170 18c0 20 123 20 123 0" fill="none" stroke="#fff" opacity=".8"/>
+<path d="M169 52c0 22 125 22 125 0M169 86c0 22 125 22 125 0" fill="none" stroke="#123974" stroke-width="6"/>
+<path d="M169 51c0 22 125 22 125 0M169 85c0 22 125 22 125 0" fill="none" stroke="#2372e5" stroke-width="2"/>
+<path d="M169 56c0 22 125 22 125 0M169 90c0 22 125 22 125 0" fill="none" stroke="#f0f4fe" opacity=".8"/>
 <use href="#drive" y="38"/><use href="#drive"/>
 <path d="M416 83L440 68L538 78L546 86V192L528 208L416 195Z" fill="url(#gold)" stroke="#dfa05c"/>
 <g transform="matrix(1 .105 0 1 412 79)">
  <rect width="116" height="118" rx="9" fill="#fff8ec" stroke="url(#gold)" stroke-width="3"/>
- <rect x="6" y="6" width="104" height="106" rx="6" fill="#fffdf9" stroke="#f2d6b6"/>
+ <rect x="6" y="6" width="104" height="106" rx="6" fill="url(#ceramic)" stroke="#ebbf8b"/>
+ <rect x="9" y="9" width="98" height="100" rx="5" fill="none" stroke="#fff9ec" stroke-width="2"/>
+ <path d="M17 17h19m44 84h19" stroke="#bf7519" opacity=".55"/>
  <path fill="#17171e" fill-rule="evenodd" d="M27 35h19q18 0 18 16t-18 16h-8v15H27Zm11 9v14h8q7 0 7-7t-7-7ZM70 35h11v37h18v10H70Z"/>
 </g>
 </svg>

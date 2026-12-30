@@ -7,6 +7,8 @@ import "./journey.css";
 const examples = [
   {
     name: "Change role",
+    question: "Who gave Sarah",
+    subject: "admin access?",
     title: "Team members",
     rows: [
       ["SC", "Sarah Chen", "Admin"],
@@ -19,6 +21,8 @@ const examples = [
   },
   {
     name: "Revoke key",
+    question: "Who revoked",
+    subject: "our CI key?",
     title: "API keys",
     rows: [
       ["CI", "CI pipeline", "Revoked"],
@@ -26,20 +30,22 @@ const examples = [
       ["PR", "Production", "Active"],
     ],
     event: "key.revoked",
-    summary: "Alex revoked an API key",
-    detail: "CI pipeline · Access removed",
+    summary: "Alex revoked the CI key",
+    detail: "CI pipeline · Write access",
   },
   {
     name: "Export data",
+    question: "Who exported",
+    subject: "customer data?",
     title: "Data exports",
     rows: [
-      ["AU", "Audit logs", "Exported"],
+      ["CU", "Customers", "Exported"],
       ["TM", "Team members", "Ready"],
       ["PR", "Projects", "Ready"],
     ],
     event: "data.exported",
-    summary: "Alex exported audit logs",
-    detail: "Last 30 days · CSV",
+    summary: "Alex exported customer data",
+    detail: "Customer list · CSV",
   },
 ];
 
@@ -83,14 +89,13 @@ export function HeroSection() {
   const example = examples[index];
   return (
     <section className="journey" aria-labelledby="journey-head">
-      <span className="journey-tag">Audit logs for your application</span>
+      <span className="journey-tag">Verifiable audit logs for your app</span>
       <h1 id="journey-head">
-        Who changed what <span>in your app?</span>
+        {example.question} <span>{example.subject}</span>
       </h1>
       <p>
-        Track role changes, key revocations and data exports.
-        <br />
-        ProofLog lets you trace each action and check the record for edits.
+        Send events from your backend to ProofLog. Your team can see who did
+        what, when it happened and whether the record has changed since.
       </p>
       <div className="journey-links">
         <button type="button" onClick={() => navigate("/docs#quickstart")}>
@@ -120,7 +125,7 @@ export function HeroSection() {
           </header>
           <div className="records">
             <div className="latest" aria-live="polite">
-              <small>14:37:09 UTC / JUST NOW</small>
+              <small>14:37:09 UTC · #1042</small>
               <strong>{example.summary}</strong>
               {example.detail}
               <b>
@@ -139,9 +144,9 @@ export function HeroSection() {
       </div>
       <div className="journey-labels">
         <span>01 / Your application</span>
-        <span>02 / Backend + DB</span>
-        <span>03 / ProofLog</span>
-        <span>04 / Audit trail</span>
+        <span>02 / Your backend</span>
+        <span>03 / Link the event</span>
+        <span>04 / Check the record</span>
       </div>
       <div className="journey-controls">
         <div role="group" aria-label="Example event">

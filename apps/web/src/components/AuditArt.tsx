@@ -18,6 +18,7 @@ export function AuditArt({ scene }: { scene: Scene }) {
     face = paint("face");
   const line = (d: string) => (
     <g fill="none" strokeWidth="3" strokeLinecap="round">
+      <path d={d} stroke="#688de8" strokeWidth="10" opacity=".12" />
       <path d={d} stroke="#5986fa" />
       <path className="trace" d={d} stroke="#ff892f" strokeDasharray="16 480" />
     </g>
@@ -28,26 +29,41 @@ export function AuditArt({ scene }: { scene: Scene }) {
     title: string,
     accent: string,
     desc: string,
+    meta: string,
   ) => (
-    <g transform={`translate(${x} ${y}) skewY(6)`}>
-      <rect x="6" y="-5" width="146" height="110" rx="11" fill={silver} />
-      <rect width="146" height="110" rx="10" fill={face} stroke="#acb5c5" />
-      <rect x="13" y="15" width="8" height="8" rx="4" fill={accent} />
-      <text x="28" y="24" fontSize="13" fontWeight="600">
+    <g transform={`translate(${x} ${y}) skewY(5)`}>
+      <rect x="4" y="-4" width="150" height="122" rx="13" fill={silver} />
+      <rect width="150" height="122" rx="12" fill={face} stroke="#9ca7b9" />
+      <rect
+        x="2"
+        y="2"
+        width="146"
+        height="118"
+        rx="10"
+        fill="none"
+        stroke="white"
+      />
+      <path d="M14 39H136" stroke="#cdd4df" />
+      <circle cx="18" cy="21" r="6" fill={accent} opacity=".2" />
+      <circle cx="18" cy="21" r="3.5" fill={accent} />
+      <text x="30" y="26" fontSize="14" fontWeight="600">
         {title}
       </text>
-      <path stroke="#bbc3d0" d="M14 39H132" />
-      <text x="14" y="65" fontSize="15">
+      <text x="14" y="67" fontSize="16" fontWeight="550">
         {desc}
       </text>
-      {Array.from({ length: 32 }, (_, i) => (
-        <path
-          key={i}
-          d={`M${15 + i * 3.7} 80v16`}
-          strokeWidth={(i % 3) + 0.6}
-          stroke="#515969"
-        />
-      ))}
+      <rect
+        x="12"
+        y="80"
+        width="126"
+        height="28"
+        rx="6"
+        fill="#ffffff"
+        stroke="#c3cddd"
+      />
+      <text x="21" y="99" fontSize="13" fontFamily="monospace" fill="#294877">
+        {meta}
+      </text>
     </g>
   );
   const disk = (x: number, y: number) => (
@@ -103,6 +119,16 @@ export function AuditArt({ scene }: { scene: Scene }) {
           <stop offset=".7" stopColor="#df7716" />
           <stop offset="1" stopColor="#a64400" />
         </linearGradient>
+        <linearGradient id={uid + "shield"} x2=".5" y2="1">
+          <stop stopColor="#87baff" />
+          <stop offset=".52" stopColor="#235bd1" />
+          <stop offset="1" stopColor="#103476" />
+        </linearGradient>
+        <linearGradient id={uid + "lens"} x2=".65" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset=".48" stopColor="#e7f6ff" />
+          <stop offset="1" stopColor="#a9cbe4" />
+        </linearGradient>
         <radialGradient id={uid + "shadow"}>
           <stop stopColor="#151727" stopOpacity=".24" />
           <stop offset="1" stopColor="#151727" stopOpacity="0" />
@@ -125,12 +151,19 @@ export function AuditArt({ scene }: { scene: Scene }) {
             </clipPath>
           </defs>
           {line("M213 164C267 191 285 172 334 139")}
-          {ticket(315, 68, "EVENT", "orange", "Member → Admin")}
+          {ticket(
+            315,
+            68,
+            "ROLE CHANGE",
+            "#ed7716",
+            "Member → Admin",
+            "Alex → Sarah",
+          )}
         </>
       )}
       {scene === "gate" && (
         <>
-          {ticket(34, 85, "WORKSPACE", "#2059da", "Write access")}
+          {ticket(34, 85, "API KEY", "#2059da", "Write access", "logs:write")}
           {line("M175 154 H330")}
           <path
             d="M268 71L356 35 444 71V127Q444 195 356 239Q268 195 268 127Z"
@@ -139,13 +172,13 @@ export function AuditArt({ scene }: { scene: Scene }) {
           />
           <path
             d="M280 80L356 49 432 80V127Q432 187 356 223Q280 187 280 127Z"
-            fill={face}
+            fill={paint("shield")}
             stroke="white"
             strokeWidth="2"
           />
           <path
             d="M320 132l25 25 49-56"
-            stroke="#176245"
+            stroke="#fff"
             strokeWidth="15"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -157,13 +190,14 @@ export function AuditArt({ scene }: { scene: Scene }) {
         <>
           {line("M18 148H480")}
           {[0, 1, 2].map((i) => (
-            <g key={i} transform={`translate(${55 + i * 120} ${97 - i * 18})`}>
+            <g key={i} transform={`translate(${15 + i * 157} ${97 - i * 18})`}>
               {ticket(
                 0,
                 0,
-                "QUEUED",
+                "JOB 0" + (i + 1),
                 i === 2 ? "#ef7516" : "#215ddd",
                 ["Sign-in", "Export", "Role change"][i],
+                ["14:34:20", "14:36:18", "14:37:09"][i],
               )}
             </g>
           ))}
@@ -171,9 +205,16 @@ export function AuditArt({ scene }: { scene: Scene }) {
       )}
       {scene === "chain" && (
         <>
-          {ticket(28, 59, "ENTRY 1041", "#215ddd", "Hash  6b2…")}
+          {ticket(21, 53, "ENTRY 1041", "#215ddd", "Event hash", "6b2…4f1")}
           {line("M171 112C254 112 235 177 331 177")}
-          {ticket(318, 108, "ENTRY 1042", "#f58424", "Prev  6b2…")}
+          {ticket(
+            325,
+            104,
+            "ENTRY 1042",
+            "#f58424",
+            "Previous hash",
+            "6b2…4f1",
+          )}
           <g
             transform="translate(251 142) rotate(-38)"
             fill="none"
@@ -211,6 +252,7 @@ export function AuditArt({ scene }: { scene: Scene }) {
                 "ENTRY " + (1040 + i),
                 i === 2 ? "#f58424" : "#215ddd",
                 ["Sign-in", "Export", "Role change"][i],
+                ["8af…d37", "6b2…4f1", "e8f…a9b"][i],
               )}
             </g>
           ))}
@@ -232,19 +274,34 @@ export function AuditArt({ scene }: { scene: Scene }) {
             <text
               x="70"
               y="82"
-              fontSize="42"
+              fontSize="39"
               fontWeight="700"
               textAnchor="middle"
             >
               SDK
             </text>
+            <text
+              x="70"
+              y="111"
+              fontSize="15"
+              fill="#854018"
+              textAnchor="middle"
+            >
+              Node.js
+            </text>
+            <path
+              d="M44 30H96"
+              stroke="#e6aa64"
+              strokeWidth="3"
+              strokeLinecap="round"
+            />
           </g>
         </>
       )}
       {scene === "verify" && (
         <>
-          {ticket(50, 74, "ENTRY 1041", "#215ddd", "6b2…")}
-          {ticket(192, 54, "ENTRY 1042", "#f58424", "e8f…")}
+          {ticket(44, 68, "ENTRY 1042", "#215ddd", "Stored hash", "e8f…a9b")}
+          {line("M192 160H240")}
           <path
             d="M323 159L402 232"
             stroke={gold}
@@ -255,19 +312,34 @@ export function AuditArt({ scene }: { scene: Scene }) {
             cx="278"
             cy="121"
             r="67"
-            fill="#eaf4ff"
-            fillOpacity=".88"
+            fill={paint("lens")}
             stroke={silver}
             strokeWidth="14"
           />
           <path
-            d="M246 121l22 22 42-45"
+            d="M255 109l16 16 31-34"
             stroke="#12674e"
-            strokeWidth="12"
+            strokeWidth="10"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
           />
+          <path
+            d="M222 114a57 57 0 0 1 51-49"
+            stroke="white"
+            strokeWidth="4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <text
+            x="278"
+            y="154"
+            textAnchor="middle"
+            fontFamily="monospace"
+            fontSize="17"
+          >
+            e8f…a9b
+          </text>
         </>
       )}
     </svg>

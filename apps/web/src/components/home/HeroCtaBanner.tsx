@@ -6,11 +6,8 @@ export function HeroCtaBanner() {
   const navigate = useNavigate();
   return (
     <section className="landing-end">
-      <h2>What would you want to look up tomorrow?</h2>
-      <p>
-        Start with one action, record it from your backend, then verify the
-        entry.
-      </p>
+      <h2>Start with one action in your app.</h2>
+      <p>Record a sign-in with the Node.js SDK, then check your first entry.</p>
       <div className="journey-links">
         <button type="button" onClick={() => navigate("/docs#quickstart")}>
           Get started <ArrowRight size={15} />

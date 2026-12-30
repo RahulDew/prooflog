@@ -15,7 +15,7 @@ const stages = [
     "gate",
     "ProofLog API",
     "Check the request",
-    "The API uses the key to identify the workspace and check write access. It also checks the event format and requires an actor ID. Your app is responsible for confirming that Alex really performed the action.",
+    "The API uses your server’s API key to identify the workspace and check write access. It also checks the event format and requires an actor ID. Your app is responsible for confirming that Alex really performed the action.",
   ],
   [
     "queue",
@@ -27,13 +27,13 @@ const stages = [
     "chain",
     "Hash chaining",
     "Link it to the previous entry",
-    "The worker reads the latest entry in this workspace, #1041. It assigns #1042 to Sarah’s role change and combines the event details, sequence, timestamp and previous hash to compute a new fingerprint with SHA-384 by default.",
+    "Sarah’s role change becomes entry #1042. The worker combines the event, sequence number and timestamp with the hash of #1041. It uses SHA-384 by default to turn those inputs into a new fingerprint.",
   ],
   [
     "ledger",
     "PostgreSQL",
     "Save the entry",
-    "The worker stores the event with its sequence number, the previous hash and its own hash. The next entry will refer to #1042. The sequence reflects the order of recording, which can differ from the order in which requests arrived.",
+    "The worker saves the event and both hashes together. The next entry will link to #1042. If two requests arrive at once, the sequence tells you which one the worker recorded first.",
   ],
   [
     "verify",
@@ -54,14 +54,18 @@ export default function How() {
       />
       <header className="story-intro">
         <span className="kicker">How it works</span>
-        <h1>From a click to a record you can check.</h1>
+        <h1>How a role change becomes an audit entry</h1>
         <p>
           Alex makes Sarah an admin. Follow that change through the hosted API,
           then see what happens if someone edits the record.
         </p>
         <div className="story-links">
-          <Link to="#hosted">Hosted API <ArrowRight /></Link>
-          <Link to="#byodb">Bring your own database <ArrowRight /></Link>
+          <Link to="#hosted">
+            Hosted API <ArrowRight />
+          </Link>
+          <Link to="#byodb">
+            Bring your own database <ArrowRight />
+          </Link>
         </div>
       </header>
       <ol className="stages" id="hosted">
@@ -116,7 +120,9 @@ export default function How() {
           <span className="kicker">Optional · BYODB</span>
           <h2>Write directly to your own database.</h2>
           <p>
-            Prefer to keep audit data in your infrastructure? Install the ProofLog schema in your Neon Postgres database and connect the Node.js SDK from your server.
+            Prefer to keep audit data in your infrastructure? Install the
+            ProofLog schema in your Neon Postgres database and connect the
+            Node.js SDK from your server.
           </p>
           <p>
             The SDK skips the hosted API and queue, computes the link and

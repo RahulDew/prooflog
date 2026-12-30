@@ -79,6 +79,9 @@
   color: var(--blue);
 }
 .journey p {
+  max-width: 64ch;
+  margin-inline: auto;
+  text-wrap: balance;
   font-size: clamp(16px, 1.45vw, 21px);
   color: var(--muted);
 }
@@ -221,7 +224,7 @@
   float: right;
 }
 .latest small {
-  font: 0.71cqw monospace;
+  font: 0.82cqw monospace;
 }
 .latest strong {
   display: block;
@@ -352,7 +355,7 @@
     padding: 98px 4% 34px;
   }
   .journey h1 {
-    font-size: clamp(32px, 10vw, 52px);
+    font-size: clamp(30px, 9.8vw, 52px);
   }
   .journey-links {
     margin: 18px 0 24px;

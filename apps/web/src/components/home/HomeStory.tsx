@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, KeyRound, AlertCircle } from "lucide-react";
 import { AuditArt } from "../AuditArt";
 
 export function HomeStory() {
@@ -8,36 +8,49 @@ export function HomeStory() {
       <section className="story-row">
         <div>
           <span className="kicker">Why ProofLog</span>
-          <h2>Who gave Sarah admin access?</h2>
+          <h2>Your deploy failed. What changed?</h2>
           <p>
-            Your database shows Sarah’s role today. The audit trail shows that Alex promoted her from Member to Admin at 14:37 UTC.
+            The pipeline reports a 401. Before you roll back a release, check
+            the audit trail. Alex revoked the key the pipeline uses, three
+            minutes before the first failed deploy.
           </p>
           <Link to="/why-prooflog">
             Compare an audit trail with app logs <ArrowRight />
           </Link>
         </div>
-        <figure className="record">
+        <figure className="incident">
           <figcaption>
-            Access history <span>14:37 UTC</span>
+            Incident timeline <span>Production · UTC</span>
           </figcaption>
-          <strong>Alex changed Sarah’s role</strong>
           <div>
-            Member <ArrowRight /> <b>Admin</b>
+            <time>14:37</time>
+            <KeyRound />
+            <div>
+              <strong>Alex revoked the CI key</strong>
+              <small>ProofLog · key.revoked</small>
+            </div>
           </div>
-          <small>Acme Workspace · Entry #1042</small>
+          <div>
+            <time>14:40</time>
+            <AlertCircle />
+            <div>
+              <strong>Deployment failed</strong>
+              <small>Build logs · 401 Unauthorized</small>
+            </div>
+          </div>
         </figure>
       </section>
       <section className="story-row">
         <div>
           <span className="kicker">How it works</span>
-          <h2>How do you know the record is intact?</h2>
+          <h2>Can you trust the audit trail?</h2>
           <p>
-            Each entry carries a fingerprint of the one before it. Later, your
-            team can check those links and find the first record that no longer
-            matches.
+            An ordinary log line can be edited in place. ProofLog links each
+            event to the previous one with a hash. Run a check before an access
+            review to spot edits that break those links.
           </p>
           <Link to="/how-it-works">
-            Follow the event <ArrowRight />
+            See how verification works <ArrowRight />
           </Link>
         </div>
         <AuditArt scene="chain" />

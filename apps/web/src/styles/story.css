@@ -234,9 +234,70 @@
     max-width: 380px;
   }
   .story-page [id] {
-  scroll-margin-top: 84px;
-}
-.story-page {
+    scroll-margin-top: 84px;
+  }
+  .story-page {
     padding-bottom: 12px;
+  }
+}
+.incident {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: clamp(16px, 2.4vw, 30px);
+  box-shadow: 0 10px 30px #10172a08;
+}
+.incident figcaption,
+.incident > div {
+  display: flex;
+  align-items: center;
+  gap: clamp(9px, 1.2vw, 18px);
+}
+.incident figcaption {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-weight: 600;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.incident :is(small, time, span) {
+  display: block;
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+  color: var(--quiet);
+}
+.incident > div {
+  padding-top: 23px;
+  position: relative;
+}
+.incident svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--link);
+}
+.incident > div:last-child svg {
+  color: var(--orange);
+}
+.incident strong {
+  font-weight: 550;
+  font-size: clamp(16px, 1.45vw, 19px);
+}
+.incident small {
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 520px) {
+  .incident :is(small, time, span) {
+    font-size: 11px;
+  }
+  .incident svg {
+    width: 25px;
+    height: 25px;
+    padding: 4px;
   }
 }

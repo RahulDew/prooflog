@@ -27,8 +27,8 @@ export function LiveIngestionStream() {
     <section className="landing-wrap ledger-preview">
       <div className="ledger-heading">
         <div>
-          <span className="journey-tag">Simulated data</span>
-          <h2>See what your team can look up</h2>
+          <span className="journey-tag">Example audit trail</span>
+          <h2>One history across your workspace</h2>
         </div>
         <button
           onClick={() => {
