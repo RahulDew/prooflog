@@ -1,5 +1,5 @@
 import { useAuth } from "@clerk/react";
-import { DASHBOARD_URL } from "../../constants/config.constants";
+import { DASHBOARD_URL, PUBLIC_ONLY } from "../../constants/config.constants";
 import { useClerkConfigured } from "./clerkConfig";
 
 function AccountLink({ signedIn = false }: { signedIn?: boolean }) {
@@ -25,5 +25,7 @@ function ClerkAccountLink() {
 }
 
 export function NavbarAuthControls() {
-  return useClerkConfigured() ? <ClerkAccountLink /> : <AccountLink />;
+  const configured = useClerkConfigured();
+  if (PUBLIC_ONLY) return null;
+  return configured ? <ClerkAccountLink /> : <AccountLink />;
 }

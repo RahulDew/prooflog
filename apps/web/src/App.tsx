@@ -1,5 +1,6 @@
+import { PUBLIC_ONLY } from "./constants/config.constants";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
@@ -36,26 +37,37 @@ function App() {
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/docs/*" element={<Docs />} />
-                    <Route
-                      path="/verification"
-                      element={
-                        <ProtectedRoute pageName="Verification">
-                          <Verification />
-                        </ProtectedRoute>
-                      }
-                    />
                     <Route path="/changelog" element={<Changelog />} />
                     <Route path="/about" element={<About />} />
-                    <Route path="/sign-in/*" element={<SignIn />} />
-                    <Route path="/sign-up/*" element={<SignUp />} />
-                    <Route
-                      path="/dashboard"
-                      element={
-                        <ProtectedRoute>
-                          <Dashboard />
-                        </ProtectedRoute>
-                      }
-                    />
+                    {PUBLIC_ONLY ? (
+                      <>
+                        <Route path="/verification" element={<Navigate to="/docs#sdk-verify" replace />} />
+                        <Route path="/sign-in/*" element={<Navigate to="/docs#quickstart" replace />} />
+                        <Route path="/sign-up/*" element={<Navigate to="/docs#quickstart" replace />} />
+                        <Route path="/dashboard/*" element={<Navigate to="/docs#quickstart" replace />} />
+                      </>
+                    ) : (
+                      <>
+                        <Route
+                          path="/verification"
+                          element={
+                            <ProtectedRoute pageName="Verification">
+                              <Verification />
+                            </ProtectedRoute>
+                          }
+                        />
+                        <Route path="/sign-in/*" element={<SignIn />} />
+                        <Route path="/sign-up/*" element={<SignUp />} />
+                        <Route
+                          path="/dashboard"
+                          element={
+                            <ProtectedRoute>
+                              <Dashboard />
+                            </ProtectedRoute>
+                          }
+                        />
+                      </>
+                    )}
                   </Routes>
                 </Suspense>
                 <Footer />

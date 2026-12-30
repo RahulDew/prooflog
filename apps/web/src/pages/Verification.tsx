@@ -1,3 +1,4 @@
+import { SITE_URL } from "../constants/config.constants";
 import { useAuth } from "@clerk/react";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -118,7 +119,7 @@ const verificationJsonLd = {
   name: "Zero-Trust Hash Chain Verification",
   description:
     "Mathematical and cryptographic proof verification engine for SHA-384 audit log chains.",
-  url: "https://prooflog.dev/verification",
+  url: `${SITE_URL}/verification`,
 };
 
 export default function Verification() {
