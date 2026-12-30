@@ -1,3 +1,5 @@
+import { CopyButton } from "../components/ui/CopyButton";
+import { docMarkdown } from "../lib/docMarkdown";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { Info, AlertTriangle, Lightbulb } from "lucide-react";
@@ -137,14 +139,21 @@ export default function Docs() {
               id={section.id}
               className="scroll-mt-36 md:scroll-mt-28"
             >
-              {section.id === "introduction" ? (
-                <header className="page-intro">
-                  <span>Documentation</span>
-                  <h1>{section.title}</h1>
-                </header>
-              ) : (
-                <h2>{section.title}</h2>
-              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                {section.id === "introduction" ? (
+                  <header className="page-intro">
+                    <span>Documentation</span>
+                    <h1>{section.title}</h1>
+                  </header>
+                ) : (
+                  <h2>{section.title}</h2>
+                )}
+                <CopyButton
+                  text={docMarkdown(section)}
+                  label="Copy MD"
+                  description={`Copy Markdown for ${section.title}`}
+                />
+              </div>
               <p className="doc-summary">{section.description}</p>
               {section.callout && (
                 <div

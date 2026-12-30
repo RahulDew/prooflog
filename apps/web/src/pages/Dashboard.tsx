@@ -1,3 +1,4 @@
+import { CopyButton } from "../components/ui/CopyButton";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
@@ -11,8 +12,6 @@ import {
   Key,
   Shield,
   Plus,
-  Copy,
-  Check,
   AlertTriangle,
   Trash2,
   ArrowRight,
@@ -49,21 +48,10 @@ export default function Dashboard() {
   );
   const [isCreating, setIsCreating] = useState(false);
   const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
 
   const activeWorkspaceKey = organization?.id ?? user?.id ?? "personal";
-
-  const copyText = async (value: string, id: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopiedId(id);
-      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 2000);
-    } catch {
-      // Ignore clipboard failures in restricted browser contexts
-    }
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -289,23 +277,7 @@ await client.ingest("${orgIdForSnippet}", {
                 {isLoading ? "Loading..." : (orgInfo?.id ?? "Unavailable")}
               </code>
               {orgInfo?.id && (
-                <button
-                  type="button"
-                  onClick={() => copyText(orgInfo.id, "org-id")}
-                  className="px-2.5 py-1.5 rounded-[4px] border border-zinc-300 dark:border-zinc-800 hover:border-orange-500 text-xs flex items-center gap-1.5 shrink-0"
-                >
-                  {copiedId === "org-id" ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
+                <CopyButton text={orgInfo.id} description="Copy workspace ID" />
               )}
             </div>
             {orgInfo?.id && (
@@ -362,21 +334,7 @@ await client.ingest("${orgIdForSnippet}", {
               <code className="flex-1 px-3 py-2.5 rounded-[4px] bg-white dark:bg-black border border-emerald-500/30 text-xs break-all text-zinc-900 dark:text-emerald-300">
                 {newlyCreatedKey}
               </code>
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                onClick={() => copyText(newlyCreatedKey, "new-key")}
-                leftIcon={
-                  copiedId === "new-key" ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )
-                }
-              >
-                {copiedId === "new-key" ? "Copied" : "Copy Key"}
-              </Button>
+              <CopyButton text={newlyCreatedKey} label="Copy key" />
             </div>
           </div>
         )}

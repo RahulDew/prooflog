@@ -183,6 +183,9 @@
     margin-top: 44px;
     border-top: 1px solid var(--border);
   }
+  .docs-layout main h2 {
+    margin-bottom: 0;
+  }
   .docs-layout h1 {
     font-size: clamp(34px, 4vw, 48px);
   }
