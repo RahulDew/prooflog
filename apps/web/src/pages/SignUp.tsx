@@ -12,7 +12,7 @@ export default function SignUp() {
   }
 
   return (
-    <div className="pt-28 pb-24 min-h-screen flex flex-col items-center justify-center px-6 bg-[#ffffff] dark:bg-[#050505]">
+    <div className="pt-28 pb-24 min-h-screen flex flex-col items-center justify-center px-6 app-paper ">
       <SEO
         title="Sign Up — ProofLog"
         description="Create a ProofLog account to generate scoped API keys and verify tamper-evident audit logs."

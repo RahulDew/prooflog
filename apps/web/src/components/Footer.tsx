@@ -1,158 +1,54 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
+import { NAVBAR_CONTENT } from "../constants/navbar.constants";
 import { FOOTER_CONTENT } from "../constants/footer.constants";
-import { cn } from "../lib/utils";
 
-export interface FooterProps {
-  className?: string;
-}
-
-export function Footer({ className = "" }: FooterProps) {
-  const home = useLocation().pathname === "/";
-  const { isDark } = useTheme();
-
+export function Footer() {
+  const { isDark, toggleTheme } = useTheme();
   return (
-    <footer
-      className={cn(
-        "border-t transition-colors relative z-20",
-        isDark
-          ? "border-zinc-800 bg-[#050505] text-zinc-100"
-          : "border-zinc-200 bg-white text-zinc-900",
-        className,
-      )}
-    >
-      <div
-        className={cn(
-          "mx-auto py-12 md:py-16",
-          home ? "w-[90%] max-w-6xl" : "max-w-7xl px-6",
-        )}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          {/* Brand Info */}
-          <div className="md:col-span-2 space-y-4">
+    <footer className="site-footer">
+      <div className="mx-auto w-[90%] max-w-6xl">
+        <div className="grid grid-cols-2 gap-8 py-12 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="col-span-2 md:col-span-1">
             <Link
               to="/"
-              className="flex items-center gap-3 no-underline shrink-0"
+              className="inline-flex items-center gap-2 text-lg font-bold"
             >
-              <img
-                src="/svg/logo.svg"
-                alt="ProofLog Logo"
-                width={32}
-                height={32}
-                className="w-8 h-8"
-              />
-              <span className="font-bold text-base tracking-tight text-foreground">
-                {FOOTER_CONTENT.brandName}
-              </span>
+              <img src="/svg/logo.svg" alt="" width={30} height={30} />
+              ProofLog
             </Link>
-            <p
-              className={cn(
-                "max-w-sm leading-relaxed",
-                home ? "text-base" : "text-xs",
-                isDark ? "text-zinc-400" : "text-zinc-600",
-              )}
-            >
-              {home
-                ? "Open-source audit logging for applications that need a verifiable history of user activity."
-                : FOOTER_CONTENT.brandDescription}
+            <p className="mt-3 max-w-xs">
+              Audit logging for teams that need to trace and verify changes in
+              their applications.
             </p>
           </div>
-
-          {/* Product Links */}
           <div>
-            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-orange-500 mb-4">
-              {FOOTER_CONTENT.productTitle}
-            </h4>
-            <ul
-              className={cn(
-                "space-y-2",
-                home ? "text-sm" : "text-xs font-mono",
-              )}
-            >
-              {FOOTER_CONTENT.productLinks.map((link, idx) => (
-                <li key={idx}>
-                  <Link
-                    to={link.path}
-                    className={cn(
-                      "hover:underline no-underline",
-                      isDark
-                        ? "text-zinc-400 hover:text-white"
-                        : "text-zinc-600 hover:text-zinc-900",
-                    )}
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2>Product</h2>
+            {FOOTER_CONTENT.productLinks.map((link) => (
+              <Link key={link.path} to={link.path}>
+                {link.name}
+              </Link>
+            ))}
           </div>
-
-          {/* Developer Links */}
           <div>
-            <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-blue-500 mb-4">
-              {FOOTER_CONTENT.developerTitle}
-            </h4>
-            <ul
-              className={cn(
-                "space-y-2",
-                home ? "text-sm" : "text-xs font-mono",
-              )}
-            >
-              {FOOTER_CONTENT.developerLinks.map((link, idx) => (
-                <li key={idx}>
-                  {link.external ? (
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={cn(
-                        "hover:underline no-underline",
-                        isDark
-                          ? "text-zinc-400 hover:text-white"
-                          : "text-zinc-600 hover:text-zinc-900",
-                      )}
-                    >
-                      {link.name}
-                    </a>
-                  ) : (
-                    <Link
-                      to={link.path || "/"}
-                      className={cn(
-                        "hover:underline no-underline",
-                        isDark
-                          ? "text-zinc-400 hover:text-white"
-                          : "text-zinc-600 hover:text-zinc-900",
-                      )}
-                    >
-                      {link.name}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <h2>Developers</h2>
+            <Link to="/changelog">Changelog</Link>
+            <a href="https://www.npmjs.com/package/@prooflog/node">
+              Node.js SDK
+            </a>
           </div>
         </div>
-
-        <div
-          className={cn(
-            "border-t mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono",
-            isDark
-              ? "border-zinc-800 text-zinc-500"
-              : "border-zinc-200 text-zinc-600",
-          )}
-        >
-          <p>{FOOTER_CONTENT.copyright}</p>
-
-          {home ? (
-            <a href="#page-top" className="hover:underline">
-              Back to top ↑
-            </a>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-[2px] bg-emerald-400" />
-              <span>{FOOTER_CONTENT.bottomStatus}</span>
-            </div>
-          )}
+        <div className="footer-bottom">
+          <a href={NAVBAR_CONTENT.githubUrl}>View ProofLog on GitHub</a>
+          <button
+            className="inline-flex items-center gap-2"
+            onClick={toggleTheme}
+          >
+            {isDark ? <Sun size={16} /> : <Moon size={16} />}
+            {isDark ? "Light mode" : "Dark mode"}
+          </button>
+          <a href="#root">Back to top ↑</a>
         </div>
       </div>
     </footer>

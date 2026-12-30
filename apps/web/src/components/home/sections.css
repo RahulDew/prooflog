@@ -12,7 +12,7 @@
   --muted: #bdc5d4;
   --line: #272d3a;
   --blue: #88afff;
-  --tint: #0d111b;
+  --tint: #192230;
   --success: #5dd7ae;
 }
 .landing-wrap {
@@ -107,10 +107,10 @@
   margin-top: 6px;
 }
 .sdk-band .landing-editor {
-  background: #101623;
+  background: #1a2433;
   border: 1px solid #252c3a;
   border-radius: 14px;
-  box-shadow: 0 20px 42px -24px #10162380;
+  box-shadow: 0 20px 42px -24px #1a243380;
 }
 .landing-editor > div:last-child {
   font-size: clamp(12px, 1.05vw, 15px);

@@ -37,10 +37,10 @@ export const DOC_SECTIONS: DocSection[] = [
     category: "Getting Started",
     title: "Introduction to ProofLog",
     description:
-      "ProofLog is a zero-trust, open-source audit logging engine designed for high-concurrency cloud applications. Every log entry ingested is hashed alongside its predecessor payload using deterministic SHA signatures, creating an immutable cryptographic hash chain stored in PostgreSQL.",
+      "Send events from your backend, retrieve a history of changes, and check the links between records. Start here to add ProofLog to a Node.js application.",
     callout: {
       type: "note",
-      text: "ProofLog guarantees zero-trust log verification. If a database administrator or malicious actor retroactively modifies a single byte in any audit log row, the validation signature breaks immediately.",
+      text: "Keep your API key on the server. Never include it in a browser bundle or a public repository.",
     },
   },
   {

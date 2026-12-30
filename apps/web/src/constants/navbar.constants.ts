@@ -11,8 +11,7 @@ export const NAVBAR_CONTENT = {
     { name: "Documentation", path: "/docs" },
     { name: "Verification", path: "/verification" },
     { name: "Changelog", path: "/changelog" },
-    { name: "About", path: "/about" }
+    { name: "About", path: "/about" },
   ] as NavLinkItem[],
   githubUrl: "https://github.com/RahulDew/prooflog",
-  githubText: "GitHub"
 };

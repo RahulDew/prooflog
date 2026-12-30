@@ -1,25 +1,9 @@
 export const VERIFICATION_CONTENT = {
-  badge: "Live Verification Engine",
-  title: "Cryptographic Chain Verification",
-  description:
-    "Inspect live tenant audit trails and verify SHA-384/512 hash-chain integrity in real time via the ProofLog Verification API or Node.js SDK.",
-  pipelineTag: "Cryptographic Verification Pipeline (SHA-384)",
-  pipelineBadge: "VERIFICATION ENGINE ACTIVE",
-  featureCards: [
-    {
-      title: "Sequential Hash Linking",
-      desc: "Re-computes deterministic SHA digests across historical event payloads."
-    },
-    {
-      title: "Zero-Trust Tamper Alert",
-      desc: "Detects modified, reordered, or deleted database rows instantly with zero false positives."
-    }
-  ],
   sdkSection: {
     tag: "Programmatic Verification",
-    title: "Execute Verification via Node.js SDK",
+    title: "Verify from your backend",
     description:
-      "Run zero-trust cryptographic chain validation programmatically in your microservices or background health checks:",
+      "Use the Node.js SDK to check an organization’s history. Replace the example ID with your own.",
     codeSnippet: `import { ProofLog } from '@prooflog/node';
 
 const client = new ProofLog({ apiKey: process.env.PROOFLOG_API_KEY });
@@ -29,6 +13,6 @@ const result = await client.verify('org_1234');
 console.log('Chain Intact:', result.valid);`,
     linkText: "Read Documentation",
     linkUrl: "/docs",
-    linkPrompt: "Need documentation on client.verify()?"
-  }
+    linkPrompt: "Need documentation on client.verify()?",
+  },
 };

@@ -15,7 +15,7 @@ const questions = [
   ],
   [
     "Can I host ProofLog myself?",
-    "Yes. ProofLog is open source. You can run the API and database in your own infrastructure and keep your audit records under your control.",
+    "ProofLog supports a self-managed API and database. Check the applicable package licenses before deploying.",
   ],
 ];
 

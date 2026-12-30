@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Ellipsis,
-  Pause,
-  Play,
-} from "lucide-react";
+import { ArrowRight, Check, ChevronDown, Ellipsis } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DASHBOARD_URL } from "../../constants/config.constants";
 import "./journey.css";
@@ -86,14 +79,10 @@ function Journey({ event }: { event: string }) {
 
 export function HeroSection() {
   const [index, setIndex] = useState(0);
-  const [playback, setPlayback] = useState<"idle" | "running" | "paused">(
-    "idle",
-  );
-  const playing = playback === "running";
   const example = examples[index];
   return (
     <section className="journey" aria-labelledby="journey-head">
-      <span className="journey-tag">Open-source audit logging</span>
+      <span className="journey-tag">Audit logging for developers</span>
       <h1 id="journey-head">
         Audit logs <span>you can verify.</span>
       </h1>
@@ -108,11 +97,7 @@ export function HeroSection() {
         </a>
         <Link to="/docs">Read the docs</Link>
       </div>
-      <div
-        className="journey-stage"
-        key={example.event}
-        data-playback={playback}
-      >
+      <div className="journey-stage" key={example.event}>
         <div className="journey-card workspace">
           <header>
             Acme Workspace <Ellipsis aria-hidden="true" />
@@ -158,7 +143,6 @@ export function HeroSection() {
         <span>04 / Audit trail</span>
       </div>
       <div className="journey-controls">
-        <span className="journey-tag">Interactive demo</span>
         <div role="group" aria-label="Example event">
           {examples.map(({ name }, i) => (
             <button
@@ -166,17 +150,12 @@ export function HeroSection() {
               aria-pressed={index === i}
               onClick={() => {
                 setIndex(i);
-                setPlayback("running");
               }}
             >
               {name}
             </button>
           ))}
         </div>
-        <button onClick={() => setPlayback(playing ? "paused" : "running")}>
-          {playing ? <Pause size={14} /> : <Play size={14} />}
-          {playing ? "Pause" : "Play"}
-        </button>
       </div>
     </section>
   );

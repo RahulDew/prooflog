@@ -79,7 +79,7 @@ export function TelemetryPreview() {
 
         {/* Coming Soon Centered Banner */}
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-          <div className="px-6 py-5 rounded-[4px] border text-center bg-white/90 border-zinc-300 dark:bg-[#0a0a0c]/90 dark:border-zinc-800">
+          <div className="px-6 py-5 rounded-[4px] border text-center bg-white/90 border-zinc-300 dark:bg-[#1d2634]/90 dark:border-zinc-800">
             <div className="flex items-center justify-center gap-2 text-orange-500 mb-2">
               <Clock className="w-5 h-5" />
               <span className="text-sm font-mono font-bold uppercase tracking-widest">

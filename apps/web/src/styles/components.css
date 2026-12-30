@@ -17,11 +17,11 @@
 }
 
 .card-surface {
-  @apply p-6 rounded-[4px] border transition-all bg-white border-zinc-300 text-zinc-900 shadow-sm dark:bg-[#0a0a0c] dark:border-zinc-800 dark:text-zinc-100 dark:shadow-none;
+  @apply p-6 rounded-[4px] border transition-all bg-white border-zinc-300 text-zinc-900 shadow-sm dark:bg-[#1d2634] dark:border-zinc-800 dark:text-zinc-100 dark:shadow-none;
 }
 
 .card-dark {
-  @apply bg-[#0a0a0c] border-zinc-800 text-zinc-100;
+  @apply bg-[#1d2634] border-zinc-800 text-zinc-100;
 }
 
 .card-light {
@@ -93,11 +93,11 @@
 }
 
 .btn-secondary {
-  @apply h-12 px-5 rounded-[4px] border font-mono text-xs transition-all flex items-center justify-center gap-3 cursor-pointer bg-white border-zinc-300 hover:border-zinc-400 text-zinc-800 shadow-sm dark:bg-[#0a0a0c] dark:border-zinc-800 dark:hover:border-zinc-700 dark:text-zinc-300;
+  @apply h-12 px-5 rounded-[4px] border font-mono text-xs transition-all flex items-center justify-center gap-3 cursor-pointer bg-white border-zinc-300 hover:border-zinc-400 text-zinc-800 shadow-sm dark:bg-[#1d2634] dark:border-zinc-800 dark:hover:border-zinc-700 dark:text-zinc-300;
 }
 
 .btn-secondary-dark {
-  @apply h-12 px-5 rounded-[4px] border font-mono text-xs transition-all flex items-center justify-center gap-3 cursor-pointer bg-[#0a0a0c] border-zinc-800 hover:border-zinc-700 text-zinc-300;
+  @apply h-12 px-5 rounded-[4px] border font-mono text-xs transition-all flex items-center justify-center gap-3 cursor-pointer bg-[#1d2634] border-zinc-800 hover:border-zinc-700 text-zinc-300;
 }
 
 .btn-secondary-light {
@@ -106,5 +106,5 @@
 
 /* Form Inputs */
 .input-base {
-  @apply w-full px-4 py-3 text-xs font-mono rounded-[4px] border transition-colors bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 dark:bg-black/60 dark:border-zinc-800 dark:text-zinc-300 dark:placeholder:text-zinc-600;
+  @apply w-full px-4 py-3 text-xs font-mono rounded-[4px] border transition-colors bg-white border-zinc-300 text-zinc-900 placeholder:text-zinc-400 dark:bg-slate-900/50 dark:border-zinc-800 dark:text-zinc-300 dark:placeholder:text-zinc-600;
 }

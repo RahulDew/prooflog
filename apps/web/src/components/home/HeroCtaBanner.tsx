@@ -1,6 +1,5 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { NAVBAR_CONTENT } from "../../constants/navbar.constants";
 
 export function HeroCtaBanner() {
   return (
@@ -11,7 +10,7 @@ export function HeroCtaBanner() {
         <Link to="/docs">
           Get started <ArrowRight size={15} />
         </Link>
-        <a href={NAVBAR_CONTENT.githubUrl}>View on GitHub</a>
+        <Link to="/verification">Try the verifier</Link>
       </div>
     </section>
   );

@@ -233,7 +233,7 @@ await client.ingest("${orgIdForSnippet}", {
 });`;
 
   return (
-    <div className="pt-24 pb-28 min-h-screen transition-colors bg-[#ffffff] text-zinc-900 dark:bg-[#050505] dark:text-zinc-100">
+    <div className="pt-24 pb-28 min-h-screen transition-colors app-paper text-zinc-900  dark:text-zinc-100">
       <SEO
         title="Dashboard — ProofLog"
         description="Manage ProofLog workspaces, scoped API keys, and audit log verification."

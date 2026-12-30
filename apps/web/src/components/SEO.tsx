@@ -12,7 +12,7 @@ export interface SEOProps {
 
 const DEFAULT_TITLE = "ProofLog — Immutable Zero-Trust Audit Logging";
 const DEFAULT_DESCRIPTION =
-  "ProofLog is a zero-trust, open-source audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining.";
+  "ProofLog is a zero-trust audit logging engine designed for high-concurrency cloud applications with SHA-384 cryptographic hash chaining.";
 const DEFAULT_KEYWORDS =
   "audit log, zero trust, cryptography, SHA-384, hash chain, security, compliance, Node.js, NestJS, BullMQ";
 const BASE_URL = "https://prooflog.dev";

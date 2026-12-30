@@ -30,7 +30,7 @@ export function ClerkSetupNotice({ pageName }: ClerkSetupNoticeProps) {
           .
         </p>
 
-        <div className="p-3 rounded-[4px] border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-black/60 text-[11px] space-y-1 text-zinc-700 dark:text-zinc-300">
+        <div className="p-3 rounded-[4px] border border-zinc-300 dark:border-zinc-800 bg-zinc-50 dark:bg-slate-900/50 text-[11px] space-y-1 text-zinc-700 dark:text-zinc-300">
           <div className="flex items-center gap-1.5 text-zinc-500 mb-1">
             <Terminal className="w-3.5 h-3.5" />
             <span>apps/web/.env</span>
