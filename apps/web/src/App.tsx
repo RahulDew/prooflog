@@ -15,6 +15,7 @@ const Verification = lazy(() => import("./pages/Verification"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const Why = lazy(() => import("./pages/Why"));
 const How = lazy(() => import("./pages/How"));
+const AppImpact = lazy(() => import("./pages/AppImpact"));
 const About = lazy(() => import("./pages/About"));
 const SignIn = lazy(() => import("./pages/SignIn"));
 const SignUp = lazy(() => import("./pages/SignUp"));
@@ -54,6 +55,7 @@ function App() {
                     <Route path="/changelog" element={<Changelog />} />
                     <Route path="/why-prooflog" element={<Why />} />
                     <Route path="/how-it-works" element={<How />} />
+                    <Route path="/app-impact" element={<AppImpact />} />
                     <Route path="/about" element={<About />} />
                     {PUBLIC_ONLY ? (
                       <>

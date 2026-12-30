@@ -106,6 +106,19 @@ export default function Why() {
         </div>
         <AuditArt scene="direct" />
       </section>
+      <section className="story-row">
+        <h2>Will audit logging slow down my app?</h2>
+        <div>
+          <p>
+            Hosted ProofLog never needs a connection to your app database. Send
+            events from a background worker so requests can finish without
+            waiting for ProofLog.
+          </p>
+          <Link to="/app-impact">
+            See how to keep requests independent <ArrowRight />
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

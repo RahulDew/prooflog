@@ -2,6 +2,7 @@ type Scene =
   | "capture"
   | "gate"
   | "queue"
+  | "checkout"
   | "chain"
   | "ledger"
   | "verify"
@@ -132,6 +133,23 @@ function Panel({
   );
 }
 
+function Queue({ event }: { event: string }) {
+  return (
+    <>
+      <Route d="M158 102 H190 Q210 102 210 122 V148 Q210 168 230 168 H249" />
+      <Hardware part="processor" x={16} y={57} width={146} />
+      <Panel
+        x={246}
+        y={82}
+        title="Processing queue"
+        label="202 Accepted"
+        value={event}
+        stack
+      />
+    </>
+  );
+}
+
 const scenes = {
   capture: (
     <>
@@ -163,20 +181,8 @@ const scenes = {
       <Hardware part="processor" x={324} y={51} width={158} />
     </>
   ),
-  queue: (
-    <>
-      <Route d="M158 102 H190 Q210 102 210 122 V148 Q210 168 230 168 H249" />
-      <Hardware part="processor" x={16} y={57} width={146} />
-      <Panel
-        x={246}
-        y={82}
-        title="Processing queue"
-        label="202 Accepted"
-        value="user.role.changed"
-        stack
-      />
-    </>
-  ),
+  queue: <Queue event="user.role.changed" />,
+  checkout: <Queue event="order.confirmed" />,
   chain: (
     <>
       <Route blue d="M162 116 H208" />

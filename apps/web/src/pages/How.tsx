@@ -67,6 +67,9 @@ export default function How() {
           <Link to="#byodb">
             Bring your own database <ArrowRight />
           </Link>
+          <Link to="/app-impact">
+            Database and workflow impact <ArrowRight />
+          </Link>
         </div>
       </header>
       <ol className="stages" id="hosted">
