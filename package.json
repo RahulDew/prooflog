@@ -9,6 +9,7 @@
     "build": "turbo build",
     "lint": "turbo lint",
     "dev": "turbo dev",
+    "dev:all": "concurrently -n api,worker,dashboard,web -c blue,magenta,green,yellow \"pnpm --filter @prooflog/api run dev\" \"pnpm --filter @prooflog/worker run start:dev\" \"pnpm --filter @prooflog/dashboard run dev\" \"pnpm --filter @prooflog/web run dev\"",
     "typecheck": "turbo typecheck"
   },
   "keywords": [],
@@ -16,6 +17,7 @@
   "license": "ISC",
   "packageManager": "pnpm@10.30.1",
   "devDependencies": {
+    "concurrently": "^10.1.0",
     "turbo": "^2.9.18",
     "typescript": "^6.0.3"
   }
