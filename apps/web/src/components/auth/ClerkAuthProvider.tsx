@@ -32,6 +32,10 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         signUpUrl="/sign-up"
         signInFallbackRedirectUrl="/"
         signUpFallbackRedirectUrl="/"
+        localization={{
+          signIn: { start: { title: "Sign in to your workspace" } },
+          signUp: { start: { title: "Create your account" } },
+        }}
         appearance={{
           variables: {
             colorPrimary: "#f97316",

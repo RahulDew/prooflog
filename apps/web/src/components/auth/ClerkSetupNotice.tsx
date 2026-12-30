@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Shield, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 
 interface ClerkSetupNoticeProps {
   pageName: string;
@@ -9,11 +9,6 @@ export function ClerkSetupNotice({ pageName }: ClerkSetupNoticeProps) {
   return (
     <div className="pt-28 pb-24 min-h-screen flex items-center justify-center px-6">
       <div className="card-surface max-w-lg w-full space-y-5 text-left font-mono">
-        <div className="flex items-center gap-2 text-orange-500 text-xs font-bold uppercase tracking-widest">
-          <Shield className="w-4 h-4" />
-          <span>Authentication Not Configured</span>
-        </div>
-
         <h1 className="text-xl font-bold font-sans text-zinc-900 dark:text-zinc-100">
           Set up Clerk to enable {pageName}
         </h1>

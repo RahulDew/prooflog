@@ -1,4 +1,5 @@
 import "./dashboard.css";
+import { ProofLogBrand } from "../components/ProofLogBrand";
 import { OrganizationSwitcher, UserButton, useUser } from "@clerk/react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -104,7 +105,7 @@ export default function Dashboard() {
   );
   const brand = (
     <div className="pl-brand">
-      <span>PL</span>ProofLog
+      <ProofLogBrand />
     </div>
   );
   return (
