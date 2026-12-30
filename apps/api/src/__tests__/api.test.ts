@@ -1,8 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import app from "../index";
-import { mockEnv, mockActiveKey, createIngestBody } from "./stubs";
+import { clerkEnv, mockOrg, mockEnv, mockActiveKey, createIngestBody } from "./stubs";
 import { GENESIS_HASH } from "@prooflog/crypto";
 import { resetRateLimitStore } from "../middleware/rate-limit.middleware";
+
+const mockVerifyToken = vi.fn();
+vi.mock("@clerk/backend", () => ({
+  verifyToken: (...args: unknown[]) => mockVerifyToken(...args),
+}));
 
 // Mock the Neon serverless driver and drizzle connection to avoid real DB hits
 vi.mock("@neondatabase/serverless", () => ({
@@ -646,5 +651,122 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(json.data.totalReceived).toBe(2);
       expect(json.data.enqueuedCount).toBe(2);
     });
+  });
+});
+
+describe.each([
+  ["/v1/entries", "logs:read", "logs:verify"],
+  ["/v1/verify", "logs:verify", "logs:read"],
+])("%s workspace access", (path, scope, otherScope) => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockLimit.mockReset();
+    resetRateLimitStore();
+  });
+
+  it("rejects an organization ID alone in either query or header", async () => {
+    const query = await app.request(
+      path + "?organisationId=other",
+      {},
+      clerkEnv,
+    );
+    const header = await app.request(
+      path,
+      { headers: { "X-Org-Id": "other" } },
+      clerkEnv,
+    );
+    expect([query.status, header.status]).toEqual([401, 401]);
+    expect(mockSelect).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid session without trying key authentication", async () => {
+    mockVerifyToken.mockRejectedValueOnce(new Error("Expired"));
+    const res = await app.request(
+      path,
+      { headers: { Authorization: "Bearer bad.jwt.token" } },
+      clerkEnv,
+    );
+    expect(res.status).toBe(401);
+    expect(mockSelect).not.toHaveBeenCalled();
+  });
+
+  it("accepts the session's active workspace", async () => {
+    mockVerifyToken.mockResolvedValueOnce({
+      sub: "user_1",
+      o: { id: mockOrg.clerkOrgId },
+    });
+    mockLimit.mockResolvedValueOnce([mockOrg]).mockResolvedValueOnce([]);
+    const res = await app.request(
+      path + "?organisationId=" + mockOrg.id,
+      {
+        headers: { Authorization: "Bearer valid.jwt.token" },
+      },
+      clerkEnv,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toContain("no-store");
+  });
+
+  it("rejects conflicting organization selectors for a session", async () => {
+    mockVerifyToken.mockResolvedValueOnce({
+      sub: "user_1",
+      o: { id: mockOrg.clerkOrgId },
+    });
+    mockLimit.mockResolvedValueOnce([mockOrg]);
+    const res = await app.request(
+      path + "?organisationId=other",
+      {
+        headers: {
+          Authorization: "Bearer valid.jwt.token",
+          "X-Org-Id": mockOrg.id,
+        },
+      },
+      clerkEnv,
+    );
+    expect(res.status).toBe(403);
+    expect(mockOrderBy).not.toHaveBeenCalled();
+  });
+
+  it("accepts a matching workspace and scoped API key", async () => {
+    mockLimit
+      .mockResolvedValueOnce([{ ...mockActiveKey, scopes: [scope] }])
+      .mockResolvedValueOnce([]);
+    const res = await app.request(
+      path,
+      {
+        headers: {
+          Authorization: "Bearer pl_live_test",
+          "X-Org-Id": mockActiveKey.organisationId,
+        },
+      },
+      mockEnv,
+    );
+    expect(res.status).toBe(200);
+  });
+
+  it("requires the specific API key scope", async () => {
+    mockLimit.mockResolvedValueOnce([
+      { ...mockActiveKey, scopes: [otherScope] },
+    ]);
+    const res = await app.request(
+      path,
+      { headers: { Authorization: "Bearer pl_live_test" } },
+      mockEnv,
+    );
+    expect(res.status).toBe(403);
+    expect(mockOrderBy).not.toHaveBeenCalled();
+  });
+
+  it("rejects a different workspace even with the correct scope", async () => {
+    mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, scopes: [scope] }]);
+    const res = await app.request(
+      path,
+      {
+        headers: { Authorization: "Bearer pl_live_test", "X-Org-Id": "other" },
+      },
+      mockEnv,
+    );
+    expect(res.status).toBe(403);
+    expect(mockOrderBy).not.toHaveBeenCalled();
   });
 });

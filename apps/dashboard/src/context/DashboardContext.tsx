@@ -135,6 +135,11 @@ const DashboardContext = createContext<DashboardContextType | undefined>(
 );
 
 export function DashboardProvider({ children }: { children: ReactNode }) {
+  const { userId, orgId } = useAuth();
+  return <WorkspaceProvider key={JSON.stringify([userId, orgId])}>{children}</WorkspaceProvider>;
+}
+
+function WorkspaceProvider({ children }: { children: ReactNode }) {
   const { getToken, isSignedIn, isLoaded } = useAuth();
   const { organization } = useOrganization();
   const { user } = useUser();
@@ -171,8 +176,16 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const liveEntries = await fetchApiAuditEntries(orgId);
+    const token = await getToken().catch(() => null);
+    if (!token) {
+      setError("Sign in again to load audit events.");
+      setIsLiveTailActive(false);
+      return;
+    }
+    const liveEntries = await fetchApiAuditEntries(orgId, token);
     if (!liveEntries.success) {
+      setError("Could not load audit events for this workspace.");
+      setIsLiveTailActive(false);
       return;
     }
 
@@ -194,7 +207,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setAuditLogs(mappedLogs);
     setSelectedLog((prev) => prev ?? mappedLogs[0] ?? null);
     setEventVelocity((prev) => [...prev.slice(1), mappedLogs.length]);
-  }, []);
+  }, [getToken]);
 
   useEffect(() => {
     if (!isLoaded || !isSignedIn) {
@@ -303,9 +316,14 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     setError(null);
 
     try {
-      const apiResult = await verifyApiOrgChain(org.id);
+      const token = await getToken().catch(() => null);
+      if (!token) {
+        setError("Sign in again to verify the audit trail.");
+        return;
+      }
+      const apiResult = await verifyApiOrgChain(org.id, token);
       if (!apiResult.success || !apiResult.data) {
-        setError("Verification API is unreachable.");
+        setError("Could not verify the audit trail for this workspace.");
         return;
       }
 
