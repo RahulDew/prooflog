@@ -44,40 +44,37 @@ Managed with `pnpm` workspaces:
 ## 💻 Installation
 
 ```bash
-pnpm add @prooflog/node @prooflog/react
+pnpm add @prooflog/node@0.1.2
 ```
 
 ## 🛠️ Implementation Example
 
 ### 1. Ingestion (Cloudflare Worker or Node.js server)
 
-Initialize the SDK client and pass payload attributes along with idempotency and hardening parameters:
+Run on the server. Use a workspace key with `logs:write`. Set `PROOFLOG_EVENT_ID` to a unique ID from your application and reuse it only when retrying the same event.
 
 ```typescript
 import { ProofLog } from "@prooflog/node";
 
-const client = new ProofLog({
-  apiKey: process.env.PROOFLOG_API_KEY,
-  baseUrl: "https://prooflog-api.rahul-9c0.workers.dev",
-});
-const workspaceId = process.env.PROOFLOG_ORG_ID;
-if (!workspaceId) throw new Error("Set PROOFLOG_ORG_ID");
+const baseUrl = process.env.PROOFLOG_API_URL;
+if (!baseUrl) throw new Error("Set PROOFLOG_API_URL to the trusted API origin");
+const client = new ProofLog({ apiKey: process.env.PROOFLOG_API_KEY, baseUrl });
+const workspaceId = process.env.PROOFLOG_WORKSPACE_ID;
+const eventId = process.env.PROOFLOG_EVENT_ID;
+if (!workspaceId || !eventId) throw new Error("Set PROOFLOG_WORKSPACE_ID and PROOFLOG_EVENT_ID");
 
 // Submit one event. Reuse its idempotency key only when retrying this event.
 await client.ingest(workspaceId, {
   action: "billing.invoice.paid",
   actor: { id: "usr_99" },
-  idempotencyKey: "invoice_payment_req_xyz",
+  idempotencyKey: eventId,
   chainVersion: 2, // binds ledger version metadata
   hashAlgorithm: "sha512", // options: sha384 | sha512
 });
 
-// High-throughput batch ingestion (up to 100 entries per HTTP payload)
-await client.ingestBatch(workspaceId, [
-  { action: "auth.mfa.enabled", actor: { id: "usr_1" } },
-  { action: "user.password.reset", actor: { id: "usr_2" } },
-]);
 ```
+
+The published 0.1.2 SDK supports single writes. Batch ingestion in the repository SDK requires a running queue consumer. See the [backend testing guide](BACKEND-TESTING.md) for a local exercise.
 
 ### 2. Cryptographic Chain Verification
 
@@ -98,7 +95,7 @@ if (!result.valid) {
 
 ### 3. Frontend Timeline Interface
 
-Import the styling sheet and embed the timeline widget:
+Install `@prooflog/react` separately for the optional timeline widget.
 
 ```tsx
 import { ProofLogTimeline } from "@prooflog/react";
@@ -115,35 +112,6 @@ function LogViewer({ logs }) {
 
 ---
 
-## 🐳 Self-Hosted Deployment (Docker Compose)
+## Local development
 
-Run the full ProofLog backend stack locally or on your own VPS with a single command:
-
-```bash
-docker-compose up -d
-```
-
-This spins up:
-
-- **PostgreSQL 16**: Database storage for audit log chains (`postgres://postgres:postgrespassword@localhost:5432/prooflog`).
-- **Redis 7**: Idempotency cache and BullMQ job broker.
-- **ProofLog API Gateway**: Ingestion & verification REST endpoints on port `3000`.
-- **ProofLog Worker**: NestJS background worker for SHA-384/512 hash chaining.
-
----
-
-## 🤝 Local Setup & Contribution
-
-1. Clone the repository and install workspace dependencies:
-   ```bash
-   pnpm install
-   ```
-2. Configure environment credentials in `.env` inside target package paths.
-3. Push database tables and run migration tasks:
-   ```bash
-   pnpm --filter @prooflog/db run push
-   ```
-4. Start local development watch loops:
-   ```bash
-   pnpm -r dev
-   ```
+Start with the [backend testing guide](BACKEND-TESTING.md). It includes an isolated SDK-to-worker test and a manual dashboard checklist. The Compose file references missing application Dockerfiles, so use the workspace commands for the API and worker.
