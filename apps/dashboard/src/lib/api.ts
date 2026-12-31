@@ -150,14 +150,30 @@ export async function revokeApiKeyRequest(
   return json.data.apiKey;
 }
 
+export interface LedgerSummary {
+  total: number;
+  last24h: number;
+  actors: number;
+  categories: string[];
+}
+
 export async function fetchApiAuditEntries(
   orgId: string,
   token: string,
-  limit = 50,
-): Promise<{ success: boolean; data: ApiLogEntry[]; fromApi: boolean }> {
+  options: { limit?: number; cursor?: number; q?: string; category?: string; summary?: boolean } = {},
+): Promise<{ success: boolean; data: ApiLogEntry[]; hasMore: boolean; summary?: LedgerSummary }> {
+  const params = new URLSearchParams({
+    organisationId: orgId,
+    limit: String(options.limit ?? 50),
+    order: "desc",
+  });
+  if (options.cursor !== undefined) params.set("cursor", String(options.cursor));
+  if (options.q) params.set("q", options.q);
+  if (options.category) params.set("category", options.category);
+  if (options.summary) params.set("summary", "1");
   try {
     const res = await fetch(
-      `${API_BASE_URL}/v1/entries?organisationId=${encodeURIComponent(orgId)}&limit=${limit}&order=desc`,
+      `${API_BASE_URL}/v1/entries?${params}`,
       {
         method: "GET",
         headers: {
@@ -171,13 +187,14 @@ export async function fetchApiAuditEntries(
     if (res.ok) {
       const json = (await res.json()) as {
         success?: boolean;
-        data?: { data?: ApiLogEntry[] };
+        data?: { data?: ApiLogEntry[]; hasMore?: boolean; summary?: LedgerSummary };
       };
       if (json.success && Array.isArray(json.data?.data)) {
         return {
           success: true,
           data: json.data.data,
-          fromApi: true,
+          hasMore: !!json.data.hasMore,
+          summary: json.data.summary,
         };
       }
     }
@@ -185,7 +202,7 @@ export async function fetchApiAuditEntries(
     // API is offline or unreachable
   }
 
-  return { success: false, data: [], fromApi: false };
+  return { success: false, data: [], hasMore: false };
 }
 
 export async function verifyApiOrgChain(

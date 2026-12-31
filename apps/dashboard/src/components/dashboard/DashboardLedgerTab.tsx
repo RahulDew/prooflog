@@ -1,3 +1,4 @@
+import { useLedgerPage } from "../../context/useLedgerPage";
 import { useState, useRef } from "react";
 import { ArrowRight, ChevronRight, X, RefreshCw, Radio } from "lucide-react";
 import { CopyButton } from "../ui/CopyButton";
@@ -79,10 +80,15 @@ export function DashboardLedgerTab({
   recent?: boolean;
   go: (tab: string) => void;
 }) {
-  const { logs, logsFailed, refresh, live, setLive, verification } =
-    useDashboard();
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
+  const overview = useDashboard();
+  const ledger = useLedgerPage(!recent);
+  const { category, query, live } = ledger;
+  const { verification } = overview;
+  const logs = recent ? overview.logs : ledger.page?.data;
+  const logsFailed = recent
+    ? overview.logsFailed
+    : ledger.page?.success === false;
+  const refresh = recent ? overview.refresh : ledger.refresh;
   const [selected, select] = useState<ApiLogEntry | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   if (logsFailed)
@@ -95,40 +101,7 @@ export function DashboardLedgerTab({
         </button>
       </div>
     );
-  if (!logs) return <p role="status">Loading events…</p>;
-  if (!logs.length)
-    return (
-      <div className="pl-panel">
-        <h2>Record your first event</h2>
-        <p>
-          Use an API key with write access and send an event from your server.
-        </p>
-        <div className="pl-actions">
-          <button className="pl-primary" onClick={() => go("keys")}>
-            View API keys
-          </button>
-          <a href={WEB_URL + "/docs#quickstart"}>Read quickstart</a>
-          <button onClick={refresh}>Refresh</button>
-        </div>
-      </div>
-    );
-  const visible = recent
-    ? logs.slice(0, 6)
-    : logs.filter(
-        (e) =>
-          (!category || e.action.split(".")[0] === category) &&
-          [
-            e.action,
-            e.actor.id,
-            e.actor.email,
-            e.target?.id,
-            e.sequence,
-            e.apiKeyId,
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
-      );
+  const visible = logs ?? [];
   const problem =
     verification.state === "complete" && !verification.result.valid
       ? verification.result.tamperedAt
@@ -136,12 +109,14 @@ export function DashboardLedgerTab({
   return (
     <>
       {recent ? (
-        <div className="pl-row">
-          <h2>Recent events</h2>
-          <button className="pl-link" onClick={() => go("logs")}>
-            View audit logs <ArrowRight />
-          </button>
-        </div>
+        logs?.length ? (
+          <div className="pl-row">
+            <h2>Recent events</h2>
+            <button className="pl-link" onClick={() => go("logs")}>
+              View audit logs <ArrowRight />
+            </button>
+          </div>
+        ) : null
       ) : (
         <>
           <div className="pl-actions">
@@ -150,19 +125,18 @@ export function DashboardLedgerTab({
               aria-label="Search events"
               placeholder="Search events, actors or targets"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              maxLength={160}
+              onChange={(e) => ledger.filter(e.target.value, category)}
             />
             <select
               aria-label="Event type"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => ledger.filter(query, e.target.value)}
             >
               <option value="">All types</option>
-              {Array.from(new Set(logs.map((l) => l.action.split(".")[0]))).map(
-                (t) => (
-                  <option key={t}>{t}</option>
-                ),
-              )}
+              {ledger.categories.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
             </select>
             <button
               className="pl-outline"
@@ -174,19 +148,21 @@ export function DashboardLedgerTab({
             <button
               className="pl-outline"
               aria-pressed={live}
-              onClick={() => setLive(!live)}
+              onClick={ledger.toggle}
             >
               <Radio />
               {live ? "Pause updates" : "Live tail"}
             </button>
           </div>
           <p>
-            Showing {visible.length} of the latest {logs.length} events
+            {logs ? `${visible.length} events on this page` : "Loading events…"}
             {live ? " · Refreshing every 5 seconds" : ""}
           </p>
         </>
       )}
-      {visible.length ? (
+      {!logs ? (
+        recent && <p role="status">Loading events…</p>
+      ) : visible.length ? (
         <div className="pl-table">
           <table>
             <thead>
@@ -226,8 +202,45 @@ export function DashboardLedgerTab({
             </tbody>
           </table>
         </div>
+      ) : query || category || ledger.hasNewer ? (
+        <div className="pl-panel">
+          <p role="status">No matching events.</p>
+          <button className="pl-link" onClick={() => ledger.filter("", "")}>
+            Clear filters
+          </button>
+        </div>
       ) : (
-        <p>No matching events. Try a different search or filter.</p>
+        <div className="pl-panel">
+          <h2>Record your first event</h2>
+          <p>
+            Use an API key with write access and send an event from your server.
+          </p>
+          <div className="pl-actions">
+            <button className="pl-primary" onClick={() => go("keys")}>
+              View API keys
+            </button>
+            <a href={WEB_URL + "/docs#quickstart"}>Read quickstart</a>
+            <button onClick={refresh}>Refresh</button>
+          </div>
+        </div>
+      )}
+      {!recent && logs && (ledger.hasNewer || ledger.page?.hasMore) && (
+        <div className="pl-row">
+          <button
+            className="pl-outline"
+            disabled={!ledger.hasNewer}
+            onClick={ledger.newer}
+          >
+            Newer events
+          </button>
+          <button
+            className="pl-outline"
+            disabled={!ledger.page?.hasMore}
+            onClick={ledger.older}
+          >
+            Older events
+          </button>
+        </div>
       )}
       <dialog
         className="pl-event"

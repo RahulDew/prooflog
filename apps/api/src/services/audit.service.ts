@@ -174,5 +174,5 @@ export async function verifyOrgChain(db: DbClient, organisationId: string) {
     }
   }
 
-  return { valid: true, totalEntries };
+  return { valid: true, totalEntries, tipHash: totalEntries ? expectedPreviousHash : undefined };
 }
