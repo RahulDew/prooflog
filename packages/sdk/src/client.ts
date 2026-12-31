@@ -16,6 +16,7 @@ import {
   TimeoutError,
   NetworkError,
   AuthenticationError,
+  ConflictError,
   ValidationError,
   RateLimitError,
   ServerError,
@@ -84,6 +85,7 @@ export class ProofLog {
             throw new AuthenticationError(
               `Authentication failed: ${errorMessage}`,
             );
+          case 409: throw new ConflictError(errorMessage);
           case 400:
           case 422:
             throw new ValidationError(
@@ -143,7 +145,7 @@ export class ProofLog {
         // Do not retry client-side authentication or validation failures
         if (
           error instanceof AuthenticationError ||
-          error instanceof ValidationError
+          error instanceof ConflictError || error instanceof ValidationError
         ) {
           throw error;
         }
@@ -296,7 +298,11 @@ export class ProofLog {
           Authorization: `Bearer ${this.apiKey}`,
           "X-Org-Id": organisationId,
         },
-        body: JSON.stringify(options),
+        // Serialize once so a lost response cannot duplicate a committed write.
+        body: JSON.stringify({
+          ...options,
+          idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+        }),
       });
 
       return result;

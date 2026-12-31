@@ -5,28 +5,28 @@ import { sql } from "drizzle-orm";
 
 async function probeDependencies(context: Context<AppEnv>) {
   let dbStatus = "up";
-  let redisStatus = "up";
+  const direct = context.env.ENABLE_DIRECT_INGESTION === "true";
+  let redisStatus = direct ? "not_required" : "up";
   let errorMsg: string | undefined = undefined;
 
   // 1. Probe the Postgres database using a lightweight SELECT 1 query
   try {
     const db = getDb(context.env.DATABASE_URL);
     await db.execute(sql`SELECT 1`);
-  } catch (err: unknown) {
+  } catch {
     dbStatus = "down";
-    const msg = err instanceof Error ? err.message : String(err);
-    errorMsg = `Database connection failed: ${msg}`;
+    errorMsg = "Database connection failed";
   }
 
   // 2. Probe Redis configuration availability
-  if (!context.env.REDIS_URL) {
+  if (!direct && !context.env.REDIS_URL) {
     redisStatus = "down";
     const msg = "REDIS_URL is not configured in the environment";
     errorMsg = errorMsg ? `${errorMsg}; ${msg}` : msg;
   }
 
   return {
-    isHealthy: dbStatus === "up" && redisStatus === "up",
+    isHealthy: dbStatus === "up" && (direct || redisStatus === "up"),
     dbStatus,
     redisStatus,
     errorMsg,
