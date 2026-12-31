@@ -39,7 +39,7 @@
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test:quickstart": "npm run build && node --test examples/check-first-event.mjs",
-    "test": "vitest run"
+    "test": "vitest run && npm run test:quickstart"
   },
   "peerDependencies": {
     "drizzle-orm": ">=0.45.0"

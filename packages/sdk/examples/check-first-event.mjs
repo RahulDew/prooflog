@@ -16,21 +16,22 @@ test("the quickstart distinguishes a commit from a queue acknowledgement", async
       headers: req.headers,
       event: JSON.parse(body),
     });
-    if (requests.length === 3) {
+    if (requests.length === 4) {
       res.writeHead(401).end("synthetic-write-key");
       return;
     }
     const data =
-      requests.length === 1
+      requests.length <= 2
         ? { status: "completed", sequence: 7, hash: "fixture" }
         : { status: "enqueued" };
-    res.end(JSON.stringify({ success: true, data }));
+    res.end(JSON.stringify({ success: true, data: { received: true, ...data } }));
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   t.after(() => server.close());
 
   for (const [exit, message] of [
+    [0, /ledger recorded/],
     [0, /ledger recorded/],
     [2, /queued the event/],
     [1, /request failed/],
@@ -63,7 +64,7 @@ test("the quickstart distinguishes a commit from a queue acknowledgement", async
     assert.equal(outcome.level, exit === 1 ? "error" : "info");
     assert.doesNotMatch(output, /synthetic-write-key/);
   }
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 4);
   assert.deepEqual(requests[0].event, requests[1].event);
   assert.equal(requests[0].event.idempotencyKey, "repeatable-event");
   assert.equal(requests[0].headers["x-org-id"], "workspace");

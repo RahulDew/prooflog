@@ -46,9 +46,9 @@ try {
     target: { type: "project", id: eventId },
     idempotencyKey: eventId,
   });
-  if (result.status === "completed" && Number.isSafeInteger(result.sequence) && result.hash) {
+  if (result.received === true && result.status === "completed" && Number.isSafeInteger(result.sequence) && result.sequence > 0 && typeof result.hash === "string" && result.hash.trim()) {
     report("info", "The ledger recorded the project.created event.", result.sequence);
-  } else if (result.status === "enqueued") {
+  } else if (result.received === true && result.status === "enqueued") {
     report("info", "The API queued the event. Check Audit logs before verifying.");
     process.exitCode = 2;
   } else {
