@@ -49,7 +49,9 @@ export async function getEntriesHandler(context: Context<AppEnv>) {
   const eventType = sql`split_part(${auditLogs.action}, '.', 1)`;
   const search =
     q && /^#\d+$/.test(q)
-      ? sql`${auditLogs.sequence}::text = ${q.slice(1)}`
+      ? Number.isSafeInteger(Number(q.slice(1)))
+        ? eq(auditLogs.sequence, Number(q.slice(1)))
+        : sql`false`
       : q
         ? sql`strpos(lower(concat_ws(' ', ${auditLogs.action}, ${auditLogs.actor}->>'id',
         ${auditLogs.actor}->>'email', ${auditLogs.target}->>'id', ${auditLogs.sequence},

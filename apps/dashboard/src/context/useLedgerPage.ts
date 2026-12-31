@@ -5,15 +5,17 @@ import { useDashboard } from "./DashboardContext";
 type Page = Awaited<ReturnType<typeof fetchApiAuditEntries>>;
 
 export function useLedgerPage(enabled: boolean) {
-  const { org, token, live, setLive } = useDashboard();
+  const { org, token, live, setLive, summary } = useDashboard();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [cursors, setCursors] = useState<number[]>([]);
   const [page, setPage] = useState<Page>();
-  const [categories, setCategories] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>(
+    () => summary?.categories ?? [],
+  );
   const [attempt, retry] = useState(0);
   const cursor = cursors.at(-1);
-  const loadedSummary = useRef(false);
+  const loadedSummary = useRef(Boolean(summary));
 
   useEffect(() => {
     if (!enabled || !org) return;
@@ -36,21 +38,25 @@ export function useLedgerPage(enabled: boolean) {
         if (!result.success) throw new Error("Unavailable");
         setPage(result);
         if (result.summary) loadedSummary.current = true;
-        setCategories((old) =>
-          Array.from(
-            new Set([
-              ...(result.summary?.categories ?? old),
-              ...result.data.map((event) => event.action.split(".")[0]),
-            ]),
-          ).sort(),
-        );
-        if (live) timer = window.setTimeout(load, 5000);
+        setCategories((old) => {
+          const types = new Set(result.summary?.categories ?? old);
+          for (const event of result.data)
+            types.add(event.action.split(".")[0]);
+          return !result.summary && types.size === old.length
+            ? old
+            : [...types].sort();
+        });
+        if (live) timer = window.setTimeout(poll, 5000);
       } catch {
         if (!cancelled) {
           setPage({ success: false, data: [], hasMore: false });
           setLive(false);
         }
       }
+    }
+    function poll() {
+      if (document.hidden) timer = window.setTimeout(poll, 5000);
+      else void load();
     }
     timer = window.setTimeout(load, query ? 250 : 0);
     return () => {
