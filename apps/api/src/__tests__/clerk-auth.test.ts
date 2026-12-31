@@ -401,6 +401,35 @@ describe("ProofLog API - Clerk Svix Webhook", () => {
     expect(mockDelete).toHaveBeenCalledTimes(1);
   });
 
+  it("logs only safe session details after signature verification", async () => {
+    const payload = JSON.stringify({
+      type: "session.created",
+      data: { id: "sess_private_1234", user_id: "user_test", token: "private-token" },
+    });
+    const now = new Date();
+    const msgId = "msg_session";
+    const signature = new Webhook(clerkEnv.CLERK_WEBHOOK_SECRET).sign(msgId, now, payload);
+    const log = vi.spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const send = (body: string) => app.request("/v1/webhooks/clerk", {
+        method: "POST", body,
+        headers: {
+          "svix-id": msgId,
+          "svix-timestamp": String(Math.floor(now.getTime() / 1000)),
+          "svix-signature": signature,
+        },
+      }, clerkEnv);
+      expect((await send(payload + " ")).status).toBe(400);
+      expect(log).not.toHaveBeenCalled();
+      expect((await send(payload)).status).toBe(200);
+      const line = log.mock.calls[0][0];
+      expect(line).not.toContain("private");
+      expect(JSON.parse(line)).toMatchObject({ sessionId: "…1234", userId: "user_test" });
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it("rejects webhooks with tampered payload or invalid signature", async () => {
     const payload = JSON.stringify({
       type: "organization.created",

@@ -1,3 +1,4 @@
+import { logEvent } from "../log-event";
 import type { Context } from "hono";
 import { Webhook } from "svix";
 import { eq } from "drizzle-orm";
@@ -5,6 +6,13 @@ import { organisations, users } from "@prooflog/db";
 import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
 import { HttpStatus } from "../config/http-status";
+
+const sessionMessages = new Map([
+  ["session.created", "Clerk created a session."],
+  ["session.ended", "Clerk ended a session."],
+  ["session.revoked", "Clerk revoked a session."],
+  ["session.removed", "Clerk removed a session."],
+]);
 
 interface ClerkEmailAddress {
   id: string;
@@ -98,6 +106,23 @@ export async function clerkWebhookHandler(context: Context<AppEnv>) {
     );
   }
 
+  const message = sessionMessages.get(event.type);
+  if (message) {
+    const id = event.data.id;
+    const details = {
+      status: 200,
+      userId:
+        typeof event.data.user_id === "string" ? event.data.user_id : null,
+      sessionId:
+        typeof id === "string" && id.length > 6 ? "…" + id.slice(-4) : null,
+    };
+    logEvent(context, "AUTH", message, details);
+    return context.json({
+      success: true,
+      data: { received: true, type: event.type },
+    });
+  }
+
   const db = getDb(context.env.DATABASE_URL);
   const now = new Date();
 
@@ -132,6 +157,15 @@ export async function clerkWebhookHandler(context: Context<AppEnv>) {
             updatedAt: now,
           },
         });
+      if (event.type === "user.created") {
+        const details = { status: 200, userId: data.id };
+        logEvent(
+          context,
+          "AUTH",
+          "The API synced a new Clerk account.",
+          details,
+        );
+      }
       break;
     }
 
