@@ -39,6 +39,13 @@ app.use("*", async (context, next) => {
   context.set("requestId", requestId);
   context.header("X-Request-Id", requestId);
   await next();
+  if (context.res.status === 401 || context.res.status === 403) {
+    console.warn("[AUTH] API_ACCESS_DENIED", {
+      status: context.res.status,
+      method: context.req.method,
+      route: context.req.routePath,
+    });
+  }
 });
 
 // Catches any unhandled errors from routes

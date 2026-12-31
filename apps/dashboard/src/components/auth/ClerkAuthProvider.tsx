@@ -1,3 +1,4 @@
+import { AuthLogs } from "./AuthLogs";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
@@ -75,6 +76,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
           },
         }}
       >
+        {import.meta.env.DEV && <AuthLogs />}
         {children}
       </ClerkProvider>
     </ClerkConfigContext.Provider>

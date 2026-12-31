@@ -62,12 +62,14 @@ function useWorkspace() {
           setFailure("Your workspace changed. Retry to load the current workspace.");
           return;
         }
+        if (import.meta.env.DEV && attempt > 0) console.info("[AUTH] SESSION_REFRESHED");
         setFailure(null);
         setOrg(me.organisation);
       } catch (error) {
         if (!cancelled) {
           setOrg(null);
           setLogs(null);
+          if (import.meta.env.DEV && error instanceof WorkspaceSessionError) console.warn("[AUTH] SESSION_REJECTED");
           setVerification({ state: "unchecked" });
           setLive(false);
           setFailure(
