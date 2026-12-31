@@ -54,6 +54,8 @@ export interface ApiKeyResponseItem {
   updatedAt: string;
 }
 
+export class WorkspaceSessionError extends Error {}
+
 export async function fetchMe(token: string): Promise<{
   clerkUserId: string;
   clerkOrgId: string | null;
@@ -65,6 +67,7 @@ export async function fetchMe(token: string): Promise<{
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
+  if (res.status === 401) throw new WorkspaceSessionError();
   const json = (await res.json().catch(() => null)) as {
     success?: boolean;
     error?: string;

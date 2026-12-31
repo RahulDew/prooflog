@@ -5,104 +5,72 @@ import type { DbClient } from "../connections/db";
 import type { IngestRequest } from "../schemas/ingest.schema";
 import { getChainTip, buildHash } from "./hash.service";
 
+export class LedgerBusyError extends Error {}
+export class IdempotencyConflictError extends Error {}
+
 export async function ingestEvent(
   db: DbClient,
   organisationId: string,
   body: IngestRequest,
+  apiKeyId: string,
 ) {
-  // Return cached result immediately if this request has already been processed.
-  if (body.idempotencyKey) {
-    const existing = await db
-      .select()
-      .from(auditLogs)
-      .where(
-        and(
-          eq(auditLogs.organisationId, organisationId),
-          eq(auditLogs.idempotencyKey, body.idempotencyKey)
-        )
-      )
-      .limit(1);
+  const event = {
+    organisationId,
+    action: body.action,
+    actor: body.actor,
+    target: body.target ?? null,
+    metadata: body.metadata ?? null,
+    chainVersion: body.chainVersion ?? 1,
+    hashAlgorithm: body.hashAlgorithm ?? "sha384",
+  };
 
-    if (existing.length > 0) {
-      return { sequence: existing[0].sequence, hash: existing[0].hash };
-    }
-  }
-
-  const maxRetries = 3;
-  
-  for (let attempt = 0; attempt < maxRetries; attempt++) {
-    try {
-      // Resolve current head of the ledger chain.
-      const { previousHash, sequence: lastSequence } = await getChainTip(
-        db,
-        organisationId,
-      );
- 
-      const sequence = lastSequence + 1;
-      const createdAt = new Date().toISOString();
-      const chainVersion = body.chainVersion ?? 1;
-      const hashAlgorithm = body.hashAlgorithm ?? "sha384";
- 
-      // Link the new block to the preceding cryptographic hash.
-      const hash = buildHash({
-        organisationId,
-        sequence,
-        action: body.action,
-        actor: body.actor,
-        target: body.target ?? null,
-        metadata: body.metadata ?? null,
-        createdAt,
-        previousHash,
-        chainVersion,
-        hashAlgorithm,
-      });
- 
-      await db.insert(auditLogs).values({
-        organisationId,
-        sequence,
-        action: body.action,
-        actor: body.actor,
-        target: body.target ?? null,
-        metadata: body.metadata ?? null,
-        hash,
-        previousHash,
-        idempotencyKey: body.idempotencyKey ?? null,
-        chainVersion,
-        hashAlgorithm,
-        createdAt: new Date(createdAt),
-      });
- 
-      return { sequence, hash };
-    } catch (error: any) {
-      // Handle sequence conflicts (retry) and concurrent idempotency races (fallback return).
-      const isUniqueViolation = error.code === '23505' || error.message?.includes('23505') || error.message?.includes('unique constraint');
-      if (isUniqueViolation) {
-        if (body.idempotencyKey) {
-          const existing = await db
-            .select()
-            .from(auditLogs)
-            .where(
-              and(
-                eq(auditLogs.organisationId, organisationId),
-                eq(auditLogs.idempotencyKey, body.idempotencyKey)
-              )
-            )
-            .limit(1);
-          if (existing.length > 0) {
-            return { sequence: existing[0].sequence, hash: existing[0].hash };
-          }
-        }
-
-        if (attempt === maxRetries - 1) {
-          throw new Error("Failed to ingest audit log due to high concurrency. Please try again.");
-        }
-        continue;
+  // The unique workspace/sequence constraint arbitrates competing appends.
+  // Never retry an ambiguous database failure as if it were a sequence race.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise(resolve => setTimeout(resolve, Math.random()*10*2**attempt));
+    if (body.idempotencyKey) {
+      const [existing] = await db.select({
+        sequence: auditLogs.sequence,
+        hash: auditLogs.hash,
+        previousHash: auditLogs.previousHash,
+        createdAt: auditLogs.createdAt,
+      }).from(auditLogs).where(and(
+        eq(auditLogs.organisationId, organisationId),
+        eq(auditLogs.idempotencyKey, body.idempotencyKey),
+      )).limit(1);
+      if (existing) {
+        const replayHash = buildHash({
+          ...event,
+          sequence: existing.sequence,
+          previousHash: existing.previousHash,
+          createdAt: existing.createdAt.toISOString(),
+        });
+        if (replayHash !== existing.hash) throw new IdempotencyConflictError();
+        return { sequence: existing.sequence, hash: existing.hash };
       }
-      throw error;
     }
+    const tip = await getChainTip(db, organisationId);
+    const sequence = tip.sequence + 1;
+    const previousHash = tip.previousHash;
+    const createdAt = new Date();
+    const hash = buildHash({
+      ...event, sequence, previousHash, createdAt: createdAt.toISOString(),
+    });
+    const [inserted] = await db.insert(auditLogs).values({
+      ...event, sequence, hash, previousHash, createdAt, apiKeyId,
+      idempotencyKey: body.idempotencyKey ?? null,
+    }).onConflictDoNothing({target:[auditLogs.organisationId,auditLogs.sequence]}).returning({
+      sequence: auditLogs.sequence, hash: auditLogs.hash,
+    }).catch((error: unknown) => {
+      const cause = (error as { cause?: unknown })?.cause ?? error;
+      const pg = cause as {code?:string; constraint?:string};
+      if (body.idempotencyKey && pg?.code === "23505" && pg.constraint === "audit_logs_org_idempotency_idx") return [];
+      throw error;
+    });
+    if (inserted) return inserted;
+
   }
-  
-  throw new Error("Unreachable");
+  throw new LedgerBusyError();
 }
 
 export async function verifyOrgChain(db: DbClient, organisationId: string) {

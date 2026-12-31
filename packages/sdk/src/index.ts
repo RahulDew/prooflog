@@ -7,6 +7,7 @@ export {
   TimeoutError,
   NetworkError,
   AuthenticationError,
+  ConflictError,
   ValidationError,
   RateLimitError,
   ServerError,

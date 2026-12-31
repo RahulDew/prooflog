@@ -16,6 +16,7 @@ import {
  */
 export function requireClerkAuth() {
   return createMiddleware<AppEnv>(async (context, next) => {
+    context.header("Cache-Control", "private, no-store");
     if (!context.env.CLERK_SECRET_KEY && !context.env.CLERK_JWT_KEY) {
       return context.json(
         {

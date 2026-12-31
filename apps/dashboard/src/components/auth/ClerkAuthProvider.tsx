@@ -37,6 +37,7 @@ export function ClerkAuthProvider({ children }: { children: ReactNode }) {
         routerPush={(to) => navigate(to)}
         routerReplace={(to) => navigate(to, { replace: true })}
         allowedRedirectOrigins={[new URL(WEB_URL).origin]}
+        afterSignOutUrl="/login"
         signInUrl="/login"
         signUpUrl="/sign-up"
         signInFallbackRedirectUrl="/"
