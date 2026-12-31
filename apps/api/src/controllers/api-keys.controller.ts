@@ -1,5 +1,6 @@
+import { logEvent } from "../log-event";
 import type { Context } from "hono";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { apiKeys } from "@prooflog/db";
 import { ApiKeyStatus } from "@prooflog/enums";
 import type { AppEnv } from "../config/env";
@@ -84,6 +85,7 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
     .insert(apiKeys)
     .values({
       organisationId,
+      id: body.operationId,
       name: body.name,
       prefix,
       hashedKey,
@@ -104,6 +106,11 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
       updatedAt: apiKeys.updatedAt,
     });
 
+  logEvent(context, "KEYS", "The workspace issued an API key.", {
+    keyId: inserted[0].id,
+    scopeCount: body.scopes.length,
+    status: 201,
+  });
   return context.json(
     {
       success: true,
@@ -136,7 +143,7 @@ export async function revokeApiKeyHandler(context: RevokeKeyContext) {
     .update(apiKeys)
     .set({
       status: ApiKeyStatus.REVOKED,
-      revokedAt: now,
+      revokedAt: sql`coalesce(${apiKeys.revokedAt}, now())`,
       updatedAt: now,
     })
     .where(and(eq(apiKeys.id, id), eq(apiKeys.organisationId, organisationId)))
@@ -153,12 +160,17 @@ export async function revokeApiKeyHandler(context: RevokeKeyContext) {
     });
 
   if (updated.length === 0) {
+    logEvent(context, "KEYS", "The workspace could not find the key to revoke.", { status: 404 }, "warn");
     return context.json(
       { success: false, error: "API key not found" },
       HttpStatus.NOT_FOUND,
     );
   }
 
+  logEvent(context, "KEYS", "The workspace revoked an API key.", {
+    keyId: updated[0].id,
+    status: 200,
+  });
   return context.json({
     success: true,
     data: {

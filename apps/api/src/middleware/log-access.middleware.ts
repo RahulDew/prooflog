@@ -18,7 +18,7 @@ export function requireLogAccess(scope: "logs:read" | "logs:verify") {
   return [authenticate, matchWorkspace] as const;
 }
 
-const matchWorkspace = createMiddleware<AppEnv>(async (context, next) => {
+export const matchWorkspace = createMiddleware<AppEnv>(async (context, next) => {
   const workspace = context.get("organisationId");
   // SDK headers and query parameters can only narrow authenticated access.
   const requested = [

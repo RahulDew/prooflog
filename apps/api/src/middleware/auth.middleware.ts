@@ -59,7 +59,7 @@ export function requireAuth(requiredScope: string) {
       );
     }
 
-    if (keyRecord.expiresAt && new Date(keyRecord.expiresAt) < new Date()) {
+    if (keyRecord.expiresAt && new Date(keyRecord.expiresAt) <= new Date()) {
       return context.json(
         { success: false, error: "API key has expired" },
         HttpStatus.UNAUTHORIZED,

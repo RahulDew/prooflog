@@ -3,6 +3,7 @@ import { z } from "zod";
 export const API_KEY_SCOPES = ["logs:write", "logs:read", "logs:verify"] as const;
 
 export const CreateApiKeySchema = z.object({
+  operationId: z.string().uuid().optional(),
   name: z
     .string()
     .trim()
