@@ -20,6 +20,7 @@ export function DashboardApiKeysTab() {
   const [action, setAction] = useState<Action>("Create");
   const [target, setTarget] = useState<ApiKeyResponseItem>();
   const [secret, setSecret] = useState("");
+  const [unconfirmedId, setUnconfirmedId] = useState("");
   const [uncertain, setUncertain] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -55,6 +56,7 @@ export function DashboardApiKeysTab() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || !workspaceId || secret || uncertain) return;
+    const operationId = crypto.randomUUID();
     const form = new FormData(e.currentTarget);
     setMessage("");
     setBusy(true);
@@ -79,6 +81,7 @@ export function DashboardApiKeysTab() {
           return;
         }
         const created = await createApiKeyRequest(session, workspaceId, {
+          operationId,
           name,
           scopes,
           ...(target?.expiresAt ? { expiresAt: target.expiresAt } : {}),
@@ -87,6 +90,7 @@ export function DashboardApiKeysTab() {
         setKeys((prev) => [created.apiKey, ...(prev ?? [])]);
       }
     } catch {
+      if (action !== "Revoke") setUnconfirmedId(operationId);
       setUncertain(true);
       setMessage(
         "Couldn’t confirm the change. Refresh the key list before trying again.",
@@ -129,6 +133,7 @@ export function DashboardApiKeysTab() {
             <div className="pl-row pl-key" key={key.id}>
               <div>
                 <h2>{key.name || "Untitled key"}</h2>
+                {key.id === unconfirmedId && active && <p role="alert">The secret was lost. Revoke this key before creating another.</p>}
                 <p>
                   <code>{key.prefix.replace(/(\.\.\.|…)$/, "")}…</code> ·{" "}
                   {expired && active ? "Expired" : key.status.toLowerCase()} ·{" "}

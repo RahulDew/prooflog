@@ -108,7 +108,7 @@ export async function fetchApiKeys(token: string, workspaceId: string): Promise<
 export async function createApiKeyRequest(
   token: string,
   workspaceId: string,
-  payload: { name: string; scopes: string[]; expiresAt?: string },
+  payload: { operationId: string; name: string; scopes: string[]; expiresAt?: string },
 ): Promise<{ key: string; apiKey: ApiKeyResponseItem }> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys`, {
     method: "POST",

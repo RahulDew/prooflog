@@ -20,7 +20,12 @@ const keyRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 60 });
 apiKeys.use("*", async (context, next) => {
   context.header("Cache-Control", "private, no-store");
   await next();
-}, requireClerkAuth(), matchWorkspace, keyRateLimit);
+}, requireClerkAuth(), matchWorkspace, async (context, next) => {
+  if (context.var.clerkOrgId && !["admin", "org:admin"].includes(context.var.clerkOrgRole ?? "")) {
+    return context.json({ success: false, error: "Only workspace admins can manage API keys." }, 403);
+  }
+  await next();
+}, keyRateLimit);
 
 apiKeys.get("/", listApiKeysHandler);
 apiKeys.post("/", validate("json", CreateApiKeySchema), createApiKeyHandler);

@@ -7,7 +7,7 @@ export interface RateLimitConfig {
   maxRequests?: number; // Max requests allowed per window (default: 100)
 }
 
-// In-memory sliding window cache for rate-limiting
+let scope = 0;
 const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
 
 /**
@@ -23,6 +23,7 @@ export function resetRateLimitStore(): void {
  * and enforces HTTP 429 Too Many Requests when request limits are exceeded.
  */
 export function rateLimit(config: RateLimitConfig = {}) {
+  const namespace = ++scope;
   const windowMs = config.windowMs ?? 60_000;
   const maxRequests = config.maxRequests ?? 100;
 
@@ -31,12 +32,19 @@ export function rateLimit(config: RateLimitConfig = {}) {
     const organisationId = context.get("organisationId");
     const ip =
       context.req.header("cf-connecting-ip") ||
-      context.req.header("x-forwarded-for") ||
+
       "anonymous";
 
-    const clientKey = organisationId ? `org:${organisationId}` : `ip:${ip}`;
+    const clientKey = namespace + ":" + (organisationId ? `org:${organisationId}` : `ip:${ip}`);
 
     const now = Date.now();
+    // Fixed windows share a duration within each limiter. Sweep on capacity.
+    if (rateLimitStore.size >= 10000 && !rateLimitStore.has(clientKey)) {
+      for (const [key, entry] of rateLimitStore) {
+        if (entry.resetAt <= now) rateLimitStore.delete(key);
+      }
+      if (rateLimitStore.size >= 10000) return context.json({success:false,error:"Rate limit reached"},429);
+    }
     let record = rateLimitStore.get(clientKey);
 
     if (!record || now >= record.resetAt) {

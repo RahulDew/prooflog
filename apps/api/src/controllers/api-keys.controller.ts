@@ -1,6 +1,6 @@
 import { logEvent } from "../log-event";
 import type { Context } from "hono";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { apiKeys } from "@prooflog/db";
 import { ApiKeyStatus } from "@prooflog/enums";
 import type { AppEnv } from "../config/env";
@@ -85,6 +85,7 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
     .insert(apiKeys)
     .values({
       organisationId,
+      id: body.operationId,
       name: body.name,
       prefix,
       hashedKey,
@@ -142,7 +143,7 @@ export async function revokeApiKeyHandler(context: RevokeKeyContext) {
     .update(apiKeys)
     .set({
       status: ApiKeyStatus.REVOKED,
-      revokedAt: now,
+      revokedAt: sql`coalesce(${apiKeys.revokedAt}, now())`,
       updatedAt: now,
     })
     .where(and(eq(apiKeys.id, id), eq(apiKeys.organisationId, organisationId)))

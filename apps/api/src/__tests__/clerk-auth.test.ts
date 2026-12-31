@@ -178,10 +178,18 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
     expect(mockOrderBy).not.toHaveBeenCalled();
   });
 
+  it.each([["org:member",403],[null,200]] as const)("checks key access for %s", async (role,status) => {
+    mockVerifyToken.mockResolvedValueOnce({sub:"user_one", ...(role ? {org_id:mockOrg.clerkOrgId,org_role:role}:{})});
+    mockLimit.mockResolvedValueOnce([mockOrg]);
+    if (!role) mockOrderBy.mockResolvedValueOnce([]);
+    const res = await app.request("/v1/api-keys",{headers:{Authorization:"Bearer valid.jwt.token"}},clerkEnv);
+    expect(res.status).toBe(status);
+  });
+
   it("lists API keys without returning hashedKey", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
-      org_id: "org_clerk_123",
+      org_id: "org_clerk_123", org_role: "org:admin",
     });
     mockLimit.mockResolvedValueOnce([mockOrg]);
     mockOrderBy.mockResolvedValueOnce([mockApiKeyRow]);
@@ -209,7 +217,7 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
   it("creates a scoped API key and returns plaintext once", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
-      org_id: "org_clerk_123",
+      org_id: "org_clerk_123", org_role: "org:admin",
     });
     mockLimit.mockResolvedValueOnce([mockOrg]);
     mockReturning.mockResolvedValueOnce([mockApiKeyRow]);
@@ -244,7 +252,7 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
   it("rejects invalid scopes when creating an API key", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
-      org_id: "org_clerk_123",
+      org_id: "org_clerk_123", org_role: "org:admin",
     });
     mockLimit.mockResolvedValueOnce([mockOrg]);
 
@@ -270,7 +278,7 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
   it("revokes an API key scoped to the caller organisation", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
-      org_id: "org_clerk_123",
+      org_id: "org_clerk_123", org_role: "org:admin",
     });
     mockLimit.mockResolvedValueOnce([mockOrg]);
     mockReturning.mockResolvedValueOnce([
@@ -297,7 +305,7 @@ describe("ProofLog API - Clerk Auth & API Key Management", () => {
   it("returns 404 when revoking an API key that does not exist in the org", async () => {
     mockVerifyToken.mockResolvedValueOnce({
       sub: "user_clerk_123",
-      org_id: "org_clerk_123",
+      org_id: "org_clerk_123", org_role: "org:admin",
     });
     mockLimit.mockResolvedValueOnce([mockOrg]);
     mockReturning.mockResolvedValueOnce([]);
