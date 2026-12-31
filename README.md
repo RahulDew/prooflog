@@ -12,7 +12,11 @@
 
 ---
 
-**ProofLog** is an audit logging system using cryptographic hash chaining to guarantee log integrity. Each log entry is linked to its preceding event payload. If any historical record is modified or deleted at the database layer, the validation chain breaks, exposing the tampering sequence.
+**ProofLog** records application events in a per-workspace audit trail. Each record links to the previous hash so verification can detect changes that break the chain.
+
+[One-day MVP plan](plan.md) · [Current progress](progress.md) · [Deployment guide](deployment_guide.md)
+
+The hosted demo uses Clerk Development. Event delivery currently requires Redis and a running queue consumer. Check the release checklist before relying on hosted writes.
 
 ## 📦 Monorepo Workspace Packages
 
@@ -24,7 +28,10 @@ Managed with `pnpm` workspaces:
 | [`@prooflog/react`](./packages/react)   | Component library for secure audit timeline displays        | `0.1.0`   |
 | [`@prooflog/crypto`](./packages/crypto) | SHA-384/512 cryptographic hashing operations                | `0.0.1`   |
 | [`@prooflog/db`](./packages/db)         | Drizzle ORM schema mappings for PostgreSQL                  | `0.0.1`   |
-| [`@prooflog/web`](./apps/web)           | Documentation landing page and verification dashboard       | `private` |
+| [`@prooflog/web`](./apps/web)           | Public website and developer documentation       | `private` |
+| [Dashboard](./apps/dashboard) | Workspace, API keys, audit trail and verification | `private` |
+| [API](./apps/api) | Cloudflare Worker handling authenticated requests | `private` |
+| [Queue consumer](./apps/worker) | NestJS worker that processes queued events | `private` |
 
 ## ⚙️ Key Primitives
 
@@ -49,30 +56,35 @@ Initialize the SDK client and pass payload attributes along with idempotency and
 ```typescript
 import { ProofLog } from "@prooflog/node";
 
-const client = new ProofLog({ apiKey: process.env.PROOFLOG_API_KEY });
+const client = new ProofLog({
+  apiKey: process.env.PROOFLOG_API_KEY,
+  baseUrl: "https://prooflog-api.rahul-9c0.workers.dev",
+});
+const workspaceId = process.env.PROOFLOG_ORG_ID;
+if (!workspaceId) throw new Error("Set PROOFLOG_ORG_ID");
 
-// Ingest a single tamper-proof block
-await client.ingest("org_1234", {
-  action: "billing.invoice_paid",
+// Submit one event. Reuse its idempotency key only when retrying this event.
+await client.ingest(workspaceId, {
+  action: "billing.invoice.paid",
   actor: { id: "usr_99" },
   idempotencyKey: "invoice_payment_req_xyz",
   chainVersion: 2, // binds ledger version metadata
-  hashAlgorithm: "sha512", // options: sha256 | sha384 | sha512
+  hashAlgorithm: "sha512", // options: sha384 | sha512
 });
 
 // High-throughput batch ingestion (up to 100 entries per HTTP payload)
-await client.ingestBatch("org_1234", [
-  { action: "auth.mfa_enabled", actor: { id: "usr_1" } },
-  { action: "user.password_reset", actor: { id: "usr_2" } },
+await client.ingestBatch(workspaceId, [
+  { action: "auth.mfa.enabled", actor: { id: "usr_1" } },
+  { action: "user.password.reset", actor: { id: "usr_2" } },
 ]);
 ```
 
 ### 2. Cryptographic Chain Verification
 
-Periodically execute verification routines to mathematically guarantee ledger integrity:
+Wait for the event to appear in the workspace before checking the chain. Verification requires the `logs:verify` scope or an authorized workspace session.
 
 ```typescript
-const result = await client.verify("org_1234");
+const result = await client.verify(workspaceId);
 
 if (!result.valid) {
   console.error(`Tampering detected at sequence: ${result.tamperedAt}`);
