@@ -772,7 +772,7 @@ describe.each([
 });
 
 describe("Direct ingestion", () => {
-  const direct = { DATABASE_URL: mockEnv.DATABASE_URL, INGEST_MODE: "direct" };
+  const direct = { DATABASE_URL: mockEnv.DATABASE_URL, ENABLE_DIRECT_INGESTION: "true" };
   const event = { ...createIngestBody(), idempotencyKey: "retry-1" };
   function send(body: object, path = "/v1/ingest") {
     return app.request(path, {
@@ -847,5 +847,7 @@ describe("Direct ingestion", () => {
       data: { details: { database: "up", redis: "not_required" } },
     });
     expect((await app.request(path, {}, { DATABASE_URL: direct.DATABASE_URL })).status).toBe(503);
+    const disabled = { ...direct, ENABLE_DIRECT_INGESTION: "false" };
+    expect((await app.request(path, {}, disabled)).status).toBe(503);
   });
 });

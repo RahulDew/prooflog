@@ -47,7 +47,7 @@ export async function ingestHandler(context: IngestContext) {
 
   const body = context.req.valid("json");
 
-  if (context.env.INGEST_MODE === "direct") {
+  if (context.env.ENABLE_DIRECT_INGESTION === "true") {
     if (!apiKeyId) return context.json({ success: false, error: "Missing API key" }, 401);
     try {
       const record = await ingestEvent(db, organisationId, body, apiKeyId);
@@ -148,7 +148,7 @@ export async function batchIngestHandler(context: BatchIngestContext) {
     );
   }
 
-  if (context.env.INGEST_MODE === "direct") {
+  if (context.env.ENABLE_DIRECT_INGESTION === "true") {
     return context.json({ success: false, error: "Batch ingestion is disabled in direct mode. Send single events." }, 422);
   }
   if (!context.env.REDIS_URL) return context.json({ success: false, error: "Queue unavailable" }, 503);

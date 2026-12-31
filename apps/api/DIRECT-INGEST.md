@@ -1,6 +1,6 @@
 # Direct ingestion for the one-day demo
 
-With `INGEST_MODE=direct`, the Worker commits a single event to Neon before replying. No Redis connection or background consumer is required. This adds database latency to the request. Queue mode remains the default when the setting is absent.
+With `ENABLE_DIRECT_INGESTION=true`, the Worker commits a single event to Neon before replying. No Redis connection or background consumer is required. This adds database latency to the request. Queue mode remains the default when the setting is `false` or absent.
 
 ## Before enabling
 
@@ -10,7 +10,7 @@ With `INGEST_MODE=direct`, the Worker commits a single event to Neon before repl
 
 ## Enable and verify
 
-After merging, set the Worker text variable `INGEST_MODE` to `direct` in Cloudflare. Run these commands from the repository root.
+After merging, set the Worker text variable `ENABLE_DIRECT_INGESTION` to `true` in Cloudflare. Run these commands from the repository root.
 
 ```sh
 pnpm --filter @prooflog/api exec wrangler deploy --keep-vars

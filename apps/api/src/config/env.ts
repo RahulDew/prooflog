@@ -1,6 +1,6 @@
 export type Bindings = {
   DATABASE_URL: string;
-  INGEST_MODE?: "queue" | "direct";
+  ENABLE_DIRECT_INGESTION?: "true" | "false";
   REDIS_URL?: string;
   WEBHOOK_URL?: string;
   CLERK_SECRET_KEY?: string;

@@ -5,7 +5,7 @@ import { sql } from "drizzle-orm";
 
 async function probeDependencies(context: Context<AppEnv>) {
   let dbStatus = "up";
-  const direct = context.env.INGEST_MODE === "direct";
+  const direct = context.env.ENABLE_DIRECT_INGESTION === "true";
   let redisStatus = direct ? "not_required" : "up";
   let errorMsg: string | undefined = undefined;
 
