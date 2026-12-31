@@ -8,6 +8,7 @@ import type {
   IngestRequest,
   BatchIngestRequest,
 } from "../schemas/ingest.schema";
+import { logEvent } from "../log-event";
 import { getDb } from "../connections/db";
 import { HttpStatus } from "../config/http-status";
 
@@ -49,17 +50,27 @@ export async function ingestHandler(context: IngestContext) {
 
   if (context.env.ENABLE_DIRECT_INGESTION === "true") {
     if (!apiKeyId) return context.json({ success: false, error: "Missing API key" }, 401);
+    const started = Date.now();
     try {
       const record = await ingestEvent(db, organisationId, body, apiKeyId);
+      const durationMs = Date.now() - started;
+      if (durationMs >= 1000) {
+        logEvent(context, "INGEST", "The direct write took at least one second.", {
+          sequence: record.sequence, durationMs, status: 200,
+        }, "warn");
+      }
       return context.json({
         success: true,
         data: { received: true, status: "completed", idempotencyKey: body.idempotencyKey ?? null, ...record },
       }, 200);
     } catch (error) {
+      const durationMs = Date.now() - started;
       if (error instanceof IdempotencyConflictError) {
+        logEvent(context, "INGEST", "A retry used a different event for the same idempotency key.", { status: 409, durationMs }, "warn");
         return context.json({ success: false, error: "Idempotency key already used for a different event" }, 409);
       }
       if (error instanceof LedgerBusyError) {
+        logEvent(context, "INGEST", "The ledger exhausted its write retries.", { status: 503, durationMs }, "warn");
         return context.json({ success: false, error: "Ledger busy. Retry with the same idempotency key." }, 503);
       }
       throw error;
