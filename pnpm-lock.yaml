@@ -43,7 +43,7 @@ importers:
         version: 5.79.3
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
+        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@electric-sql/pglite@0.3.14)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
       hono:
         specifier: ^4
         version: 4.12.27
@@ -60,6 +60,9 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4
         version: 4.20260627.1
+      '@electric-sql/pglite':
+        specifier: 0.3.14
+        version: 0.3.14
       typescript:
         specifier: ^5
         version: 5.9.3
@@ -220,7 +223,7 @@ importers:
         version: 5.79.3
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
+        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@electric-sql/pglite@0.3.14)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
       ioredis:
         specifier: ^5.4.1
         version: 5.11.1
@@ -327,7 +330,7 @@ importers:
         version: link:../enums
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
+        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@electric-sql/pglite@0.3.14)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
     devDependencies:
       dotenv:
         specifier: ^17.4.2
@@ -384,7 +387,7 @@ importers:
         version: link:../db
       drizzle-orm:
         specifier: ^0.45.2
-        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
+        version: 0.45.2(@cloudflare/workers-types@4.20260627.1)(@electric-sql/pglite@0.3.14)(@neondatabase/serverless@1.1.0)(postgres@3.4.9)
       tsup:
         specifier: ^8.5.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.16)(tsx@4.23.16)(typescript@5.9.3)(yaml@2.9.0)
@@ -673,6 +676,9 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@electric-sql/pglite@0.3.14':
+    resolution: {integrity: sha512-3DB258dhqdsArOI1fIt7cb9RpUOgcDg5hXWVgVHAeqVQ/qxtFy605QKs4gx6mFq3jWsSPqDN8TgSEsqC3OfV9Q==}
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -5965,6 +5971,8 @@ snapshots:
 
   '@drizzle-team/brocli@0.10.2': {}
 
+  '@electric-sql/pglite@0.3.14': {}
+
   '@emnapi/core@1.11.1':
     dependencies:
       '@emnapi/wasi-threads': 1.2.2
@@ -8110,9 +8118,10 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.22.4
 
-  drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260627.1)(@neondatabase/serverless@1.1.0)(postgres@3.4.9):
+  drizzle-orm@0.45.2(@cloudflare/workers-types@4.20260627.1)(@electric-sql/pglite@0.3.14)(@neondatabase/serverless@1.1.0)(postgres@3.4.9):
     optionalDependencies:
       '@cloudflare/workers-types': 4.20260627.1
+      '@electric-sql/pglite': 0.3.14
       '@neondatabase/serverless': 1.1.0
       postgres: 3.4.9
 
