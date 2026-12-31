@@ -790,6 +790,7 @@ describe("Direct ingestion", () => {
 
   it("returns only committed data and records the calling key", async () => {
     mockLimit.mockResolvedValueOnce([]);
+    mockLimit.mockResolvedValueOnce([]);
     const returning = vi.fn().mockResolvedValue([{ sequence: 1, hash: "stored" }]);
     mockValues.mockReturnValueOnce({ onConflictDoNothing: () => ({ returning }) });
     const response = await send(event);
@@ -807,6 +808,7 @@ describe("Direct ingestion", () => {
 
   it("reuses the committed sequence on replay and rejects a different payload", async () => {
     mockLimit.mockResolvedValueOnce([]);
+    mockLimit.mockResolvedValueOnce([]);
     let stored: Record<string, unknown>;
     mockValues.mockImplementationOnce((row) => {
       stored = row;
@@ -815,12 +817,24 @@ describe("Direct ingestion", () => {
     await send(event);
     for (const action of [event.action, "user.logout"]) {
       mockLimit.mockResolvedValueOnce([mockActiveKey])
-        .mockResolvedValueOnce([stored!]).mockResolvedValueOnce([stored!]);
-      mockValues.mockReturnValueOnce({ onConflictDoNothing: () => ({ returning: async () => [] }) });
+        .mockResolvedValueOnce([stored!]);
       const response = await send({ ...event, action });
       expect(response.status).toBe(action === event.action ? 200 : 409);
     }
     expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("keeps unexpected constraint failures private", async () => {
+    const spy = vi.spyOn(console,"error").mockImplementation(()=>{});
+    try {
+      mockLimit.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+      mockValues.mockReturnValueOnce({onConflictDoNothing:()=>({returning:async()=>{throw Object.assign(new Error("private-parameter"),{code:"23505",constraint:"other"})}})});
+      const res=await send(event);
+      expect(res.status).toBe(500);
+      expect(await res.text()).not.toContain("private-parameter");
+      expect(JSON.stringify(spy.mock.calls)).not.toContain("private-parameter");
+      expect(mockValues).toHaveBeenCalledTimes(1);
+    } finally {spy.mockRestore()}
   });
 
   it("bounds retries on contention without acknowledging a missing write", async () => {

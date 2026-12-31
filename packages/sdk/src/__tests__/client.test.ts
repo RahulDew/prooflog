@@ -4,6 +4,7 @@ import { GENESIS_HASH } from "@prooflog/crypto";
 import {
   TimeoutError,
   AuthenticationError,
+  ConflictError,
   ValidationError,
   RateLimitError,
   ServerError,
@@ -203,7 +204,7 @@ describe("ProofLog SDK", () => {
 
       await expect(
         log.ingest("org_1", { action: "bad", actor: { id: "user_1" } }),
-      ).rejects.toThrow(ValidationError);
+      ).rejects.toThrow(status === 409 ? ConflictError : ValidationError);
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 

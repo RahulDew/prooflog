@@ -27,21 +27,7 @@ export async function ingestEvent(
   // The unique workspace/sequence constraint arbitrates competing appends.
   // Never retry an ambiguous database failure as if it were a sequence race.
   for (let attempt = 0; attempt < 4; attempt++) {
-    const tip = await getChainTip(db, organisationId);
-    const sequence = tip.sequence + 1;
-    const previousHash = tip.previousHash;
-    const createdAt = new Date();
-    const hash = buildHash({
-      ...event, sequence, previousHash, createdAt: createdAt.toISOString(),
-    });
-    const [inserted] = await db.insert(auditLogs).values({
-      ...event, sequence, hash, previousHash, createdAt, apiKeyId,
-      idempotencyKey: body.idempotencyKey ?? null,
-    }).onConflictDoNothing().returning({
-      sequence: auditLogs.sequence, hash: auditLogs.hash,
-    });
-    if (inserted) return inserted;
-
+    if (attempt) await new Promise(resolve => setTimeout(resolve, Math.random()*10*2**attempt));
     if (body.idempotencyKey) {
       const [existing] = await db.select({
         sequence: auditLogs.sequence,
@@ -63,6 +49,26 @@ export async function ingestEvent(
         return { sequence: existing.sequence, hash: existing.hash };
       }
     }
+    const tip = await getChainTip(db, organisationId);
+    const sequence = tip.sequence + 1;
+    const previousHash = tip.previousHash;
+    const createdAt = new Date();
+    const hash = buildHash({
+      ...event, sequence, previousHash, createdAt: createdAt.toISOString(),
+    });
+    const [inserted] = await db.insert(auditLogs).values({
+      ...event, sequence, hash, previousHash, createdAt, apiKeyId,
+      idempotencyKey: body.idempotencyKey ?? null,
+    }).onConflictDoNothing({target:[auditLogs.organisationId,auditLogs.sequence]}).returning({
+      sequence: auditLogs.sequence, hash: auditLogs.hash,
+    }).catch((error: unknown) => {
+      const cause = (error as { cause?: unknown })?.cause ?? error;
+      const pg = cause as {code?:string; constraint?:string};
+      if (body.idempotencyKey && pg?.code === "23505" && pg.constraint === "audit_logs_org_idempotency_idx") return [];
+      throw error;
+    });
+    if (inserted) return inserted;
+
   }
   throw new LedgerBusyError();
 }

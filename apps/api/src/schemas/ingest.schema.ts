@@ -18,12 +18,12 @@ export const IngestRequestSchema = z.object({
 
   metadata: z.record(z.string(), z.unknown()).optional(),
 
-  idempotencyKey: z.string().min(1).optional(),
+  idempotencyKey: z.string().min(1).refine(key => new TextEncoder().encode(key).length <= 256, "Key exceeds 256 bytes").optional(),
 
   chainVersion: z.number().int().min(1).optional(),
 
   hashAlgorithm: z.enum(["sha384", "sha512"]).optional(),
-});
+}).refine(event => new TextEncoder().encode(JSON.stringify(event)).length <= 65536, "Event exceeds 64 KiB");
 
 // Schema se automatically TypeScript type ban jaati hai
 export type IngestRequest = z.infer<typeof IngestRequestSchema>;
