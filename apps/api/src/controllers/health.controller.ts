@@ -24,7 +24,7 @@ async function probeDependencies(context: Context<AppEnv>) {
     redisStatus = "down";
     const msg = "REDIS_URL is not configured in the environment";
     errorMsg = errorMsg ? `${errorMsg}; ${msg}` : msg;
-  } else if (redisStatus === "up") {
+  } else if (!direct && context.env.REDIS_URL) {
     try {
       await withAuditQueue(context.env.REDIS_URL, (queue) => queue.getWaitingCount());
     } catch {
