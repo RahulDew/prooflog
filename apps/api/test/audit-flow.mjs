@@ -142,10 +142,40 @@ it("records, reads and verifies queued events with isolated workspace keys", asy
       write.sdk.ingest(workspace, { ...event, idempotencyKey }),
     ),
   );
-  await write.sdk.ingestBatch(
-    workspace,
-    ["fourth", "fifth"].map((idempotencyKey) => ({ ...event, idempotencyKey })),
-  );
+  const batch = ["fourth", "fifth"].map((idempotencyKey) => ({
+    ...event,
+    idempotencyKey,
+  }));
+  const otherWorkspace = (await (await request("/v1/me", "test.b.jwt")).json())
+    .data.organisation.id;
+  const writerB = await issue("test.b.jwt", ["logs:write"]);
+  await worker.pause();
+  try {
+    await write.sdk.ingest(workspace, batch[0]);
+    const original = globalThis.fetch;
+    const retrying = new ProofLog({
+      apiKey: write.key,
+      baseUrl: "https://flow.invalid",
+      retry: { maxRetries: 1, delay: 1 },
+    });
+    let attempts = 0;
+    try {
+      globalThis.fetch = async (...args) => {
+        const response = await original(...args);
+        if (++attempts === 1 && response.ok)
+          throw new TypeError("Lost response");
+        return response;
+      };
+      await retrying.ingestBatch(workspace, batch);
+      expect(attempts).toBe(2);
+    } finally {
+      globalThis.fetch = original;
+    }
+    await writerB.sdk.ingest(otherWorkspace, batch[1]);
+  } finally {
+    await worker.resume();
+  }
+
   await vi.waitFor(
     async () => {
       expect((await read.sdk.getEntries(workspace)).data).toHaveLength(5);
@@ -182,7 +212,36 @@ it("records, reads and verifies queued events with isolated workspace keys", asy
   expect((await dashboard.json()).data.data).toHaveLength(5);
   expect(
     (await (await request("/v1/entries", other.key)).json()).data.data,
-  ).toEqual([]);
+  ).toMatchObject([{ sequence: 1 }]);
+  const search = await request(
+    "/v1/entries?q=developer&category=project&summary=1&cursor=4",
+    read.key,
+  );
+  expect(await search.json()).toMatchObject({
+    data: {
+      summary: { total: 5, actors: 1, categories: ["project"] },
+      data: [{ sequence: 3 }, { sequence: 2 }, { sequence: 1 }],
+    },
+  });
+  const directEnv = { ...env, ENABLE_DIRECT_INGESTION: "true" };
+  const direct = () =>
+    app.request(
+      "/v1/ingest",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + writerB.key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(event),
+      },
+      directEnv,
+    );
+  const writes = await Promise.all([direct(), direct()]);
+  for (const res of writes)
+    expect(await res.json()).toMatchObject({
+      data: { sequence: 2, status: "completed" },
+    });
 
   expect(
     (await request("/v1/api-keys/" + write.id, session, "DELETE")).status,
