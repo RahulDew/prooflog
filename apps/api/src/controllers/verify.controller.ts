@@ -6,12 +6,13 @@ import { verifyOrgChain } from "../services/audit.service";
 import { HttpStatus } from "../config/http-status";
 
 async function dispatchTamperWebhook(
-  context: Context<AppEnv>,
+  context: Parameters<typeof logEvent>[0],
   webhookUrl: string,
   payload: Record<string, unknown>,
 ) {
   try {
     const response = await fetch(webhookUrl, {
+      signal: AbortSignal.timeout(4000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -20,6 +21,7 @@ async function dispatchTamperWebhook(
         detectedAt: new Date().toISOString(),
       }),
     });
+    await response.body?.cancel();
     if (!response.ok) {
       logEvent(
         context,
@@ -69,13 +71,20 @@ export async function verifyHandler(context: Context<AppEnv>) {
 
   // If tampering detected and webhook URL configured, trigger alert
   if (!result.valid && context.env.WEBHOOK_URL) {
-    const delivery = dispatchTamperWebhook(context, context.env.WEBHOOK_URL, {
-      organisationId,
-      tamperedAtSequence: result.tamperedAt,
-      expectedHash: result.expectedHash,
-      actualHash: result.actualHash,
-      failedTimestamp: result.failedTimestamp,
-    });
+    const delivery = dispatchTamperWebhook(
+      {
+        var: { requestId: context.var.requestId, organisationId },
+        req: { method: context.req.method, routePath: context.req.routePath },
+      },
+      context.env.WEBHOOK_URL,
+      {
+        organisationId,
+        tamperedAtSequence: result.tamperedAt,
+        expectedHash: result.expectedHash,
+        actualHash: result.actualHash,
+        failedTimestamp: result.failedTimestamp,
+      },
+    );
     try {
       context.executionCtx.waitUntil(delivery);
     } catch {

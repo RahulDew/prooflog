@@ -163,8 +163,8 @@ export interface LedgerSummary {
 export async function fetchApiAuditEntries(
   orgId: string,
   token: string,
-  options: { limit?: number; cursor?: number; q?: string; category?: string; summary?: boolean } = {},
-): Promise<{ success: boolean; data: ApiLogEntry[]; hasMore: boolean; summary?: LedgerSummary }> {
+  options: { signal?: AbortSignal; limit?: number; cursor?: number; q?: string; category?: string; summary?: boolean } = {},
+): Promise<{ status?: number; reset?: number; success: boolean; data: ApiLogEntry[]; hasMore: boolean; summary?: LedgerSummary }> {
   const params = new URLSearchParams({
     organisationId: orgId,
     limit: String(options.limit ?? 50),
@@ -183,10 +183,11 @@ export async function fetchApiAuditEntries(
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.any([AbortSignal.timeout(4000), ...(options.signal ? [options.signal] : [])]),
       },
     );
 
+    if (!res.ok) return {success:false,data:[],hasMore:false,status:res.status,reset:Number(res.headers.get("X-RateLimit-Reset"))*1000};
     if (res.ok) {
       const json = (await res.json()) as {
         success?: boolean;

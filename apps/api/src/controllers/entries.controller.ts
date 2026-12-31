@@ -5,6 +5,14 @@ import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
 import { HttpStatus } from "../config/http-status";
 
+type Summary = {
+  total: number;
+  last24h: number;
+  actors: number;
+  categories: string[];
+};
+const summaries = new Map<string, { expires: number; value: Summary }>();
+
 export async function getEntriesHandler(context: Context<AppEnv>) {
   const db = getDb(context.env.DATABASE_URL);
   const organisationId = context.var.organisationId;
@@ -53,9 +61,7 @@ export async function getEntriesHandler(context: Context<AppEnv>) {
         ? eq(auditLogs.sequence, Number(q.slice(1)))
         : sql`false`
       : q
-        ? sql`strpos(lower(concat_ws(' ', ${auditLogs.action}, ${auditLogs.actor}->>'id',
-        ${auditLogs.actor}->>'email', ${auditLogs.target}->>'id', ${auditLogs.sequence},
-        ${auditLogs.apiKeyId})), lower(${q}::text)) > 0`
+        ? sql`lower(action || ' ' || coalesce(actor->>'id','') || ' ' || coalesce(actor->>'email','') || ' ' || coalesce(target->>'id','') || ' ' || sequence::text || ' ' || coalesce(api_key_id,'')) like lower(${"%" + q.replace(/[\\%_]/g, "\\$&") + "%"}::text)`
         : undefined;
   const conditions = and(
     workspace,
@@ -84,25 +90,36 @@ export async function getEntriesHandler(context: Context<AppEnv>) {
     .limit(limitCount + 1);
 
   // Workspace totals are independent of the page and filters. Skip on live polls.
-  const [summary] =
-    query.summary === "1"
-      ? await db
-          .select({
-            total: sql<number>`count(*)`.mapWith(Number),
-            last24h:
-              sql<number>`count(*) filter (where ${auditLogs.createdAt} >=
+  let summary: Summary | undefined;
+  if (query.summary === "1") {
+    const cached = summaries.get(organisationId);
+    if (cached && cached.expires > Date.now()) summary = cached.value;
+    else {
+      [summary] = await db
+        .select({
+          total: sql<number>`count(*)`.mapWith(Number),
+          last24h: sql<number>`count(*) filter (where ${auditLogs.createdAt} >=
           (now() at time zone 'UTC') - interval '24 hours')`.mapWith(Number),
-            actors:
-              sql<number>`count(distinct ${auditLogs.actor}->>'id')`.mapWith(
-                Number,
-              ),
-            categories: sql<
-              string[]
-            >`coalesce(array_agg(distinct ${eventType} order by ${eventType}), ARRAY[]::text[])`,
-          })
-          .from(auditLogs)
-          .where(workspace)
-      : [];
+          actors:
+            sql<number>`count(distinct ${auditLogs.actor}->>'id')`.mapWith(
+              Number,
+            ),
+          categories: sql<
+            string[]
+          >`(coalesce(array_agg(distinct ${eventType} order by ${eventType}), ARRAY[]::text[]))[1:100]`,
+        })
+        .from(auditLogs)
+        .where(workspace);
+      if (summary) {
+        if (summaries.size >= 256)
+          summaries.delete(summaries.keys().next().value!);
+        summaries.set(organisationId, {
+          expires: Date.now() + 15000,
+          value: summary,
+        });
+      }
+    }
+  }
 
   const hasMore = results.length > limitCount;
   const data = hasMore ? results.slice(0, limitCount) : results;

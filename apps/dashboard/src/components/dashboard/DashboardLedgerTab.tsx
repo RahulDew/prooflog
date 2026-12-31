@@ -156,7 +156,7 @@ export function DashboardLedgerTab({
           </div>
           <p>
             {logs ? `${visible.length} events on this page` : "Loading events…"}
-            {live ? " · Refreshing every 5 seconds" : ""}
+            {live && ledger.page?.reconnecting ? " · Reconnecting…" : live ? " · Refreshing every 5 seconds" : ""}
           </p>
         </>
       )}
