@@ -15,10 +15,15 @@ vi.mock("@neondatabase/serverless", () => ({
 }));
 
 // Mock the BullMQ Queue class so we don't try to connect to a live Redis during tests
+const mockWaiting = vi.fn().mockResolvedValue(0);
 const mockQueueAdd = vi.fn().mockResolvedValue({ id: "mock_job_id" });
 vi.mock("bullmq", () => {
   return {
     Queue: class {
+      on = vi.fn();
+      disconnect = vi.fn().mockResolvedValue(undefined);
+      addBulk = vi.fn().mockResolvedValue([]);
+      getWaitingCount = mockWaiting;
       add = mockQueueAdd;
     },
   };
@@ -473,6 +478,13 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(text).toContain("operational");
     });
 
+    it("fails readiness if Redis cannot read the queue", async () => {
+      mockWaiting.mockRejectedValueOnce(new Error("private endpoint"));
+      const res = await app.request("/ready", {}, healthMockEnv);
+      expect(res.status).toBe(503);
+      expect(await res.text()).not.toContain("private endpoint");
+    });
+
     it("should return 200 OK when database and Redis are operational", async () => {
       mockExecute.mockResolvedValueOnce({ rows: [[1]] });
 
@@ -662,9 +674,21 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
   });
 
   describe("ProofLog API - Batch Ingestion Endpoint", () => {
+    it("checks stored and repeated batch keys with one workspace lookup", async () => {
+      mockLimit.mockResolvedValueOnce([mockActiveKey]).mockResolvedValueOnce([{ key: "stored" }]);
+      const events = ["stored", "new", "new"].map(idempotencyKey => ({ ...createIngestBody(), idempotencyKey }));
+      const res = await app.request("/v1/ingest/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer pl_live_goodkey" },
+        body: JSON.stringify({ events }),
+      }, mockEnv);
+      expect(await res.json()).toMatchObject({ data: { submittedCount: 1, duplicatesSkipped: 2 } });
+      expect(mockLimit).toHaveBeenCalledTimes(2);
+    });
+
     it("should accept batch log ingestion and return 202 status", async () => {
       mockLimit.mockResolvedValueOnce([mockActiveKey]);
-      mockLimit.mockResolvedValueOnce([]);
+
 
       const res = await app.request(
         "/v1/ingest/batch",
@@ -685,7 +709,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       const json = (await res.json()) as any;
       expect(json.success).toBe(true);
       expect(json.data.totalReceived).toBe(2);
-      expect(json.data.enqueuedCount).toBe(2);
+      expect(json.data.submittedCount).toBe(2);
     });
   });
 });

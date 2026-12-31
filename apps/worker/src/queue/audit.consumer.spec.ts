@@ -107,7 +107,7 @@ describe('AuditConsumer', () => {
       const mockError = new Error('Database down');
       mockLedgerService.appendLog.mockRejectedValueOnce(mockError);
 
-      await expect(consumer.process(mockJob)).rejects.toThrow('Database down');
+      await expect(consumer.process(mockJob)).rejects.toThrow('Audit write failed');
       expect(ledgerService.appendLog).toHaveBeenCalledTimes(1);
     });
   });
