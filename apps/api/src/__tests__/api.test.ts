@@ -646,7 +646,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
         headers: { "Content-Type": "application/json", Authorization: "Bearer pl_live_goodkey" },
         body: JSON.stringify({ events }),
       }, mockEnv);
-      expect(await res.json()).toMatchObject({ data: { enqueuedCount: 1, duplicatesSkipped: 2 } });
+      expect(await res.json()).toMatchObject({ data: { submittedCount: 1, duplicatesSkipped: 2 } });
       expect(mockLimit).toHaveBeenCalledTimes(2);
     });
 
@@ -673,7 +673,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       const json = (await res.json()) as any;
       expect(json.success).toBe(true);
       expect(json.data.totalReceived).toBe(2);
-      expect(json.data.enqueuedCount).toBe(2);
+      expect(json.data.submittedCount).toBe(2);
     });
   });
 });

@@ -13,10 +13,9 @@ async function probeDependencies(context: Context<AppEnv>) {
   try {
     const db = getDb(context.env.DATABASE_URL);
     await db.execute(sql`SELECT 1`);
-  } catch (err: unknown) {
+  } catch {
     dbStatus = "down";
-    const msg = err instanceof Error ? err.message : String(err);
-    errorMsg = `Database connection failed: ${msg}`;
+    errorMsg = "Database connection failed";
   }
 
   // 2. Probe Redis configuration availability

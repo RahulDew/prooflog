@@ -6,7 +6,6 @@ import { computeHash, GENESIS_HASH } from '@prooflog/crypto';
 
 @Injectable()
 export class LedgerService {
-
   constructor(
     @Inject(DrizzleConnection) private readonly db: DrizzleConnection,
   ) {}
@@ -20,28 +19,28 @@ export class LedgerService {
     body: any,
     apiKeyId?: string,
   ): Promise<{ sequence: number; hash: string }> {
-    // 1. Double check idempotency key in DB
-    if (body.idempotencyKey) {
-      const existing = await this.db
-        .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
-        .from(auditLogs)
-        .where(
-          and(
-            eq(auditLogs.organisationId, organisationId),
-            eq(auditLogs.idempotencyKey, body.idempotencyKey),
-          ),
-        )
-        .limit(1);
-
-      if (existing.length > 0) {
-        return { sequence: existing[0].sequence, hash: existing[0].hash };
-      }
-    }
-
     // 2. Core ledger sequencing execution with concurrency retry loop
     const maxRetries = 3;
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
+        // 1. Double check idempotency key in DB
+        if (body.idempotencyKey) {
+          const existing = await this.db
+            .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
+            .from(auditLogs)
+            .where(
+              and(
+                eq(auditLogs.organisationId, organisationId),
+                eq(auditLogs.idempotencyKey, body.idempotencyKey),
+              ),
+            )
+            .limit(1);
+
+          if (existing.length > 0) {
+            return { sequence: existing[0].sequence, hash: existing[0].hash };
+          }
+        }
+
         const lastEntry = await this.db
           .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
           .from(auditLogs)

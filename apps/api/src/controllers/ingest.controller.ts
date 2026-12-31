@@ -66,7 +66,7 @@ export async function ingestHandler(context: IngestContext) {
   const redisUrl = context.env.REDIS_URL;
 
   try {
-    const job = auditJob(organisationId, apiKeyId, body);
+    const job = await auditJob(organisationId, apiKeyId, body);
     await withAuditQueue(redisUrl, (queue) => queue.add(job.name, job.data, job.opts));
 
     return context.json(
@@ -119,7 +119,7 @@ export async function batchIngestHandler(context: BatchIngestContext) {
       if (seen.has(body.idempotencyKey)) continue;
       seen.add(body.idempotencyKey);
     }
-    queueJobs.push(auditJob(organisationId, apiKeyId, body));
+    queueJobs.push(await auditJob(organisationId, apiKeyId, body));
   }
 
   if (queueJobs.length > 0) {
@@ -137,7 +137,7 @@ export async function batchIngestHandler(context: BatchIngestContext) {
       data: {
         status: "enqueued",
         totalReceived: events.length,
-        enqueuedCount: queueJobs.length,
+        submittedCount: queueJobs.length,
         duplicatesSkipped: events.length - queueJobs.length,
       },
     },

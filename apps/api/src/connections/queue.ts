@@ -28,22 +28,25 @@ export async function withAuditQueue<T>(
   }
 }
 
-export function auditJob(
+export async function auditJob(
   organisationId: string,
   apiKeyId: string | undefined,
   body: import("../schemas/ingest.schema").IngestRequest,
 ) {
   // Keep the same key across worker retries, even for unkeyed HTTP requests.
   const idempotencyKey = body.idempotencyKey || crypto.randomUUID();
+  const bytes = new TextEncoder().encode(JSON.stringify([organisationId,idempotencyKey]));
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+  const jobId = "audit-" + Array.from(digest, byte => byte.toString(16).padStart(2,"0")).join("");
   return {
     name: "ingest",
     data: { organisationId, apiKeyId, body: { ...body, idempotencyKey } },
     opts: {
-      jobId: `audit-${encodeURIComponent(organisationId)}-${encodeURIComponent(idempotencyKey)}`,
+      jobId,
       attempts: 4,
       backoff: { type: "exponential", delay: 1000 },
       removeOnComplete: true,
-      removeOnFail: { age: 86400, count: 1000 },
+      removeOnFail: true,
     },
   };
 }
