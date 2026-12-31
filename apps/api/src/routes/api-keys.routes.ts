@@ -17,7 +17,10 @@ import {
 const apiKeys = new Hono<AppEnv>();
 const keyRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 60 });
 
-apiKeys.use("*", requireClerkAuth(), matchWorkspace, keyRateLimit);
+apiKeys.use("*", async (context, next) => {
+  context.header("Cache-Control", "private, no-store");
+  await next();
+}, requireClerkAuth(), matchWorkspace, keyRateLimit);
 
 apiKeys.get("/", listApiKeysHandler);
 apiKeys.post("/", validate("json", CreateApiKeySchema), createApiKeyHandler);

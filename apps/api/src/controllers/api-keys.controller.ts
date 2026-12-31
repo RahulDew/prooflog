@@ -1,3 +1,4 @@
+import { logEvent } from "../log-event";
 import type { Context } from "hono";
 import { and, desc, eq } from "drizzle-orm";
 import { apiKeys } from "@prooflog/db";
@@ -76,7 +77,6 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
     );
   }
 
-  context.header("Cache-Control", "private, no-store");
   const body = context.req.valid("json");
   const { rawKey, prefix, hashedKey } = await generateApiKey("pl_live_");
   const db = getDb(context.env.DATABASE_URL);
@@ -105,6 +105,11 @@ export async function createApiKeyHandler(context: CreateKeyContext) {
       updatedAt: apiKeys.updatedAt,
     });
 
+  logEvent(context, "KEYS", "The workspace issued an API key.", {
+    keyId: inserted[0].id,
+    scopeCount: body.scopes.length,
+    status: 201,
+  });
   return context.json(
     {
       success: true,
@@ -154,12 +159,17 @@ export async function revokeApiKeyHandler(context: RevokeKeyContext) {
     });
 
   if (updated.length === 0) {
+    logEvent(context, "KEYS", "The workspace could not find the key to revoke.", { status: 404 }, "warn");
     return context.json(
       { success: false, error: "API key not found" },
       HttpStatus.NOT_FOUND,
     );
   }
 
+  logEvent(context, "KEYS", "The workspace revoked an API key.", {
+    keyId: updated[0].id,
+    status: 200,
+  });
   return context.json({
     success: true,
     data: {
