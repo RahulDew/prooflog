@@ -5,7 +5,7 @@
  * across different test suites.
  */
 
-export const mockEnv = { DATABASE_URL: "postgresql://mock-db-url" };
+export const mockEnv = { REDIS_URL: "redis://localhost:6379", DATABASE_URL: "postgresql://mock-db-url" };
 
 export const mockActiveKey = {
   id: "key_123",

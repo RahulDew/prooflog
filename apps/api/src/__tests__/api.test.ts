@@ -303,7 +303,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
     expect(json.data).toEqual({ valid: true, totalEntries: 0 });
   });
 
-  it("should process ingestion and write to database when a new idempotencyKey is used", async () => {
+  it("queues a new idempotency key without reporting a committed write", async () => {
     mockLimit.mockResolvedValueOnce([mockActiveKey]);
     mockLimit.mockResolvedValueOnce([]);
 
@@ -768,5 +768,84 @@ describe.each([
     );
     expect(res.status).toBe(403);
     expect(mockOrderBy).not.toHaveBeenCalled();
+  });
+});
+
+describe("Direct ingestion", () => {
+  const direct = { DATABASE_URL: mockEnv.DATABASE_URL, INGEST_MODE: "direct" };
+  const event = { ...createIngestBody(), idempotencyKey: "retry-1" };
+  function send(body: object, path = "/v1/ingest") {
+    return app.request(path, {
+      method: "POST",
+      headers: { Authorization: "Bearer test", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }, direct);
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetRateLimitStore();
+    mockLimit.mockReset().mockResolvedValueOnce([mockActiveKey]);
+  });
+
+  it("returns only committed data and records the calling key", async () => {
+    mockLimit.mockResolvedValueOnce([]);
+    const returning = vi.fn().mockResolvedValue([{ sequence: 1, hash: "stored" }]);
+    mockValues.mockReturnValueOnce({ onConflictDoNothing: () => ({ returning }) });
+    const response = await send(event);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      data: { status: "completed", sequence: 1, hash: "stored", idempotencyKey: "retry-1" },
+    });
+    expect(mockValues).toHaveBeenCalledWith(expect.objectContaining({
+      organisationId: mockActiveKey.organisationId,
+      apiKeyId: mockActiveKey.id,
+      previousHash: GENESIS_HASH,
+    }));
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("reuses the committed sequence on replay and rejects a different payload", async () => {
+    mockLimit.mockResolvedValueOnce([]);
+    let stored: Record<string, unknown>;
+    mockValues.mockImplementationOnce((row) => {
+      stored = row;
+      return { onConflictDoNothing: () => ({ returning: async () => [row] }) };
+    });
+    await send(event);
+    for (const action of [event.action, "user.logout"]) {
+      mockLimit.mockResolvedValueOnce([mockActiveKey])
+        .mockResolvedValueOnce([stored!]).mockResolvedValueOnce([stored!]);
+      mockValues.mockReturnValueOnce({ onConflictDoNothing: () => ({ returning: async () => [] }) });
+      const response = await send({ ...event, action });
+      expect(response.status).toBe(action === event.action ? 200 : 409);
+    }
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("bounds retries on contention without acknowledging a missing write", async () => {
+    for (let i = 0; i < 4; i++) {
+      mockLimit.mockResolvedValueOnce([]);
+      mockValues.mockReturnValueOnce({ onConflictDoNothing: () => ({ returning: async () => [] }) });
+    }
+    expect((await send(createIngestBody())).status).toBe(503);
+    expect(mockValues).toHaveBeenCalledTimes(4);
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it("rejects batches before performing any writes", async () => {
+    expect((await send({ events: [event] }, "/v1/ingest/batch")).status).toBe(422);
+    expect(mockValues).not.toHaveBeenCalled();
+    expect(mockQueueAdd).not.toHaveBeenCalled();
+  });
+
+  it.each(["/ready", "/health"])("requires Redis only in queue mode at %s", async (path) => {
+    mockExecute.mockResolvedValue({ rows: [[1]] });
+    const response = await app.request(path, {}, direct);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      data: { details: { database: "up", redis: "not_required" } },
+    });
+    expect((await app.request(path, {}, { DATABASE_URL: direct.DATABASE_URL })).status).toBe(503);
   });
 });

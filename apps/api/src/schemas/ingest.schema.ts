@@ -18,7 +18,7 @@ export const IngestRequestSchema = z.object({
 
   metadata: z.record(z.string(), z.unknown()).optional(),
 
-  idempotencyKey: z.string().optional(),
+  idempotencyKey: z.string().min(1).optional(),
 
   chainVersion: z.number().int().min(1).optional(),
 

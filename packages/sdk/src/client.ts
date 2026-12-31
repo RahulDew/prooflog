@@ -85,6 +85,7 @@ export class ProofLog {
               `Authentication failed: ${errorMessage}`,
             );
           case 400:
+          case 409:
           case 422:
             throw new ValidationError(
               `Invalid request payload: ${errorMessage}`,
@@ -296,7 +297,11 @@ export class ProofLog {
           Authorization: `Bearer ${this.apiKey}`,
           "X-Org-Id": organisationId,
         },
-        body: JSON.stringify(options),
+        // Serialize once so a lost response cannot duplicate a committed write.
+        body: JSON.stringify({
+          ...options,
+          idempotencyKey: options.idempotencyKey ?? crypto.randomUUID(),
+        }),
       });
 
       return result;

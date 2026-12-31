@@ -1,6 +1,7 @@
 export type Bindings = {
   DATABASE_URL: string;
-  REDIS_URL: string;
+  INGEST_MODE?: "queue" | "direct";
+  REDIS_URL?: string;
   WEBHOOK_URL?: string;
   CLERK_SECRET_KEY?: string;
   CLERK_JWT_KEY?: string;

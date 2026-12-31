@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { and, eq } from "drizzle-orm";
 import { auditLogs } from "@prooflog/db";
+import { ingestEvent, IdempotencyConflictError, LedgerBusyError } from "../services/audit.service";
 import { Queue } from "bullmq";
 import type { AppEnv } from "../config/env";
 import type {
@@ -46,6 +47,25 @@ export async function ingestHandler(context: IngestContext) {
 
   const body = context.req.valid("json");
 
+  if (context.env.INGEST_MODE === "direct") {
+    if (!apiKeyId) return context.json({ success: false, error: "Missing API key" }, 401);
+    try {
+      const record = await ingestEvent(db, organisationId, body, apiKeyId);
+      return context.json({
+        success: true,
+        data: { received: true, status: "completed", idempotencyKey: body.idempotencyKey ?? null, ...record },
+      }, 200);
+    } catch (error) {
+      if (error instanceof IdempotencyConflictError) {
+        return context.json({ success: false, error: "Idempotency key already used for a different event" }, 409);
+      }
+      if (error instanceof LedgerBusyError) {
+        return context.json({ success: false, error: "Ledger busy. Retry with the same idempotency key." }, 503);
+      }
+      throw error;
+    }
+  }
+
   // 1. Double check idempotency in DB before enqueuing to prevent duplicates.
   if (body.idempotencyKey) {
     const existing = await db
@@ -77,6 +97,7 @@ export async function ingestHandler(context: IngestContext) {
 
   // 2. Enqueue the ingestion job into BullMQ
   const redisUrl = context.env.REDIS_URL;
+  if (!redisUrl) return context.json({ success: false, error: "Queue unavailable" }, 503);
 
   try {
     const queue = getQueue(redisUrl);
@@ -127,6 +148,10 @@ export async function batchIngestHandler(context: BatchIngestContext) {
     );
   }
 
+  if (context.env.INGEST_MODE === "direct") {
+    return context.json({ success: false, error: "Batch ingestion is disabled in direct mode. Send single events." }, 422);
+  }
+  if (!context.env.REDIS_URL) return context.json({ success: false, error: "Queue unavailable" }, 503);
   const { events } = context.req.valid("json");
   const queue = getQueue(context.env.REDIS_URL);
 
