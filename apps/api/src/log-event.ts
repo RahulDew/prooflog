@@ -12,7 +12,7 @@ type Fields = {
 };
 
 export function logEvent(
-  context: Context<AppEnv>,
+  context: { var: Pick<Context<AppEnv>["var"], "requestId" | "organisationId">; req: Pick<Context<AppEnv>["req"], "method" | "routePath"> },
   module: "AUTH" | "API" | "KEYS" | "LEDGER" | "INGEST" | "QUEUE",
   message: string,
   fields: Fields,

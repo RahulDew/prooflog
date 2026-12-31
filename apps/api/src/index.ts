@@ -29,6 +29,7 @@ app.use(
         .filter(Boolean);
       return list.includes(origin) ? origin : "";
     },
+    exposeHeaders: ["X-RateLimit-Reset"],
     allowHeaders: ["Content-Type", "Authorization", "X-Org-Id", "X-Request-Id"],
     allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
   }),
