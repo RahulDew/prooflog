@@ -1,3 +1,4 @@
+import { authLog } from "../lib/authLog";
 import { useAuth, useOrganization } from "@clerk/react";
 import {
   createContext,
@@ -28,7 +29,7 @@ type Verification =
     };
 
 function useWorkspace() {
-  const { getToken, userId, orgId } = useAuth();
+  const { getToken, userId, orgId, sessionId } = useAuth();
   const { organization } = useOrganization();
   const [org, setOrg] = useState<ApiOrganisation | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -62,14 +63,20 @@ function useWorkspace() {
           setFailure("Your workspace changed. Retry to load the current workspace.");
           return;
         }
-        if (import.meta.env.DEV && attempt > 0) console.info("[AUTH] SESSION_REFRESHED");
+        authLog(
+          attempt > 0 ? "The dashboard refreshed the session token and loaded the workspace." : "The dashboard loaded the workspace.",
+          { userId, sessionId, orgId, workspaceId: me.organisation.id, attempt: attempt + 1 },
+        );
         setFailure(null);
         setOrg(me.organisation);
       } catch (error) {
         if (!cancelled) {
           setOrg(null);
           setLogs(null);
-          if (import.meta.env.DEV && error instanceof WorkspaceSessionError) console.warn("[AUTH] SESSION_REJECTED");
+          if (error instanceof WorkspaceSessionError) {
+            authLog("The API rejected the session token while loading the workspace.",
+              { userId, sessionId, orgId, attempt: attempt + 1 }, "warn");
+          }
           setVerification({ state: "unchecked" });
           setLive(false);
           setFailure(
@@ -84,7 +91,7 @@ function useWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [token, attempt, userId, orgId]);
+  }, [token, attempt, userId, orgId, sessionId]);
 
   const refresh = useCallback(async () => {
     if (!org || reading.current) return;

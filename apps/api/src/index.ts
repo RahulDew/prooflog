@@ -35,16 +35,27 @@ app.use(
 
 // Assign a correlation request ID to every request
 app.use("*", async (context, next) => {
+  const started = Date.now();
   const requestId = context.req.header("X-Request-Id") || crypto.randomUUID();
   context.set("requestId", requestId);
   context.header("X-Request-Id", requestId);
   await next();
   if (context.res.status === 401 || context.res.status === 403) {
-    console.warn("[AUTH] API_ACCESS_DENIED", {
+    console.warn(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      level: "warn",
+      module: "[AUTH]",
+      message: context.res.status === 401
+        ? "The API could not authenticate the request."
+        : "The API denied access to the requested resource.",
+      // Never print arbitrary caller-supplied header contents.
+      requestId: /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestId)
+        ? requestId : "[redacted]",
+      durationMs: Date.now() - started,
       status: context.res.status,
       method: context.req.method,
       route: context.req.routePath,
-    });
+    }));
   }
 });
 

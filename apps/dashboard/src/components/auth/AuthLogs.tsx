@@ -2,8 +2,14 @@ import { useSession, useSignIn, useSignUp } from "@clerk/react";
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 
-type Snapshot = { id: string; org: string | null; expires: number };
-const mask = (id: string) => (id.length > 6 ? "…" + id.slice(-4) : "…");
+import { authLog } from "../../lib/authLog";
+
+type Snapshot = {
+  sessionId: string;
+  userId: string;
+  orgId: string | null;
+  expiresAt: string;
+};
 
 export function AuthLogs() {
   const { session, isLoaded } = useSession();
@@ -19,11 +25,11 @@ export function AuthLogs() {
     const old = previous.current;
     if (!session) {
       if (old) {
-        console.info(
-          Date.now() >= old.expires
-            ? "[AUTH] SESSION_EXPIRED"
-            : "[AUTH] SESSION_ENDED",
-          { sessionId: mask(old.id) },
+        authLog(
+          Date.now() >= Date.parse(old.expiresAt)
+            ? "The user's session expired."
+            : "The user's session ended.",
+          old,
         );
       }
       previous.current = null;
@@ -40,30 +46,51 @@ export function AuthLogs() {
           errors.global?.length ||
           Object.values(errors.fields ?? {}).some(Boolean),
       );
-      if (page && hasError && !failed.current)
-        console.warn(`[AUTH] ${page}_FAILED`);
+      if (page && hasError && !failed.current) {
+        authLog(
+          page === "SIGN_UP"
+            ? "The sign-up attempt failed."
+            : "The sign-in attempt failed.",
+          { errorCode: errors.global?.[0]?.code ?? "field_error" },
+          "warn",
+        );
+      }
       failed.current = hasError;
       return;
     }
     const id = session.id;
     const org = session.lastActiveOrganizationId ?? null;
-    const details = { sessionId: mask(id), orgId: org ?? "personal" };
-    if (old?.id !== id) {
+    const snapshot = {
+      sessionId: id,
+      userId: session.user.id,
+      orgId: org,
+      expiresAt: session.expireAt.toISOString(),
+    };
+    const details = { ...snapshot, sessionStatus: session.status };
+    if (old?.sessionId !== id) {
       const action =
         signUp?.createdSessionId === id
           ? "SIGN_UP"
           : signIn?.createdSessionId === id
             ? "SIGN_IN"
             : flow.current;
-      if (action) console.info(`[AUTH] ${action}_SUCCESS`, details);
-      console.info(
-        action ? "[AUTH] SESSION_CREATED" : "[AUTH] SESSION_LOADED",
+      if (action === "SIGN_UP")
+        authLog("The user created an account and signed in.", details);
+      if (action === "SIGN_IN")
+        authLog("The user signed in successfully.", details);
+      authLog(
+        action
+          ? "Clerk created a new session."
+          : "The dashboard loaded an existing session.",
         details,
       );
-    } else if (old.org !== org) {
-      console.info("[AUTH] WORKSPACE_SWITCHED", details);
+    } else if (old.orgId !== org) {
+      authLog("The user switched workspaces.", {
+        ...details,
+        previousOrgId: old.orgId,
+      });
     }
-    previous.current = { id, org, expires: session.expireAt.getTime() };
+    previous.current = snapshot;
     flow.current = "";
     failed.current = false;
   });
