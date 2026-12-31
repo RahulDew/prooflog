@@ -21,6 +21,7 @@ export interface IngestOptions {
 
 export interface IngestResult {
   received: boolean;
+  replayed?: boolean;
   status: "enqueued" | "completed";
   idempotencyKey?: string | null;
   sequence?: number;
