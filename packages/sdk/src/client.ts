@@ -310,6 +310,17 @@ export class ProofLog {
     organisationId: string,
     events: IngestOptions[],
   ): Promise<any> {
+    if (!events.length || events.length > 100) {
+      throw new ValidationError("A batch must contain 1 to 100 events.");
+    }
+    const supplied = new Set<string>();
+    for (const { idempotencyKey } of events) {
+      if (idempotencyKey === undefined) continue;
+      if (!idempotencyKey || supplied.has(idempotencyKey)) {
+        throw new ValidationError("Each supplied batch idempotency key must be nonempty and unique.");
+      }
+      supplied.add(idempotencyKey);
+    }
     if (this.db) {
       const results = [];
       for (const event of events) {
@@ -332,7 +343,13 @@ export class ProofLog {
             Authorization: `Bearer ${this.apiKey}`,
             "X-Org-Id": organisationId,
           },
-          body: JSON.stringify({ events }),
+          // Serialize once so every HTTP retry reuses the same per-event keys.
+          body: JSON.stringify({
+            events: events.map(event => ({
+              ...event,
+              idempotencyKey: event.idempotencyKey ?? crypto.randomUUID(),
+            })),
+          }),
         },
       );
 
