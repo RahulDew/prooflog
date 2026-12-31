@@ -24,23 +24,39 @@ const log = new ProofLog({
 });
 
 const eventId = process.env.PROOFLOG_EVENT_ID?.trim() || randomUUID();
-console.log("Event ID for retries", eventId);
-const result = await log.ingest(workspace, {
-  action: "project.created",
-  actor: { id: "quickstart-developer" },
-  target: { type: "project", id: eventId },
-  idempotencyKey: eventId,
-});
+const started = Date.now();
+function report(level, message, sequence) {
+  console[level](JSON.stringify({
+    timestamp: new Date().toISOString(),
+    level,
+    module: "[SDK]",
+    message,
+    workspaceId: workspace,
+    eventId,
+    sequence,
+    durationMs: Date.now() - started,
+  }));
+}
 
-if (
-  result.status === "completed" &&
-  Number.isSafeInteger(result.sequence) &&
-  result.hash
-) {
-  console.log(`Recorded project.created at #${result.sequence}`);
-} else if (result.status === "enqueued") {
-  console.log("Queued. Check Audit logs for the event before verifying.");
-  process.exitCode = 2;
-} else {
-  throw new Error("The API did not confirm a recorded event");
+report("info", "The SDK is sending a project.created event. Reuse this event ID for retries.");
+try {
+  const result = await log.ingest(workspace, {
+    action: "project.created",
+    actor: { id: "quickstart-developer" },
+    target: { type: "project", id: eventId },
+    idempotencyKey: eventId,
+  });
+  if (result.status === "completed" && Number.isSafeInteger(result.sequence) && result.hash) {
+    report("info", "The ledger recorded the project.created event.", result.sequence);
+  } else if (result.status === "enqueued") {
+    report("info", "The API queued the event. Check Audit logs before verifying.");
+    process.exitCode = 2;
+  } else {
+    report("error", "The API did not confirm delivery. Check Audit logs before retrying.");
+    process.exitCode = 1;
+  }
+} catch {
+  // SDK errors can include raw response bodies.
+  report("error", "The request failed. Check API readiness and the workspace key before retrying.");
+  process.exitCode = 1;
 }

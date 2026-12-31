@@ -29,7 +29,7 @@ PROOFLOG_API_KEY=replace-with-test-key
 node --env-file=.env first-event.mjs
 ```
 
-The script prints a synthetic event ID before sending the request. Save it for retries. To repeat the same event, replace the placeholder below with that ID.
+The script writes JSON lines with a synthetic `eventId` before sending the request. Save it for retries. To repeat the same event, replace the placeholder below with that ID.
 
 ```bash
 PROOFLOG_EVENT_ID=replace-with-event-id node --env-file=.env first-event.mjs

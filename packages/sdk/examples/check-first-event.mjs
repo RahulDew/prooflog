@@ -16,6 +16,10 @@ test("the quickstart distinguishes a commit from a queue acknowledgement", async
       headers: req.headers,
       event: JSON.parse(body),
     });
+    if (requests.length === 3) {
+      res.writeHead(401).end("synthetic-write-key");
+      return;
+    }
     const data =
       requests.length === 1
         ? { status: "completed", sequence: 7, hash: "fixture" }
@@ -27,8 +31,9 @@ test("the quickstart distinguishes a commit from a queue acknowledgement", async
   t.after(() => server.close());
 
   for (const [exit, message] of [
-    [0, /Recorded project.created at #7/],
-    [2, /Queued/],
+    [0, /ledger recorded/],
+    [2, /queued the event/],
+    [1, /request failed/],
   ]) {
     const child = spawn(
       process.execPath,
@@ -51,10 +56,14 @@ test("the quickstart distinguishes a commit from a queue acknowledgement", async
     }
     const [code] = await once(child, "close");
     assert.equal(code, exit, output);
-    assert.match(output, message);
+    const records = output.trim().split("\n").map(line => JSON.parse(line));
+    const outcome = records.find(record => message.test(record.message));
+    assert.equal(outcome.eventId, "repeatable-event");
+    assert.equal(outcome.sequence, exit === 0 ? 7 : undefined);
+    assert.equal(outcome.level, exit === 1 ? "error" : "info");
     assert.doesNotMatch(output, /synthetic-write-key/);
   }
-  assert.equal(requests.length, 2);
+  assert.equal(requests.length, 3);
   assert.deepEqual(requests[0].event, requests[1].event);
   assert.equal(requests[0].event.idempotencyKey, "repeatable-event");
   assert.equal(requests[0].headers["x-org-id"], "workspace");
