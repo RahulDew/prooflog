@@ -1,3 +1,4 @@
+import { matchWorkspace } from "../middleware/log-access.middleware";
 import { Hono } from "hono";
 import type { AppEnv } from "../config/env";
 
@@ -19,6 +20,7 @@ const orgRateLimit = rateLimit({ windowMs: 60_000, maxRequests: 100 });
 ingest.post(
   "/",
   requireAuth("logs:write"),
+  matchWorkspace,
   orgRateLimit,
   validate("json", IngestRequestSchema),
   ingestHandler,
@@ -27,6 +29,7 @@ ingest.post(
 ingest.post(
   "/batch",
   requireAuth("logs:write"),
+  matchWorkspace,
   orgRateLimit,
   validate("json", BatchIngestRequestSchema),
   batchIngestHandler,

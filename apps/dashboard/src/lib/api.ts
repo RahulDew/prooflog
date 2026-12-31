@@ -54,6 +54,8 @@ export interface ApiKeyResponseItem {
   updatedAt: string;
 }
 
+export class WorkspaceSessionError extends Error {}
+
 export async function fetchMe(token: string): Promise<{
   clerkUserId: string;
   clerkOrgId: string | null;
@@ -65,6 +67,7 @@ export async function fetchMe(token: string): Promise<{
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
+  if (res.status === 401) throw new WorkspaceSessionError();
   const json = (await res.json().catch(() => null)) as {
     success?: boolean;
     error?: string;
@@ -83,10 +86,10 @@ export async function fetchMe(token: string): Promise<{
   return json.data;
 }
 
-export async function fetchApiKeys(token: string): Promise<ApiKeyResponseItem[]> {
+export async function fetchApiKeys(token: string, workspaceId: string): Promise<ApiKeyResponseItem[]> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys`, {
     method: "GET",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { "X-Org-Id": workspaceId, Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
   const json = (await res.json().catch(() => null)) as {
@@ -104,11 +107,13 @@ export async function fetchApiKeys(token: string): Promise<ApiKeyResponseItem[]>
 
 export async function createApiKeyRequest(
   token: string,
-  payload: { name: string; scopes: string[]; expiresAt?: string },
+  workspaceId: string,
+  payload: { operationId: string; name: string; scopes: string[]; expiresAt?: string },
 ): Promise<{ key: string; apiKey: ApiKeyResponseItem }> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys`, {
     method: "POST",
     headers: {
+      "X-Org-Id": workspaceId,
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
@@ -121,7 +126,7 @@ export async function createApiKeyRequest(
     data?: { key: string; apiKey: ApiKeyResponseItem };
   } | null;
 
-  if (!res.ok || !json?.success || !json.data) {
+  if (!res.ok || !json?.success || !json.data?.key || !json.data.apiKey?.id) {
     throw new Error(json?.error || `Failed to create API key (HTTP ${res.status})`);
   }
 
@@ -130,11 +135,12 @@ export async function createApiKeyRequest(
 
 export async function revokeApiKeyRequest(
   token: string,
+  workspaceId: string,
   id: string,
 ): Promise<ApiKeyResponseItem> {
   const res = await fetch(`${API_BASE_URL}/v1/api-keys/${encodeURIComponent(id)}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { "X-Org-Id": workspaceId, Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(5000),
   });
   const json = (await res.json().catch(() => null)) as {
@@ -143,41 +149,59 @@ export async function revokeApiKeyRequest(
     data?: { apiKey: ApiKeyResponseItem };
   } | null;
 
-  if (!res.ok || !json?.success || !json.data?.apiKey) {
+  if (!res.ok || !json?.success || json.data?.apiKey?.id !== id || json.data.apiKey.status.toLowerCase() !== "revoked") {
     throw new Error(json?.error || `Failed to revoke API key (HTTP ${res.status})`);
   }
 
   return json.data.apiKey;
 }
 
+export interface LedgerSummary {
+  total: number;
+  last24h: number;
+  actors: number;
+  categories: string[];
+}
+
 export async function fetchApiAuditEntries(
   orgId: string,
   token: string,
-  limit = 50,
-): Promise<{ success: boolean; data: ApiLogEntry[]; fromApi: boolean }> {
+  options: { signal?: AbortSignal; limit?: number; cursor?: number; q?: string; category?: string; summary?: boolean } = {},
+): Promise<{ status?: number; reset?: number; success: boolean; data: ApiLogEntry[]; hasMore: boolean; summary?: LedgerSummary }> {
+  const params = new URLSearchParams({
+    organisationId: orgId,
+    limit: String(options.limit ?? 50),
+    order: "desc",
+  });
+  if (options.cursor !== undefined) params.set("cursor", String(options.cursor));
+  if (options.q) params.set("q", options.q);
+  if (options.category) params.set("category", options.category);
+  if (options.summary) params.set("summary", "1");
   try {
     const res = await fetch(
-      `${API_BASE_URL}/v1/entries?organisationId=${encodeURIComponent(orgId)}&limit=${limit}&order=desc`,
+      `${API_BASE_URL}/v1/entries?${params}`,
       {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.any([AbortSignal.timeout(4000), ...(options.signal ? [options.signal] : [])]),
       },
     );
 
+    if (!res.ok) return {success:false,data:[],hasMore:false,status:res.status,reset:Number(res.headers.get("X-RateLimit-Reset"))*1000};
     if (res.ok) {
       const json = (await res.json()) as {
         success?: boolean;
-        data?: { data?: ApiLogEntry[] };
+        data?: { data?: ApiLogEntry[]; hasMore?: boolean; summary?: LedgerSummary };
       };
       if (json.success && Array.isArray(json.data?.data)) {
         return {
           success: true,
           data: json.data.data,
-          fromApi: true,
+          hasMore: !!json.data.hasMore,
+          summary: json.data.summary,
         };
       }
     }
@@ -185,7 +209,7 @@ export async function fetchApiAuditEntries(
     // API is offline or unreachable
   }
 
-  return { success: false, data: [], fromApi: false };
+  return { success: false, data: [], hasMore: false };
 }
 
 export async function verifyApiOrgChain(

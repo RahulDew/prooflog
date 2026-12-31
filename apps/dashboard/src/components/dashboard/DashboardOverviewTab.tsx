@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ShieldCheck, ShieldAlert, Shield } from "lucide-react";
 import { useDashboard } from "../../context/DashboardContext";
 import { DashboardLedgerTab } from "./DashboardLedgerTab";
@@ -53,9 +54,33 @@ function Verification() {
   );
 }
 export function DashboardOverviewTab({ go }: { go: (tab: string) => void }) {
-  const { logs } = useDashboard();
+  const { logs, summary, refresh } = useDashboard();
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
   return (
     <>
+      {summary && (
+        <div className="pl-panel pl-row">
+          <dl className="pl-stats">
+            <div>
+              <dt>Total events</dt>
+              <dd>{summary.total.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Last 24 hours</dt>
+              <dd>{summary.last24h.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Unique actors</dt>
+              <dd>{summary.actors.toLocaleString()}</dd>
+            </div>
+          </dl>
+          <button className="pl-link" onClick={refresh}>
+            Refresh overview
+          </button>
+        </div>
+      )}
       {!!logs?.length && <Verification />}
       <DashboardLedgerTab recent go={go} />
     </>

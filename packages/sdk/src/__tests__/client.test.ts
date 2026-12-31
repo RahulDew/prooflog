@@ -4,6 +4,7 @@ import { GENESIS_HASH } from "@prooflog/crypto";
 import {
   TimeoutError,
   AuthenticationError,
+  ConflictError,
   ValidationError,
   RateLimitError,
   ServerError,
@@ -182,13 +183,16 @@ describe("ProofLog SDK", () => {
       });
 
       expect(mockFetch).toHaveBeenCalledTimes(2);
+      const bodies = mockFetch.mock.calls.map(([, init]) => JSON.parse(init.body));
+      expect(bodies[0].idempotencyKey).toBeTruthy();
+      expect(bodies[1]).toEqual(bodies[0]);
       expect(result.status).toBe("enqueued");
     });
 
-    it("should throw ValidationError on 422 response without retrying", async () => {
+    it.each([409, 422])("rejects HTTP %i without retrying", async (status) => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: false,
-        status: 422,
+        status,
         text: async () => JSON.stringify({ success: false, error: "Invalid action format" }),
       });
       vi.stubGlobal("fetch", mockFetch);
@@ -200,7 +204,7 @@ describe("ProofLog SDK", () => {
 
       await expect(
         log.ingest("org_1", { action: "bad", actor: { id: "user_1" } }),
-      ).rejects.toThrow(ValidationError);
+      ).rejects.toThrow(status === 409 ? ConflictError : ValidationError);
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
@@ -255,7 +259,7 @@ describe("ProofLog SDK", () => {
           ok: true,
           json: async () => ({
             success: true,
-            data: { status: "enqueued", totalReceived: 2, enqueuedCount: 2, duplicatesSkipped: 0 },
+            data: { status: "enqueued", totalReceived: 2, submittedCount: 2, duplicatesSkipped: 0 },
           }),
         })
         .mockResolvedValueOnce({
@@ -284,7 +288,7 @@ describe("ProofLog SDK", () => {
         { action: "user.login", actor: { id: "u1" } },
         { action: "user.logout", actor: { id: "u1" } },
       ]);
-      expect(batchRes.enqueuedCount).toBe(2);
+      expect(batchRes.submittedCount).toBe(2);
       expect(mockFetch).toHaveBeenNthCalledWith(
         2,
         "https://api-test.prooflog.dev/v1/ingest/batch",

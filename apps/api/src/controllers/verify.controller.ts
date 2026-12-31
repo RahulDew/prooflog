@@ -1,3 +1,4 @@
+import { logEvent } from "../log-event";
 import type { Context } from "hono";
 import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
@@ -5,11 +6,13 @@ import { verifyOrgChain } from "../services/audit.service";
 import { HttpStatus } from "../config/http-status";
 
 async function dispatchTamperWebhook(
+  context: Parameters<typeof logEvent>[0],
   webhookUrl: string,
   payload: Record<string, unknown>,
 ) {
   try {
-    await fetch(webhookUrl, {
+    const response = await fetch(webhookUrl, {
+      signal: AbortSignal.timeout(4000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -18,8 +21,24 @@ async function dispatchTamperWebhook(
         detectedAt: new Date().toISOString(),
       }),
     });
-  } catch (error) {
-    console.error("Failed to dispatch tamper alert webhook:", error);
+    await response.body?.cancel();
+    if (!response.ok) {
+      logEvent(
+        context,
+        "LEDGER",
+        "The webhook rejected the integrity alert.",
+        { status: response.status },
+        "warn",
+      );
+    }
+  } catch {
+    logEvent(
+      context,
+      "LEDGER",
+      "The integrity alert could not reach the webhook.",
+      {},
+      "warn",
+    );
   }
 }
 
@@ -34,17 +53,44 @@ export async function verifyHandler(context: Context<AppEnv>) {
     );
   }
 
+  const started = Date.now();
   const result = await verifyOrgChain(db, organisationId);
+  logEvent(
+    context,
+    "LEDGER",
+    result.valid
+      ? "The ledger verification completed successfully."
+      : "The ledger verification detected an integrity mismatch.",
+    {
+      count: result.totalEntries,
+      failedSequence: result.tamperedAt,
+      durationMs: Date.now() - started,
+    },
+    result.valid ? "info" : "warn",
+  );
 
   // If tampering detected and webhook URL configured, trigger alert
   if (!result.valid && context.env.WEBHOOK_URL) {
-    void dispatchTamperWebhook(context.env.WEBHOOK_URL, {
-      organisationId,
-      tamperedAtSequence: result.tamperedAt,
-      expectedHash: result.expectedHash,
-      actualHash: result.actualHash,
-      failedTimestamp: result.failedTimestamp,
-    });
+    const delivery = dispatchTamperWebhook(
+      {
+        var: { requestId: context.var.requestId, organisationId },
+        req: { method: context.req.method, routePath: context.req.routePath },
+      },
+      context.env.WEBHOOK_URL,
+      {
+        organisationId,
+        tamperedAtSequence: result.tamperedAt,
+        expectedHash: result.expectedHash,
+        actualHash: result.actualHash,
+        failedTimestamp: result.failedTimestamp,
+      },
+    );
+    try {
+      context.executionCtx.waitUntil(delivery);
+    } catch {
+      // Local Hono requests can run without a Worker execution context.
+      await delivery;
+    }
   }
 
   return context.json({ success: true, data: result });

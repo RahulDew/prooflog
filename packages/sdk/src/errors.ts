@@ -64,3 +64,7 @@ export class ServerError extends ProofLogError {
     super(message, statusCode);
   }
 }
+
+export class ConflictError extends ProofLogError {
+  constructor(message: string) { super(message, 409); }
+}

@@ -10,10 +10,12 @@ import {
 } from "react";
 import {
   fetchMe,
+  WorkspaceSessionError,
   fetchApiAuditEntries,
   verifyApiOrgChain,
   type ApiOrganisation,
   type ApiLogEntry,
+  type LedgerSummary,
   type ApiVerifyResponse,
 } from "../lib/api";
 
@@ -30,42 +32,51 @@ function useWorkspace() {
   const { getToken, userId, orgId } = useAuth();
   const { organization } = useOrganization();
   const [org, setOrg] = useState<ApiOrganisation | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const [attempt, retry] = useState(0);
   const [logs, setLogs] = useState<ApiLogEntry[] | null>(null);
+  const [summary, setSummary] = useState<LedgerSummary>();
   const [logsFailed, setLogsFailed] = useState(false);
   const [live, setLive] = useState(false);
   const [verification, setVerification] = useState<Verification>({
     state: "unchecked",
   });
   const reading = useRef(false);
-  const token = useCallback(async () => {
-    const value = await getToken();
+  const token = useCallback(async (skipCache = false) => {
+    const value = await getToken({ organizationId: orgId ?? undefined, skipCache });
     if (!value) throw new Error("Missing session");
     return value;
-  }, [getToken]);
+  }, [getToken, orgId]);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const me = await fetchMe(await token());
+        const me = await fetchMe(await token(attempt > 0));
         if (cancelled) return;
         if (
           !me.organisation?.id ||
           me.clerkUserId !== userId ||
-          (me.clerkOrgId ?? null) !== (orgId ?? null)
-        )
-          throw new Error("Workspace mismatch");
-        setFailed(false);
+          (me.clerkOrgId ?? null) !== (orgId ?? null) ||
+          me.organisation.clerkOrgId !== (orgId ?? userId)
+        ) {
+          setOrg(null);
+          setFailure("Your workspace changed. Retry to load the current workspace.");
+          return;
+        }
+        setFailure(null);
         setOrg(me.organisation);
-      } catch {
+      } catch (error) {
         if (!cancelled) {
           setOrg(null);
           setLogs(null);
           setVerification({ state: "unchecked" });
           setLive(false);
-          setFailed(true);
+          setFailure(
+            error instanceof WorkspaceSessionError
+              ? "Your session expired. Retry to refresh it, or sign out and back in."
+              : "Check your connection and try again.",
+          );
         }
       }
     }
@@ -79,12 +90,14 @@ function useWorkspace() {
     if (!org || reading.current) return;
     reading.current = true;
     try {
-      const entries = await fetchApiAuditEntries(org.id, await token());
+      const entries = await fetchApiAuditEntries(org.id, await token(), { limit: 6, summary: true });
       if (!entries.success) throw new Error("Unavailable");
       setLogs(entries.data);
+      setSummary(entries.summary);
       setLogsFailed(false);
     } catch {
       setLogs(null);
+      setSummary(undefined);
       setLogsFailed(true);
       setLive(false);
       setVerification({ state: "unchecked" });
@@ -92,15 +105,6 @@ function useWorkspace() {
       reading.current = false;
     }
   }, [org, token]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-  useEffect(() => {
-    if (!live) return;
-    const id = window.setInterval(() => void refresh(), 5000);
-    return () => window.clearInterval(id);
-  }, [live, refresh]);
 
   const head = logs?.[0]?.hash;
   async function verify() {
@@ -121,21 +125,23 @@ function useWorkspace() {
         state: "complete",
         result: data,
         checkedAt: new Date().toLocaleString(),
-        head,
+        head: data.tipHash ?? head,
       });
+      void refresh();
     } catch {
       setVerification({ state: "failed" });
     }
   }
   return {
     org,
-    name: organization?.name || org?.name,
-    failed,
+    name: organization && organization.id === orgId ? organization.name : org?.name,
+    failure,
     retryWorkspace: () => {
-      setFailed(false);
+      setFailure(null);
       retry((i) => i + 1);
     },
     logs,
+    summary,
     logsFailed,
     refresh,
     live,
@@ -150,9 +156,9 @@ const DashboardContext = createContext<ReturnType<typeof useWorkspace> | null>(
   null,
 );
 export function DashboardProvider({ children }: { children: ReactNode }) {
-  const { userId, orgId } = useAuth();
+  const { userId, orgId, sessionId } = useAuth();
   return (
-    <WorkspaceProvider key={JSON.stringify([userId, orgId])}>
+    <WorkspaceProvider key={JSON.stringify([sessionId, userId, orgId])}>
       {children}
     </WorkspaceProvider>
   );
