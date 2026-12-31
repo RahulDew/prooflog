@@ -40,13 +40,14 @@ export function AuthLogs() {
           : "";
       if (page !== flow.current) failed.current = false;
       flow.current = page;
+      if (!page) return;
       const errors = page === "SIGN_UP" ? signupErrors : loginErrors;
       const hasError = Boolean(
         errors.raw?.length ||
           errors.global?.length ||
           Object.values(errors.fields ?? {}).some(Boolean),
       );
-      if (page && hasError && !failed.current) {
+      if (hasError && !failed.current) {
         authLog(
           page === "SIGN_UP"
             ? "The sign-up attempt failed."
@@ -74,16 +75,12 @@ export function AuthLogs() {
           : signIn?.createdSessionId === id
             ? "SIGN_IN"
             : flow.current;
-      if (action === "SIGN_UP")
-        authLog("The user created an account and signed in.", details);
-      if (action === "SIGN_IN")
-        authLog("The user signed in successfully.", details);
-      authLog(
-        action
-          ? "Clerk created a new session."
-          : "The dashboard loaded an existing session.",
-        details,
-      );
+      const message = action === "SIGN_UP"
+        ? "The user created an account and signed in."
+        : action === "SIGN_IN"
+          ? "The user signed in successfully."
+          : "The dashboard loaded an existing session.";
+      authLog(message, details);
     } else if (old.orgId !== org) {
       authLog("The user switched workspaces.", {
         ...details,
