@@ -15,10 +15,15 @@ vi.mock("@neondatabase/serverless", () => ({
 }));
 
 // Mock the BullMQ Queue class so we don't try to connect to a live Redis during tests
+const mockWaiting = vi.fn().mockResolvedValue(0);
 const mockQueueAdd = vi.fn().mockResolvedValue({ id: "mock_job_id" });
 vi.mock("bullmq", () => {
   return {
     Queue: class {
+      on = vi.fn();
+      disconnect = vi.fn().mockResolvedValue(undefined);
+      addBulk = vi.fn().mockResolvedValue([]);
+      getWaitingCount = mockWaiting;
       add = mockQueueAdd;
     },
   };
@@ -462,6 +467,13 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(res.status).toBe(200);
       const text = await res.text();
       expect(text).toContain("operational");
+    });
+
+    it("fails readiness if Redis cannot read the queue", async () => {
+      mockWaiting.mockRejectedValueOnce(new Error("private endpoint"));
+      const res = await app.request("/ready", {}, healthMockEnv);
+      expect(res.status).toBe(503);
+      expect(await res.text()).not.toContain("private endpoint");
     });
 
     it("should return 200 OK when database and Redis are operational", async () => {

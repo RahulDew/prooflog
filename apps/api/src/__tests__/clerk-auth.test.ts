@@ -16,6 +16,10 @@ vi.mock("@neondatabase/serverless", () => ({
 
 vi.mock("bullmq", () => ({
   Queue: class {
+      on = vi.fn();
+      disconnect = vi.fn().mockResolvedValue(undefined);
+      addBulk = vi.fn().mockResolvedValue([]);
+      getWaitingCount = vi.fn().mockResolvedValue(0);
     add = vi.fn().mockResolvedValue({ id: "mock_job_id" });
   },
 }));

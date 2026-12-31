@@ -1,3 +1,4 @@
+import { auditJob, withAuditQueue } from "../connections/queue";
 import type { Context } from "hono";
 import { and, eq } from "drizzle-orm";
 import { auditLogs } from "@prooflog/db";
@@ -16,21 +17,6 @@ type BatchIngestContext = Context<
   "/",
   { out: { json: BatchIngestRequest } }
 >;
-
-// Module-level cache to keep the Redis connection alive between requests
-let auditLogQueue: Queue | null = null;
-
-function getQueue(redisUrl: string) {
-  if (!auditLogQueue) {
-    auditLogQueue = new Queue("audit-logs", {
-      connection: {
-        url: redisUrl,
-      },
-    });
-  }
-
-  return auditLogQueue;
-}
 
 export async function ingestHandler(context: IngestContext) {
   const db = getDb(context.env.DATABASE_URL);
@@ -79,18 +65,8 @@ export async function ingestHandler(context: IngestContext) {
   const redisUrl = context.env.REDIS_URL;
 
   try {
-    const queue = getQueue(redisUrl);
-
-    // Set the jobId to the idempotencyKey if provided to use BullMQ's built-in deduplication
-    await queue.add(
-      "ingest",
-      { organisationId, apiKeyId, body },
-      {
-        jobId: body.idempotencyKey ?? undefined,
-        removeOnComplete: true,
-        removeOnFail: false,
-      },
-    );
+    const job = auditJob(organisationId, apiKeyId, body);
+    await withAuditQueue(redisUrl, (queue) => queue.add(job.name, job.data, job.opts));
 
     return context.json(
       {
@@ -103,14 +79,13 @@ export async function ingestHandler(context: IngestContext) {
       },
       HttpStatus.ACCEPTED,
     );
-  } catch (error: any) {
-    console.error("Queue ingestion failed:", error);
+  } catch {
     return context.json(
       {
         success: false,
         error: "Failed to queue audit log event for ingestion.",
       },
-      HttpStatus.INTERNAL_SERVER_ERROR,
+      HttpStatus.SERVICE_UNAVAILABLE,
     );
   }
 }
@@ -128,12 +103,11 @@ export async function batchIngestHandler(context: BatchIngestContext) {
   }
 
   const { events } = context.req.valid("json");
-  const queue = getQueue(context.env.REDIS_URL);
 
   let enqueuedCount = 0;
   let duplicatesSkipped = 0;
 
-  const queueJobs = [];
+  const queueJobs: Parameters<Queue["addBulk"]>[0] = [];
 
   for (const body of events) {
     if (body.idempotencyKey) {
@@ -154,22 +128,16 @@ export async function batchIngestHandler(context: BatchIngestContext) {
       }
     }
 
-    queueJobs.push({
-      name: "ingest",
-      data: { organisationId, apiKeyId, body },
-      opts: {
-        jobId: body.idempotencyKey ?? undefined,
-        removeOnComplete: true,
-        removeOnFail: false,
-      },
-    });
+    queueJobs.push(auditJob(organisationId, apiKeyId, body));
     enqueuedCount += 1;
   }
 
   if (queueJobs.length > 0) {
-    await Promise.all(
-      queueJobs.map((job) => queue.add(job.name, job.data, job.opts)),
-    );
+    try {
+      await withAuditQueue(context.env.REDIS_URL, (queue) => queue.addBulk(queueJobs));
+    } catch {
+      return context.json({ success: false, error: "Batch delivery unconfirmed." }, 503);
+    }
   }
 
   return context.json(

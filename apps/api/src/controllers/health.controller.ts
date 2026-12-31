@@ -1,3 +1,4 @@
+import { withAuditQueue } from "../connections/queue";
 import type { Context } from "hono";
 import type { AppEnv } from "../config/env";
 import { getDb } from "../connections/db";
@@ -23,6 +24,13 @@ async function probeDependencies(context: Context<AppEnv>) {
     redisStatus = "down";
     const msg = "REDIS_URL is not configured in the environment";
     errorMsg = errorMsg ? `${errorMsg}; ${msg}` : msg;
+  } else if (redisStatus === "up") {
+    try {
+      await withAuditQueue(context.env.REDIS_URL, (queue) => queue.getWaitingCount());
+    } catch {
+      redisStatus = "down";
+      errorMsg = "Redis connection failed";
+    }
   }
 
   return {
