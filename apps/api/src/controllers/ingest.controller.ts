@@ -1,6 +1,6 @@
 import { auditJob, withAuditQueue } from "../connections/queue";
 import type { Context } from "hono";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { auditLogs } from "@prooflog/db";
 import { Queue } from "bullmq";
 import type { AppEnv } from "../config/env";
@@ -8,6 +8,7 @@ import type {
   IngestRequest,
   BatchIngestRequest,
 } from "../schemas/ingest.schema";
+import { logEvent } from "../log-event";
 import { getDb } from "../connections/db";
 import { HttpStatus } from "../config/http-status";
 
@@ -35,7 +36,7 @@ export async function ingestHandler(context: IngestContext) {
   // 1. Double check idempotency in DB before enqueuing to prevent duplicates.
   if (body.idempotencyKey) {
     const existing = await db
-      .select()
+      .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
       .from(auditLogs)
       .where(
         and(
@@ -80,6 +81,7 @@ export async function ingestHandler(context: IngestContext) {
       HttpStatus.ACCEPTED,
     );
   } catch {
+    logEvent(context, "QUEUE", "Redis did not confirm the audit job.", { status: 503, count: 1 }, "error");
     return context.json(
       {
         success: false,
@@ -104,38 +106,27 @@ export async function batchIngestHandler(context: BatchIngestContext) {
 
   const { events } = context.req.valid("json");
 
-  let enqueuedCount = 0;
-  let duplicatesSkipped = 0;
-
+  const keys = [...new Set(events.flatMap(event => event.idempotencyKey ? [event.idempotencyKey] : []))];
+  const existing = keys.length
+    ? await db.select({ key: auditLogs.idempotencyKey }).from(auditLogs)
+        .where(and(eq(auditLogs.organisationId, organisationId), inArray(auditLogs.idempotencyKey, keys)))
+        .limit(keys.length)
+    : [];
+  const seen = new Set(existing.map(row => row.key));
   const queueJobs: Parameters<Queue["addBulk"]>[0] = [];
-
   for (const body of events) {
     if (body.idempotencyKey) {
-      const existing = await db
-        .select()
-        .from(auditLogs)
-        .where(
-          and(
-            eq(auditLogs.organisationId, organisationId),
-            eq(auditLogs.idempotencyKey, body.idempotencyKey),
-          ),
-        )
-        .limit(1);
-
-      if (existing.length > 0) {
-        duplicatesSkipped += 1;
-        continue;
-      }
+      if (seen.has(body.idempotencyKey)) continue;
+      seen.add(body.idempotencyKey);
     }
-
     queueJobs.push(auditJob(organisationId, apiKeyId, body));
-    enqueuedCount += 1;
   }
 
   if (queueJobs.length > 0) {
     try {
       await withAuditQueue(context.env.REDIS_URL, (queue) => queue.addBulk(queueJobs));
     } catch {
+      logEvent(context, "QUEUE", "Redis did not confirm the audit batch.", { status: 503, count: queueJobs.length }, "error");
       return context.json({ success: false, error: "Batch delivery unconfirmed." }, 503);
     }
   }
@@ -146,8 +137,8 @@ export async function batchIngestHandler(context: BatchIngestContext) {
       data: {
         status: "enqueued",
         totalReceived: events.length,
-        enqueuedCount,
-        duplicatesSkipped,
+        enqueuedCount: queueJobs.length,
+        duplicatesSkipped: events.length - queueJobs.length,
       },
     },
     HttpStatus.ACCEPTED,

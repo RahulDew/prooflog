@@ -638,9 +638,21 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
   });
 
   describe("ProofLog API - Batch Ingestion Endpoint", () => {
+    it("checks stored and repeated batch keys with one workspace lookup", async () => {
+      mockLimit.mockResolvedValueOnce([mockActiveKey]).mockResolvedValueOnce([{ key: "stored" }]);
+      const events = ["stored", "new", "new"].map(idempotencyKey => ({ ...createIngestBody(), idempotencyKey }));
+      const res = await app.request("/v1/ingest/batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer pl_live_goodkey" },
+        body: JSON.stringify({ events }),
+      }, mockEnv);
+      expect(await res.json()).toMatchObject({ data: { enqueuedCount: 1, duplicatesSkipped: 2 } });
+      expect(mockLimit).toHaveBeenCalledTimes(2);
+    });
+
     it("should accept batch log ingestion and return 202 status", async () => {
       mockLimit.mockResolvedValueOnce([mockActiveKey]);
-      mockLimit.mockResolvedValueOnce([]);
+
 
       const res = await app.request(
         "/v1/ingest/batch",

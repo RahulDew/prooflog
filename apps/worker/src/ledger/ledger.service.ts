@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { DrizzleConnection } from '../database/database.provider';
 import { eq, desc, and } from 'drizzle-orm';
 import { auditLogs } from '@prooflog/db';
@@ -6,7 +6,6 @@ import { computeHash, GENESIS_HASH } from '@prooflog/crypto';
 
 @Injectable()
 export class LedgerService {
-  private readonly logger = new Logger(LedgerService.name);
 
   constructor(
     @Inject(DrizzleConnection) private readonly db: DrizzleConnection,
@@ -24,7 +23,7 @@ export class LedgerService {
     // 1. Double check idempotency key in DB
     if (body.idempotencyKey) {
       const existing = await this.db
-        .select()
+        .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
         .from(auditLogs)
         .where(
           and(
@@ -35,9 +34,6 @@ export class LedgerService {
         .limit(1);
 
       if (existing.length > 0) {
-        this.logger.log(
-          `Idempotency duplicate detected for key "${body.idempotencyKey}". Returning existing entry metadata.`,
-        );
         return { sequence: existing[0].sequence, hash: existing[0].hash };
       }
     }
@@ -47,7 +43,7 @@ export class LedgerService {
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
         const lastEntry = await this.db
-          .select()
+          .select({ sequence: auditLogs.sequence, hash: auditLogs.hash })
           .from(auditLogs)
           .where(eq(auditLogs.organisationId, organisationId))
           .orderBy(desc(auditLogs.sequence))
@@ -94,21 +90,16 @@ export class LedgerService {
           createdAt: new Date(createdAt),
         });
 
-        this.logger.log(
-          `Successfully appended ledger block: sequence ${sequence}, hash ${hash}`,
-        );
         return { sequence, hash };
       } catch (error: any) {
         // Handle postgres unique constraint (concurrency check)
         const isUniqueViolation =
+          error.cause?.code === '23505' ||
           error.code === '23505' ||
           error.message?.includes('23505') ||
           error.message?.includes('unique constraint');
 
         if (isUniqueViolation) {
-          this.logger.warn(
-            `Database sequence conflict detected on attempt ${attempt + 1}. Retrying ledger computation...`,
-          );
           if (attempt === maxRetries - 1) {
             throw new Error(
               'Failed to process audit log due to high concurrency lock conflicts.',
