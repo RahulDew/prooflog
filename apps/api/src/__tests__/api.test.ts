@@ -549,6 +549,32 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(json.debug).toBeUndefined();
     });
 
+    it.each(["limit=0", "cursor=-1", "cursor=abc", "q=" + "x".repeat(161)])(
+      "rejects invalid ledger filters %s", async (query) => {
+        mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, scopes: ["logs:read"] }]);
+        const response = await app.request("/v1/entries?" + query, {
+          headers: { Authorization: "Bearer pl_live_readkey" },
+        }, mockEnv);
+        expect(response.status).toBe(400);
+      },
+    );
+
+    it("includes workspace statistics only on request, independent of the page", async () => {
+      const summary = { total: 120, last24h: 11, actors: 3, categories: ["role", "user"] };
+      mockWhere
+        .mockReturnValueOnce({ limit: mockLimit })
+        .mockReturnValueOnce({ orderBy: mockOrderBy })
+        .mockResolvedValueOnce([summary]);
+      mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, scopes: ["logs:read"] }]);
+      mockLimit.mockResolvedValueOnce([]);
+      const response = await app.request("/v1/entries?summary=1&cursor=50&q=none&category=role", {
+        headers: { Authorization: "Bearer pl_live_readkey" },
+      }, mockEnv);
+      expect(await response.json()).toEqual({
+        success: true, data: { data: [], hasMore: false, summary },
+      });
+    });
+
     it("should fetch entries with pagination and hasMore flag", async () => {
       mockLimit.mockResolvedValueOnce([{ ...mockActiveKey, scopes: ["logs:read"] }]);
       mockLimit.mockResolvedValueOnce([
@@ -571,6 +597,7 @@ describe("ProofLog API - Authentication Middleware & Routes", () => {
       expect(json.success).toBe(true);
       expect(json.data.data).toHaveLength(2);
       expect(json.data.hasMore).toBe(true);
+      expect(json.data.summary).toBeUndefined();
     });
   });
 
