@@ -259,7 +259,7 @@ describe("ProofLog SDK", () => {
           ok: true,
           json: async () => ({
             success: true,
-            data: { status: "enqueued", totalReceived: 2, enqueuedCount: 2, duplicatesSkipped: 0 },
+            data: { status: "enqueued", totalReceived: 2, submittedCount: 2, duplicatesSkipped: 0 },
           }),
         })
         .mockResolvedValueOnce({
@@ -288,7 +288,7 @@ describe("ProofLog SDK", () => {
         { action: "user.login", actor: { id: "u1" } },
         { action: "user.logout", actor: { id: "u1" } },
       ]);
-      expect(batchRes.enqueuedCount).toBe(2);
+      expect(batchRes.submittedCount).toBe(2);
       expect(mockFetch).toHaveBeenNthCalledWith(
         2,
         "https://api-test.prooflog.dev/v1/ingest/batch",

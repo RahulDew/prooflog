@@ -104,3 +104,12 @@ Each log entry stores a SHA-384 (default) or SHA-512 hash computed from its own 
 ## License
 
 MIT
+
+### Retrying batches
+
+Supply a unique, nonempty idempotency key of at most 256 UTF-8 bytes per event.
+Repeated keys within one batch now fail validation in both delivery modes.
+Automatic HTTP retries reuse generated keys. For a new call after a timeout or
+partial write, reuse your own original keys. The same key may be used in
+different workspaces. The batch field `submittedCount` replaces `enqueuedCount`
+and includes jobs Redis may already have pending. Check the ledger for completion.

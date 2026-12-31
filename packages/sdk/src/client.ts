@@ -67,8 +67,6 @@ export class ProofLog {
         signal: controller.signal,
       });
 
-      clearTimeout(timer);
-
       if (!response.ok) {
         const errorText = await response.text();
         let errorMessage = errorText || response.statusText;
@@ -116,8 +114,6 @@ export class ProofLog {
 
       return json.data;
     } catch (error: any) {
-      clearTimeout(timer);
-
       if (error instanceof ProofLogError) {
         throw error;
       }
@@ -127,6 +123,8 @@ export class ProofLog {
         );
       }
       throw new NetworkError(`Network connection failure: ${error.message}`);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -142,13 +140,8 @@ export class ProofLog {
       } catch (error: any) {
         lastError = error;
 
-        // Do not retry client-side authentication or validation failures
-        if (
-          error instanceof AuthenticationError ||
-          error instanceof ConflictError || error instanceof ValidationError
-        ) {
-          throw error;
-        }
+        if (!(error instanceof NetworkError || error instanceof TimeoutError ||
+          error instanceof RateLimitError || error instanceof ServerError)) throw error;
 
         // Only retry if we haven't exhausted our retry limits
         if (attempt < this.retry.maxRetries) {
@@ -188,7 +181,7 @@ export class ProofLog {
             received: true,
             status: "completed",
             idempotencyKey: options.idempotencyKey,
-            sequence: existing[0].sequence,
+            replayed: true, sequence: existing[0].sequence,
             hash: existing[0].hash,
           };
         }
@@ -272,7 +265,7 @@ export class ProofLog {
                   received: true,
                   status: "completed",
                   idempotencyKey: options.idempotencyKey,
-                  sequence: existing[0].sequence,
+                  replayed: true, sequence: existing[0].sequence,
                   hash: existing[0].hash,
                 };
               }
@@ -322,7 +315,7 @@ export class ProofLog {
     const supplied = new Set<string>();
     for (const { idempotencyKey } of events) {
       if (idempotencyKey === undefined) continue;
-      if (!idempotencyKey || supplied.has(idempotencyKey)) {
+      if (!idempotencyKey || new TextEncoder().encode(idempotencyKey).length > 256 || supplied.has(idempotencyKey)) {
         throw new ValidationError("Each supplied batch idempotency key must be nonempty and unique.");
       }
       supplied.add(idempotencyKey);
@@ -336,8 +329,8 @@ export class ProofLog {
       return {
         status: "completed",
         totalReceived: events.length,
-        enqueuedCount: results.length,
-        duplicatesSkipped: 0,
+        submittedCount: results.filter(r => !r.replayed).length,
+        duplicatesSkipped: results.filter(r => r.replayed).length,
       };
     } else {
       const result = await this.requestWithRetry(
