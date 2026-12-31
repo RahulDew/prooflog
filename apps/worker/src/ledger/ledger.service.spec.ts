@@ -147,6 +147,14 @@ describe('LedgerService', () => {
       expect(mockInsert).not.toHaveBeenCalled(); // DB insert bypassed
     });
 
+    it('returns the winning event after a concurrent replay', async () => {
+      const winner = {sequence: 3, hash: 'committed'};
+      mockLimit.mockResolvedValueOnce([]).mockResolvedValueOnce([]).mockResolvedValueOnce([winner]);
+      mockValues.mockRejectedValueOnce({cause: {code: '23505'}});
+      await expect(service.appendLog('org_123', mockBody)).resolves.toEqual(winner);
+      expect(mockInsert).toHaveBeenCalledTimes(1);
+    });
+
     it('should retry sequence calculation on unique constraint violation (database collision)', async () => {
       mockLimit.mockResolvedValueOnce([]); // Idempotency check -> not a duplicate
 
@@ -165,6 +173,7 @@ describe('LedgerService', () => {
         throw uniqueError;
       });
 
+      mockLimit.mockResolvedValueOnce([]); // Recheck idempotency after the race.
       // Second attempt: resolves new head sequence 6
       mockLimit.mockResolvedValueOnce([
         {
