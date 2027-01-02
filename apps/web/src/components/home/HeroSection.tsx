@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Check, ChevronDown, Ellipsis } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import "./journey.css";
 
@@ -96,7 +96,13 @@ export function HeroSection() {
         <button type="button" onClick={() => navigate("/docs#quickstart")}>
           Get started <ArrowRight size={15} />
         </button>
-        <Link to="/how-it-works">How it works</Link>
+        <a
+          href="https://forma-prooflog.vercel.app"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Try live demo ↗
+        </a>
       </div>
       <div className="journey-stage" key={example.event}>
         <div className="journey-card workspace">
