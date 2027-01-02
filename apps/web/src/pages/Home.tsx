@@ -3,6 +3,7 @@ import { useTheme } from "../context/ThemeContext";
 import "../components/home/sections.css";
 import { SEO } from "../components/SEO";
 import { HeroSection } from "../components/home/HeroSection";
+import { FormaShowcaseSection } from "../components/home/FormaShowcaseSection";
 import { HomeStory } from "../components/home/HomeStory";
 import { QuickStartIntegration } from "../components/home/QuickStartIntegration";
 import { LiveIngestionStream } from "../components/home/LiveIngestionStream";
@@ -40,6 +41,7 @@ export default function Home() {
         jsonLd={homeJsonLd}
       />
       <HeroSection />
+      <FormaShowcaseSection />
       <div className="landing-sections">
         <HomeStory />
         <LiveIngestionStream />
