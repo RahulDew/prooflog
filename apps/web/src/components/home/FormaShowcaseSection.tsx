@@ -57,7 +57,7 @@ export function FormaShowcaseSection() {
 
   const mp4Url =
     (import.meta.env.VITE_WALKTHROUGH_MP4_URL as string | undefined) ||
-    "/forma-walkthrough.mp4";
+    "https://cdn.sanity.io/files/zq7o4gbn/production/fc20ebb73e52cb10acf413ecd259b3423a81d98a.mp4";
   const webmUrl =
     (import.meta.env.VITE_WALKTHROUGH_WEBM_URL as string | undefined) ||
     "/forma-walkthrough.webm";
