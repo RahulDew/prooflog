@@ -42,10 +42,8 @@ export function FormaShowcaseSection() {
     if (!video) return;
     if (video.paused) {
       video.play().catch(() => {});
-      setIsPlaying(true);
     } else {
       video.pause();
-      setIsPlaying(false);
     }
   };
 
@@ -110,7 +108,8 @@ export function FormaShowcaseSection() {
         <div className="relative aspect-video w-full bg-zinc-950">
           <video
             ref={videoRef}
-            className="h-full w-full object-cover"
+            onClick={togglePlay}
+            className="h-full w-full cursor-pointer object-cover"
             playsInline
             muted
             loop
