@@ -55,6 +55,16 @@ export function FormaShowcaseSection() {
     }
   };
 
+  const mp4Url =
+    (import.meta.env.VITE_WALKTHROUGH_MP4_URL as string | undefined) ||
+    "/forma-walkthrough.mp4";
+  const webmUrl =
+    (import.meta.env.VITE_WALKTHROUGH_WEBM_URL as string | undefined) ||
+    "/forma-walkthrough.webm";
+  const posterUrl =
+    (import.meta.env.VITE_WALKTHROUGH_POSTER_URL as string | undefined) ||
+    "/forma-walkthrough-poster.png";
+
   return (
     <section
       ref={sectionRef}
@@ -62,9 +72,12 @@ export function FormaShowcaseSection() {
       aria-labelledby="forma-showcase-heading"
     >
       <div className="mx-auto max-w-3xl text-center">
+        <p className="forma-stagger text-xs font-medium uppercase tracking-wider text-orange-600 dark:text-orange-400">
+          Sample integration · Forma
+        </p>
         <h2
           id="forma-showcase-heading"
-          className="forma-stagger text-2xl font-semibold tracking-tight sm:text-3xl"
+          className="forma-stagger mt-2 text-2xl font-semibold tracking-tight sm:text-3xl"
         >
           See what happens after an order is placed.
         </h2>
@@ -114,12 +127,12 @@ export function FormaShowcaseSection() {
             muted
             loop
             preload="none"
-            poster="/forma-walkthrough-poster.png"
+            poster={posterUrl}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
           >
-            <source src="/forma-walkthrough.webm" type="video/webm" />
-            <source src="/forma-walkthrough.mp4" type="video/mp4" />
+            <source src={webmUrl} type="video/webm" />
+            <source src={mp4Url} type="video/mp4" />
           </video>
         </div>
       </div>
