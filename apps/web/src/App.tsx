@@ -10,6 +10,7 @@ import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 
 // Lazy load pages for maximum performance (Code Splitting)
 const Home = lazy(() => import("./pages/Home"));
+const FormaDemoPage = lazy(() => import("./pages/FormaDemoPage"));
 const Docs = lazy(() => import("./pages/Docs"));
 const Verification = lazy(() => import("./pages/Verification"));
 const Changelog = lazy(() => import("./pages/Changelog"));
@@ -57,6 +58,7 @@ function App() {
                   <RoutePosition />
                   <Routes>
                     <Route path="/" element={<Home />} />
+                    <Route path="/forma-demo" element={<FormaDemoPage />} />
                     <Route path="/docs/*" element={<Docs />} />
                     <Route path="/changelog" element={<Changelog />} />
                     <Route path="/why-prooflog" element={<Why />} />
